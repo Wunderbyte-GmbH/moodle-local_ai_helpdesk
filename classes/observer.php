@@ -131,6 +131,13 @@ class observer {
             } else {
                 issue_manager::set_status(status::AWAITING_SUPPORT_ACTION, $issue->id);
             }
+            // The mail templates take the message as it is, so it is formatted and cleaned here, the
+            // way the forum does it before it shows a post. Stored, it is just what the author sent.
+            $cm = get_coursemodule_from_instance('forum', $forum->id, $course->id, false, MUST_EXIST);
+            $post->message = format_text($post->message, $post->messageformat, [
+                'context' => \context_module::instance($cm->id),
+            ]);
+
             // Enhance post data.
             $post->wwwroot = $CFG->wwwroot;
             $post->authorfullname = \fullname($author);

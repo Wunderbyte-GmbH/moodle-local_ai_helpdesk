@@ -116,6 +116,7 @@ if (!platform_team::can_view_issues()) {
     $cm = get_coursemodule_from_instance('forum', $forum->id, 0, false, MUST_EXIST);
 
     if (!empty($replyto)) {
+        issue_manager::require_reply_target($discussionid, $replyto);
         $thresholdwarning = forum_check_throttling($forum->id, $cm);
         $mformpost = new \local_helpdesk\form\post_form(
             $CFG->wwwroot . '/local/helpdesk/issue.php?d=' .
@@ -208,11 +209,17 @@ if (!platform_team::can_view_issues()) {
             $fromform->message       = $fromform->message['text'];
             // WARNING: the $fromform->message array has been overwritten, do not use it anymore!
             $fromform->messagetrust  = trusttext_trusted($modcontext);
+            // The hidden fields can be changed in the browser, and forum_add_new_post() posts wherever
+            // they point. The reply goes into this issue, below the post it was written for, which
+            // require_reply_target() has checked above.
+            $fromform->discussion = $discussionid;
+            $fromform->parent = $replyto;
 
             // Clean message text.
             $fromform = trusttext_pre_edit($fromform, 'message', $modcontext);
 
-            if ($fromform->discussion) { // Adding a new post to an existing discussion
+            // Adding a new post to an existing discussion.
+            if ($fromform->discussion) {
                 // Before we add this we must check that the user will not exceed the blocking threshold.
                 \forum_check_blocking_threshold($thresholdwarning);
 

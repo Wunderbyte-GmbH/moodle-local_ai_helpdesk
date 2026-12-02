@@ -165,7 +165,13 @@ class create_issue extends external_api {
             // Fallback and send by mail!
             $subject = $params['subject'];
             $params['includeemail'] = $user->email;
-            $messagehtml = $OUTPUT->render_from_template("local_helpdesk/issue_template", $params);
+            // The description is whatever HTML the caller sent, and the mail goes out under the
+            // name of the site. Cleaned like any text a user wrote before it is shown.
+            $messagehtml = format_text(
+                $OUTPUT->render_from_template("local_helpdesk/issue_template", $params),
+                FORMAT_HTML,
+                ['context' => context_system::instance()]
+            );
             $messagetext = html_to_text($messagehtml);
 
             $supportuser = core_user::get_support_user();

@@ -197,6 +197,29 @@ class issue_manager {
     }
 
     /**
+     * Make sure that a reply written on the page of an issue goes into that issue.
+     *
+     * The reply form carries the discussion and the post replied to in hidden fields, which the
+     * browser can change, and mod_forum's forum_add_new_post() posts wherever they point. So the
+     * page decides both, and this checks that the post replied to belongs to the issue.
+     *
+     * @param int $discussionid the discussion of the issue.
+     * @param int $parentid the post that is replied to.
+     * @return void
+     * @throws \moodle_exception if the discussion is no issue or the post is not part of it.
+     */
+    public static function require_reply_target(int $discussionid, int $parentid): void {
+        global $DB;
+
+        if (
+            self::get($discussionid) === null
+            || !$DB->record_exists('forum_posts', ['id' => $parentid, 'discussion' => $discussionid])
+        ) {
+            throw new \moodle_exception('invalidparentpostid', 'forum');
+        }
+    }
+
+    /**
      * Get the issue for this discussionid.
      *
      * @param int $discussionid the discussion of the issue.

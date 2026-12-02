@@ -200,9 +200,14 @@ final class observer_test extends advanced_testcase {
      *
      * @param \stdClass $discussion
      * @param \stdClass $author
+     * @param string $message the text of the reply, as HTML.
      * @return void
      */
-    private function reply_to(\stdClass $discussion, \stdClass $author): void {
+    private function reply_to(
+        \stdClass $discussion,
+        \stdClass $author,
+        string $message = 'Haben Sie es schon neu gestartet?'
+    ): void {
         global $DB;
 
         $forum = $DB->get_record('forum', ['id' => $discussion->forum], '*', MUST_EXIST);
@@ -212,7 +217,7 @@ final class observer_test extends advanced_testcase {
             'discussion' => $discussion->id,
             'userid' => $author->id,
             'parent' => $discussion->firstpost,
-            'message' => 'Haben Sie es schon neu gestartet?',
+            'message' => $message,
         ]);
 
         \mod_forum\event\post_created::create([
@@ -250,6 +255,31 @@ final class observer_test extends advanced_testcase {
         $messages = $sink->get_messages();
         $this->assertCount(1, $messages);
         $this->assertSame($supporter->email, $messages[0]->to);
+        $sink->close();
+    }
+
+    /**
+     * The notification carries the reply cleaned, the way the forum shows it, not as it was sent.
+     *
+     * @covers \local_helpdesk\observer::event
+     */
+    public function test_a_notification_carries_the_reply_cleaned(): void {
+        [$discussion, , $asking] = $this->create_issue_with_a_subscriber();
+
+        $sink = $this->redirectEmails();
+        $this->reply_to(
+            $discussion,
+            $asking,
+            '<p>Neu gestartet.</p><script>alert(1)</script><a href="javascript:alert(2)">Hilfe</a>'
+        );
+        $this->runAdhocTasks(send_mail::class);
+
+        $messages = $sink->get_messages();
+        $this->assertCount(1, $messages);
+        $body = quoted_printable_decode($messages[0]->body);
+        $this->assertStringContainsString('Neu gestartet.', $body);
+        $this->assertStringNotContainsString('<script', $body);
+        $this->assertStringNotContainsString('javascript:', $body);
         $sink->close();
     }
 

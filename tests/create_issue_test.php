@@ -90,15 +90,22 @@ final class create_issue_test extends advanced_testcase {
      * @param string $forumgroup
      * @param string $image the screenshot as data URL.
      * @param string $imagename the file name of the screenshot.
+     * @param string $description the description, as HTML.
      * @return array the reply of the external function.
      */
-    private function create_issue(string $subject, string $forumgroup = '', string $image = '', string $imagename = ''): array {
+    private function create_issue(
+        string $subject,
+        string $forumgroup = '',
+        string $image = '',
+        string $imagename = '',
+        string $description = 'Beschreibung des Problems'
+    ): array {
         if ($forumgroup === '') {
             $forumgroup = $this->forum->id . '_0';
         }
         return create_issue::execute(
             $subject,
-            'Beschreibung des Problems',
+            $description,
             $forumgroup,
             0,
             $image,
@@ -295,6 +302,35 @@ final class create_issue_test extends advanced_testcase {
         $this->runAdhocTasks(send_mail::class);
 
         $this->assertSame(1, $sink->count());
+        $sink->close();
+    }
+
+    /**
+     * The mail to the support address carries the description cleaned, not as it was sent.
+     *
+     * The web service takes any HTML, and the mail goes out under the name of the site.
+     *
+     * @return void
+     */
+    public function test_the_mail_to_support_is_cleaned(): void {
+        $sink = $this->redirectEmails();
+
+        $this->setUser($this->student);
+        $this->create_issue(
+            'Drucker geht nicht',
+            'mail',
+            '',
+            '',
+            '<p>Er druckt nicht.</p><script>alert(1)</script><a href="javascript:alert(2)">Hilfe</a>'
+        );
+        $this->runAdhocTasks(send_mail::class);
+
+        $messages = $sink->get_messages();
+        $this->assertCount(1, $messages);
+        $body = quoted_printable_decode($messages[0]->body);
+        $this->assertStringContainsString('Er druckt nicht.', $body);
+        $this->assertStringNotContainsString('<script', $body);
+        $this->assertStringNotContainsString('javascript:', $body);
         $sink->close();
     }
 

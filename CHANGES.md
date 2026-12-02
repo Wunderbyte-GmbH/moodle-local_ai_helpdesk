@@ -13,6 +13,7 @@
 * Refactoring: The class local_helpdesk\lib is split into classes under classes/local: issue\{issue_manager, status, closed_prefix, subscriptions}, supporter\{platform_team, course_support, deduplicator}, supportforum\registry, request\central_forum, help_menu, navigation and forum_attachments. lib.php only holds the callbacks core calls, each handing over to one of them; course deletion uses the hook before_course_deleted.
 * Cleanup: Unused variables, globals and a forum lookup through a global variable removed, as found by PHP Mess Detector.
 * Documentation: README rewritten with installation, configuration and use, new screenshots.
+* Security: A reply on the issue page always goes into that issue, below a post of it; the discussion and parent in the hidden form fields are no longer trusted. The descriptions and posts in the mails to the support address, to subscribers and to guests are formatted and cleaned with format_text() instead of being sent as the author wrote them.
 * Security: Only site administrators can save the account manager settings.
 * Security: Supporters can only edit and delete posts that belong to the issue they are looking at, forwarding, revoking and deleting need a session key, names are escaped in the dialogues.
 * Bugfix: Attachments are served again, tickets keep their author in group mode, hidden course categories stay hidden unless they hold a support forum.
