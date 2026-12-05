@@ -24,6 +24,7 @@
  */
 
 use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\request\request_times;
 use local_ai_helpdesk\local\issue\status;
 use local_ai_helpdesk\local\supporter\platform_team;
 use local_ai_helpdesk\local\supportforum\registry;
@@ -124,6 +125,8 @@ class local_ai_helpdesk_generator extends component_generator_base {
         $issue->status = $record->status ?? status::NOT_STARTED;
         $issue->timemodified = time();
         $DB->update_record('local_ai_helpdesk_issues', $issue);
+        // An issue is a request that went to the platform team.
+        request_times::forwarded($discussion->id);
 
         return $DB->get_record('local_ai_helpdesk_issues', ['id' => $issue->id], '*', MUST_EXIST);
     }

@@ -27,6 +27,8 @@ Existing sites can migrate all their data, see [Migrating from local_edusupport]
 * Suggestions from knowledge base courses and the Moodle documentation while the subject of a request is typed.
 * Optional AI assistant: an account of its own answers requests with the AI provider of the site. A supporter
   checks, changes and posts its replies, or, in automatic mode, replies the AI is sure about are posted at once.
+* Reports and exports with the report builder of Moodle: support requests with the time to the first answer and
+  to closing, all posts of the requests, and the replies of the AI assistant.
 * Privacy API, events, report builder report of all supporters, English and German language packs.
 
 Helpdesk is free software. It needs no licence key and no subscription. Only the optional AI assistant uses
@@ -239,6 +241,31 @@ the issue to somebody else, change its status, reply and close it.
 When an issue is closed, the subscriptions of the platform team are removed and an automatic post tells the
 first level and the person who asked. The first level can forward it again if needed.
 
+### Reports and exports
+
+Helpdesk adds three report sources to the custom reports of Moodle (*Site administration > Reports > Report
+builder > Custom reports > New report*):
+
+* **Support requests**: one row per request, from the first level and forwarded to the platform team. Besides
+  the subject, course, forum, the person who asked and the current supporter it has the level, status and
+  priority, when the request was filed, first answered, forwarded and closed, the *time to first answer* and
+  the *time to close*, who answered first, whether that was the AI assistant, and the number of replies.
+* **Posts of support requests**: one row per post, the request and every reply, with who wrote it (the person
+  who asked, the support team or the AI assistant). This is the export of the requests with their conversations.
+* **Replies of the AI assistant**: one row per reply the assistant wrote or tried to write, with its state
+  (posted, discarded, not used, failed, waiting for review), the engine, whether the AI was sure, the reviewer
+  and the *time to review*.
+
+Every report can be grouped and aggregated (for example the average time to the first answer per course or per
+month), filtered, scheduled by e-mail and downloaded as CSV, Excel, ODS, JSON, HTML or PDF. Who may see a report
+is set by its audience; the data is that of the whole site, so give access only to people who may read all
+support requests.
+
+The first answer is the first reply of somebody other than the person who asked; the notes the helpdesk posts
+itself, for example when an issue is assigned or closed, do not count. For requests filed before version
+2026120600 the times are read from the forum when the plugin is upgraded, where such notes cannot be told
+apart from answers.
+
 ## Capabilities
 
 | Capability | Default | Meaning |
@@ -259,6 +286,9 @@ are exported and deleted with them. To write a reply, the subject and text of th
 its discussion and the knowledge found for it are sent to the AI subsystem of Moodle, which passes them on to
 the AI provider; names and other details of the people are not sent. The support form tells people that an AI
 may answer while the assistant is on.
+
+For the reports, Helpdesk stores when each request was filed, first answered, forwarded and closed, and which
+post answered it first. This holds no personal data of its own: who wrote the post is read from the forum.
 
 The knowledge suggestions store nothing. What is typed as subject is searched on the site only; the links to
 the Moodle documentation carry the subject and are opened by the person's browser when clicked.

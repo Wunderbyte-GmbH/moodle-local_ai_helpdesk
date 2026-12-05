@@ -156,6 +156,8 @@ class edusupport_migrator {
         self::take_over_guestuser();
         // The old plugin kept the address of a guest in the title of the discussion only.
         \local_ai_helpdesk\local\guest_ticket::backfill_from_titles();
+        // Edusupport did not keep when requests were answered, forwarded and closed; read it from the forum.
+        \local_ai_helpdesk\local\request\request_times::backfill();
         self::take_over_adhoc_tasks();
         self::copy_message_preferences();
         self::retire_source();

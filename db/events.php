@@ -73,3 +73,11 @@ foreach (['\\mod_forum\\event\\discussion_created', '\\mod_forum\\event\\post_cr
         'callback' => '\local_ai_helpdesk\local\ai\assistant::observe',
     ];
 }
+
+// When requests were filed and first answered, for the reports.
+foreach (['\\mod_forum\\event\\discussion_created', '\\mod_forum\\event\\post_created'] as $event) {
+    $observers[] = [
+        'eventname' => $event,
+        'callback' => '\local_ai_helpdesk\local\request\request_times::observe',
+    ];
+}

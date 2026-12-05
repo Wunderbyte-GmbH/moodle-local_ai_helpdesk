@@ -26,6 +26,7 @@
 namespace local_ai_helpdesk\local\supportforum;
 
 use local_ai_helpdesk\guest_supportuser;
+use local_ai_helpdesk\local\request\request_times;
 use local_ai_helpdesk\local\supporter\course_support;
 use local_ai_helpdesk\local\supporter\platform_team;
 use stdClass;
@@ -214,6 +215,7 @@ class registry {
             'discussionid IN (SELECT id FROM {forum_discussions} WHERE forum = :forumid)',
             ['forumid' => $forumid]
         );
+        request_times::delete_for_forum($forumid);
         self::set_protection($forumid, false);
         self::sync_roles($forumid);
         $centralforum = get_config('local_ai_helpdesk', 'centralforum');
@@ -257,6 +259,8 @@ class registry {
                 'dedicatedsupporter' => 0,
             ];
             $supportforum->id = $DB->insert_record('local_ai_helpdesk', $supportforum);
+            // Discussions that are already in the forum become requests, too.
+            request_times::backfill($forumid);
         }
 
         self::set_protection($forumid, true);

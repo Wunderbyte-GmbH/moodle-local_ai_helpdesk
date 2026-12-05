@@ -28,6 +28,7 @@ namespace local_ai_helpdesk\local\issue;
 use context_system;
 use core\message\message;
 use local_ai_helpdesk\guest_supportuser;
+use local_ai_helpdesk\local\request\request_times;
 use local_ai_helpdesk\local\supporter\platform_team;
 use local_ai_helpdesk\local\supportforum\registry;
 use local_ai_helpdesk\task\reminder;
@@ -94,6 +95,8 @@ class issue_manager {
         $discussion->name = closed_prefix::add($discussion->name);
         $discussion->modified = time();
         $DB->update_record('forum_discussions', $discussion);
+        // Last, as the post above reopens the issue on its way through the observer.
+        request_times::closed($discussionid);
         return true;
     }
 
@@ -123,8 +126,9 @@ class issue_manager {
     public static function delete(int $discussionid): void {
         global $DB;
 
-        // The replies of the AI assistant belong to the discussion, whether it became an issue or not.
+        // The replies of the AI assistant and the times belong to the discussion, whether it became an issue or not.
         $DB->delete_records('local_ai_helpdesk_aireplies', ['discussionid' => $discussionid]);
+        request_times::delete($discussionid);
 
         $issue = $DB->get_record('local_ai_helpdesk_issues', ['discussionid' => $discussionid]);
         if (!empty($issue->id)) {
@@ -155,6 +159,7 @@ class issue_manager {
 
         // We also want to send reminders when we re-open an issue.
         self::schedule_reminder($issue->id);
+        request_times::reopened($discussionid);
 
         // Remove the closed-marker again.
         $discussion->name = closed_prefix::strip($discussion->name);
@@ -433,6 +438,7 @@ class issue_manager {
         if (!registry::is_supportforum($discussion->forum)) {
             return false;
         }
+        request_times::forwarded($discussionid);
         // Todo: MDL-000000 Only subscribe 1 person and make it responsible!
         $supportforum = $DB->get_record('local_ai_helpdesk', ['forumid' => $discussion->forum]);
 
