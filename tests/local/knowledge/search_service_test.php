@@ -137,7 +137,7 @@ final class search_service_test extends advanced_testcase {
         $results = $source->search(new query('Forum <b>posts</b>', 'mod-forum-view'), 5);
         $this->assertCount(2, $results);
         $this->assertStringEndsWith('/mod/forum/view', $results[0]->url);
-        $this->assertStringContainsString('index.php?search=Forum+%3Cb%3Eposts%3C%2Fb%3E', $results[1]->url);
+        $this->assertStringContainsString('index.php?search=Forum+%3Cb%3Eposts%3C%2Fb%3E&title=Special', $results[1]->url);
         // The text is escaped, because the title is output as it is.
         $this->assertStringContainsString('Forum &lt;b&gt;posts&lt;/b&gt;', $results[1]->title);
 

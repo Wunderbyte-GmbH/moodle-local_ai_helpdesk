@@ -67,9 +67,10 @@ class moodle_docs_source implements source {
                 0.0
             );
         }
+        // Moodle sets arg_separator.output to &amp;, which a URL that is escaped on output must not contain.
         $results[] = new result(
             get_string('knowledge:moodledocs:search', 'local_ai_helpdesk', s($query->text)),
-            get_docs_url('index.php?' . http_build_query(['search' => $query->text, 'title' => 'Special:Search'])),
+            get_docs_url('index.php?' . http_build_query(['search' => $query->text, 'title' => 'Special:Search'], '', '&')),
             '',
             $source,
             0.0
