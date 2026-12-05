@@ -47,6 +47,13 @@ $functions = [
         'ajax'        => 1,
         'loginrequired' => false,
     ],
+    'local_ai_helpdesk_search_knowledge' => [
+        'classname'   => \local_ai_helpdesk\external\search_knowledge::class,
+        'description' => 'Find knowledge that may answer a support request.',
+        'type'        => 'read',
+        'ajax'        => 1,
+        'loginrequired' => false,
+    ],
     'local_ai_helpdesk_get_potentialsupporters' => [
         'classname'   => \local_ai_helpdesk\external\get_potentialsupporters::class,
         'description' => 'Get potential supporters for a discussion.',

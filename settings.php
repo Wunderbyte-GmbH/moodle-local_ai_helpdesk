@@ -92,6 +92,36 @@ if ($hassiteconfig) {
             )
         );
 
+        // Knowledge that may answer a request, suggested while its subject is typed.
+        $settings->add(new admin_setting_heading(
+            'local_ai_helpdesk_knowledge',
+            get_string('knowledge', 'local_ai_helpdesk'),
+            get_string('knowledge:description', 'local_ai_helpdesk')
+        ));
+        $settings->add(
+            new admin_setting_configcheckbox(
+                'local_ai_helpdesk/knowledgesuggestions',
+                get_string('knowledgesuggestions', 'local_ai_helpdesk'),
+                get_string('knowledgesuggestions:description', 'local_ai_helpdesk'),
+                1
+            )
+        );
+        $settings->add(
+            new \local_ai_helpdesk\admin\setting_courses(
+                'local_ai_helpdesk/knowledgecourses',
+                get_string('knowledgecourses', 'local_ai_helpdesk'),
+                get_string('knowledgecourses:description', 'local_ai_helpdesk')
+            )
+        );
+        $settings->add(
+            new admin_setting_configcheckbox(
+                'local_ai_helpdesk/knowledgemoodledocs',
+                get_string('knowledgemoodledocs', 'local_ai_helpdesk'),
+                get_string('knowledgemoodledocs:description', 'local_ai_helpdesk'),
+                1
+            )
+        );
+
         // Disable User Profile Links.
         $settings->add(
             new admin_setting_configcheckbox(

@@ -31,6 +31,7 @@ import ModalEvents from 'core/modal_events';
 import Templates from 'core/templates';
 import Url from 'core/url';
 import {getString, getStrings} from 'core/str';
+import {init as initKnowledge} from 'local_ai_helpdesk/knowledge';
 
 const FORM = '#local_ai_helpdesk_create_form';
 
@@ -404,6 +405,7 @@ const toggleForwardOption = (target) => {
  * @param {HTMLElement} root the dialogue.
  */
 const initForm = (root) => {
+    initKnowledge(root);
     const target = root.querySelector('#id_forum_group');
     if (!target) {
         return;

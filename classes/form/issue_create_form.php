@@ -33,8 +33,9 @@ global $CFG;
 require_once($CFG->libdir . "/formslib.php");
 
 use local_ai_helpdesk\accountmanager;
-use moodleform;
+use local_ai_helpdesk\local\knowledge\search_service;
 use local_ai_helpdesk\local\supportforum\registry;
+use moodleform;
 
 /**
  * Form used to file a support request.
@@ -127,6 +128,9 @@ class issue_create_form extends moodleform {
         );
         $mform->setType('forum_group', PARAM_INT);
 
+        // The subject searches the knowledge base while it is typed, see local_ai_helpdesk/knowledge.
+        $knowledgeattributes = (new search_service())->is_enabled() ? ['data-knowledge' => 1] : [];
+
         if (!empty($usesubjects = get_config('local_ai_helpdesk', 'predefined_subjects'))) {
             $options = ['' => ''];
             $options += explode(PHP_EOL, $usesubjects);
@@ -136,7 +140,7 @@ class issue_create_form extends moodleform {
                 'subject',
                 get_string('subject', 'local_ai_helpdesk'),
                 $options,
-                ['style' => 'width: 100%;']
+                ['style' => 'width: 100%;'] + $knowledgeattributes
             );
             $mform->setType('subject', PARAM_TEXT);
             $mform->addRule('subject', get_string('subject_missing', 'local_ai_helpdesk'), 'required', null, 'server');
@@ -145,7 +149,7 @@ class issue_create_form extends moodleform {
                 'text',
                 'subject',
                 get_string('subject', 'local_ai_helpdesk'),
-                ['style' => 'width: 100%;', 'type' => 'tel']
+                ['style' => 'width: 100%;'] + $knowledgeattributes
             );
             $mform->setType('subject', PARAM_TEXT);
             $mform->addRule('subject', get_string('subject_missing', 'local_ai_helpdesk'), 'required', null, 'server');

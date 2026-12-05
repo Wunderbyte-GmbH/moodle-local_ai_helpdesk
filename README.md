@@ -24,6 +24,7 @@ Existing sites can migrate all their data, see [Migrating from local_edusupport]
   assignment, filter and holiday mode.
 * Optional: requests without logging in (answered by e-mail), predefined subjects, a page shown before the
   form, account managers, reminders, automatic deletion of old closed issues, spam protection.
+* Suggestions from knowledge base courses and the Moodle documentation while the subject of a request is typed.
 * Privacy API, events, report builder report of all supporters, English and German language packs.
 
 Helpdesk is free software. It needs no licence key, no subscription and no external service.
@@ -53,11 +54,11 @@ support forums.
 
 ## Configuration
 
-All settings are in *Site administration > Plugins > Local plugins > Helpdesk*.
+All settings are in *Site administration > Plugins > Local plugins > AI Helpdesk*.
 
 ### 1. Choose the platform support team (2nd and 3rd level)
 
-*Site administration > Plugins > Local plugins > Helpdesk > Supporters*
+*Site administration > Plugins > Local plugins > AI Helpdesk > Supporters*
 
 ![Choose the platform support team](doc/choosesupporters.png)
 
@@ -124,6 +125,21 @@ those people once. It shows what it would do before it changes anything.
 | Notifications | Which e-mails people receive when an issue is forwarded, assigned or closed. |
 | Deletion threshold | Removes closed issues from the issue list after the given time. The forum discussions stay. |
 
+### 5. Knowledge suggestions
+
+While people type the subject of a request, the form shows content that may already answer it, below the
+subject field. Choose the *Knowledge base courses* in the settings, for example a course with FAQ pages, books
+or a glossary. The suggestions come from:
+
+* **Knowledge base courses:** the names of their activities, pages, book chapters and glossary entries. With
+  global search switched on, the search engine of the site is used instead (for people who may use global
+  search). Only what the person may see is suggested.
+* **Moodle documentation** (*Link the Moodle documentation*): the documentation of the page the request is
+  filed from, as linked in the footer, and a search for the subject. These are links the person opens; the
+  site does not contact the documentation.
+
+*Suggest knowledge while typing* switches the suggestions off.
+
 ## Using Helpdesk
 
 ### Filing a request
@@ -135,6 +151,9 @@ The help button sits in the navigation bar next to the messages. With extra link
 *Contact support* opens the request form on the current page. People choose where the request goes (if they
 have access to more than one support forum), enter a subject and a description, and can attach a screenshot.
 The address of the page is sent along automatically.
+
+While the subject is typed, the form suggests content from the knowledge base courses and the Moodle
+documentation that may already answer the question (see *Knowledge suggestions* above).
 
 ![The request form](doc/help-modal.png)
 
@@ -181,6 +200,9 @@ first level and the person who asked. The first level can forward it again if ne
 Helpdesk implements the Moodle Privacy API. It stores who supports what, subscriptions to issues and, for
 requests filed without logging in, the e-mail address given with the request. The requests themselves are
 forum posts and are handled by the privacy provider of the forum.
+
+The knowledge suggestions store nothing. What is typed as subject is searched on the site only; the links to
+the Moodle documentation carry the subject and are opened by the person's browser when clicked.
 
 ## Migrating from local_edusupport
 

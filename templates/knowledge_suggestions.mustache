@@ -1,0 +1,59 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+{{!
+    @template local_ai_helpdesk/knowledge_suggestions
+
+    Content that may answer a support request, shown below its subject while it is typed.
+
+    Context variables required for this template:
+    * hasresults Whether there is anything to show.
+    * results List of results, each with title and source (formatted for output), url and snippet (plain text).
+
+    Example context (json):
+    {
+        "hasresults": true,
+        "results": [
+            {
+                "title": "Reset your password",
+                "url": "https://example.com/mod/page/view.php?id=7",
+                "snippet": "If you forgot your password, use the link on the login page…",
+                "source": "Help and FAQ"
+            },
+            {
+                "title": "Documentation of the page you were on",
+                "url": "https://docs.moodle.org/405/en/mod/forum/view",
+                "snippet": "",
+                "source": "Moodle documentation"
+            }
+        ]
+    }
+}}
+{{#hasresults}}
+<div class="local_ai_helpdesk-knowledge alert alert-info mb-0" role="status">
+    <p class="mb-2">{{#str}} knowledge:intro, local_ai_helpdesk {{/str}}</p>
+    <ul class="list-unstyled mb-0">
+        {{#results}}
+        <li class="mb-2">
+            <a href="{{url}}" target="_blank" rel="noopener">{{{title}}}</a>
+            <span class="text-muted small"> · {{{source}}}</span>
+            {{#snippet}}<div class="small">{{snippet}}</div>{{/snippet}}
+        </li>
+        {{/results}}
+    </ul>
+</div>
+{{/hasresults}}

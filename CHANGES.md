@@ -1,4 +1,6 @@
-## Version 1.0.0 (2026120500)
+## Version 1.0.0 (2026120501)
+* Feature: Knowledge suggestions. While the subject of a support request is typed, the form suggests matching activities, pages, book chapters and glossary entries of the chosen knowledge base courses (with global search, through the search engine of the site), and links to the Moodle documentation of the current page and a documentation search. Only content the person may see is suggested. New settings *Suggest knowledge while typing*, *Knowledge base courses* and *Link the Moodle documentation*; new web service local_ai_helpdesk_search_knowledge.
+* Bugfix: The subject field of the support form was a telephone number field, so phones showed a number pad.
 * Rename: The plugin is called local_ai_helpdesk (directory local/ai_helpdesk), as the name local_helpdesk is taken in the Plugins directory. The table of guest tickets is called local_ai_helpdesk_guests to stay within the 28 characters Moodle allows for table names. The upgrade steps of the unreleased local_helpdesk are gone; there is no migration from local_helpdesk, the one from local_edusupport stays.
 * Compatibility: Supports Moodle 4.5 to 5.3. The guest ticket user is created with \core\user::create_user() on Moodle 5.3. CI tests Moodle 4.5, 5.0, 5.1, 5.2 and 5.3.
 * Bugfix: On the issue page of Moodle 4.5 and later, the forum's own controls covered the buttons of the helpdesk. The forum tools are hidden by the stylesheet now instead of by rewriting the markup, and the helpdesk actions have a row of their own.
