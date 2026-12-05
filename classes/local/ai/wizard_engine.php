@@ -125,7 +125,11 @@ class wizard_engine implements engine {
      * @throws \moodle_exception when no reply could be written.
      */
     protected function run(request $request, int $agentid): suggestion {
-        $contextid = (int) $request->context->id;
+        // The Wizard works in the course of the support forum, not in the forum itself: with a module
+        // context, local_wizard 1.0.6 looks the activity up as a booking (mod_booking), which fails with
+        // a database error on sites without mod_booking. The course is also where the content is that
+        // its skills look for.
+        $contextid = (int) $request->context->get_course_context()->id;
         $authz = new \local_wizard\local\wizard\services\security\authorization_service();
         if ($problem = $authz->check_use_readiness($agentid, $contextid)) {
             throw new \moodle_exception('aireply:wizardunavailable', 'local_ai_helpdesk', '', $problem['message']);

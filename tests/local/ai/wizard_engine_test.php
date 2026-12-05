@@ -156,7 +156,7 @@ final class wizard_engine_test extends advanced_testcase {
 
         $thread = $DB->get_record('local_wizard_ai_threads', ['status' => wizard_engine::CHANNEL . $reply->id]);
         $this->assertEquals($agent->id, $thread->userid);
-        $this->assertEquals(context_module::instance($this->forum->cmid)->id, $thread->contextid);
+        $this->assertEquals(\context_course::instance($this->course->id)->id, $thread->contextid);
         // The person who asked, as whom the task runs, is the current user again.
         $this->assertEquals($this->student->id, $GLOBALS['USER']->id);
     }
