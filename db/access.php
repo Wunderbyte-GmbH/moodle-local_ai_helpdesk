@@ -56,4 +56,13 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
+    // The skill local_ai_helpdesk.search_knowledge of the Wizard (local_wizard), which checks this capability
+    // by its name. It searches with the permissions of the user, so everybody may use it.
+    'local/ai_helpdesk:skill_local_ai_helpdesk_search_knowledge' => [
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [
+            'user' => CAP_ALLOW,
+        ],
+    ],
 ];

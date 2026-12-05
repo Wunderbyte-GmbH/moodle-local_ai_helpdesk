@@ -98,6 +98,23 @@ class issue_manager {
     }
 
     /**
+     * The subject of a reply to a post, like mod_forum makes it.
+     *
+     * Up to Moodle 4.5 the subject of the post prefixed once with "Re:", from Moodle 5.0 on, where that
+     * string is deprecated, the subject of the post as it is.
+     *
+     * @param string $subject the subject of the post replied to.
+     * @return string
+     */
+    public static function reply_subject(string $subject): string {
+        if (get_string_manager()->string_deprecated('re', 'mod_forum')) {
+            return $subject;
+        }
+        $strre = get_string('re', 'forum');
+        return str_starts_with($subject, $strre) ? $subject : $strre . ' ' . $subject;
+    }
+
+    /**
      * Delete an issue of which the discussion has been deleted.
      *
      * @param int $discussionid the discussion of the issue.

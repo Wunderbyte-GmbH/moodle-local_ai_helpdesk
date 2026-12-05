@@ -223,7 +223,7 @@ class assistant {
             return;
         }
 
-        $engine = engine_factory::get();
+        $engine = engine_factory::get((int) $reply->id);
         try {
             if (!$engine->is_available()) {
                 throw new \moodle_exception('aireply:noengine', 'local_ai_helpdesk');
@@ -281,7 +281,7 @@ class assistant {
             (int) $reply->postid,
             (int) agent_user::get()->id,
             $html,
-            get_string('re', 'forum') . ' ' . $discussion->name
+            issue_manager::reply_subject($DB->get_field('forum_posts', 'subject', ['id' => $reply->postid]) ?: $discussion->name)
         );
 
         $reply->message = $text;

@@ -64,6 +64,7 @@ function xmldb_local_ai_helpdesk_uninstall(): bool {
         // The replies it posted stay in the forums, as they do for any deleted user.
         delete_user($assistant);
     }
+    \local_ai_helpdesk\local\ai\assistant_role::delete();
 
     return true;
 }

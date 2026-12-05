@@ -28,13 +28,14 @@ Feature: Replies of the AI assistant to support requests
     And the following "local_ai_helpdesk > supporters" exist:
       | user       | course |
       | supporter1 | SUP    |
-    And the following config values are set as admin:
-      | aiengine | behat | local_ai_helpdesk |
     And I log in as "admin"
     And I visit "/admin/settings.php?section=local_ai_helpdesk_settings"
     And I set the field "Knowledge base courses" to "Help and FAQ (FAQ)"
     And I press "Save changes"
     And I log out
+    # After saving the settings page, which offers no choice "behat" for the engine when the Wizard is installed.
+    And the following config values are set as admin:
+      | aiengine | behat | local_ai_helpdesk |
 
   Scenario: A supporter changes the reply of the AI assistant and posts it
     Given the following config values are set as admin:

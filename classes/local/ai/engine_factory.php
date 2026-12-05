@@ -35,6 +35,9 @@ class engine_factory {
     /** @var string the AI subsystem of Moodle. */
     const CORE_AI = 'coreai';
 
+    /** @var string the Wizard (local_wizard), see wizard_engine. */
+    const WIZARD = 'wizard';
+
     /** @var string the engine of the acceptance tests, see tests/fixtures/behat_engine.php. */
     const BEHAT = 'behat';
 
@@ -44,9 +47,10 @@ class engine_factory {
     /**
      * The engine to use.
      *
+     * @param int $replyid the reply it writes.
      * @return engine
      */
-    public static function get(): engine {
+    public static function get(int $replyid = 0): engine {
         global $CFG;
         if (self::$testengine) {
             return self::$testengine;
@@ -55,6 +59,9 @@ class engine_factory {
         if ($name === self::BEHAT && defined('BEHAT_SITE_RUNNING')) {
             require_once($CFG->dirroot . '/local/ai_helpdesk/tests/fixtures/behat_engine.php');
             return new \local_ai_helpdesk\tests\behat_engine();
+        }
+        if ($name === self::WIZARD && wizard_engine::is_installed()) {
+            return new wizard_engine($replyid);
         }
         return new core_ai_engine();
     }

@@ -142,6 +142,20 @@ if ($hassiteconfig) {
                 ]
             )
         );
+        if (\local_ai_helpdesk\local\ai\wizard_engine::is_installed()) {
+            $settings->add(
+                new admin_setting_configselect(
+                    'local_ai_helpdesk/aiengine',
+                    get_string('aiengine', 'local_ai_helpdesk'),
+                    get_string('aiengine:description', 'local_ai_helpdesk'),
+                    \local_ai_helpdesk\local\ai\engine_factory::CORE_AI,
+                    [
+                        \local_ai_helpdesk\local\ai\engine_factory::CORE_AI => get_string('aiengine:coreai', 'local_ai_helpdesk'),
+                        \local_ai_helpdesk\local\ai\engine_factory::WIZARD => get_string('aiengine:wizard', 'local_ai_helpdesk'),
+                    ]
+                )
+            );
+        }
         $settings->add(
             new admin_setting_configtext(
                 'local_ai_helpdesk/aimaxreplies',

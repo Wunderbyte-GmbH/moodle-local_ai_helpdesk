@@ -156,6 +156,23 @@ enable the action there. Then choose in the section *AI assistant* of the Helpde
 * **Instructions for the AI assistant:** added to the built-in instructions, for example on the tone of the
   replies or topics to leave to the support team.
 
+#### The Wizard as engine
+
+With the [Wizard](https://github.com/Wunderbyte-GmbH/moodle-local_wizard) (local_wizard) installed, the setting
+*AI engine* offers it instead of the AI subsystem. The Wizard is an AI agent: before it answers, it can look
+things up with its skills, for example the content of the site (`core.find_content`), the Moodle documentation
+(`wizard.explain_docs`, once its documentation index is set up), the knowledge base courses
+(`local_ai_helpdesk.search_knowledge`, a skill of this plugin) or why somebody cannot see something
+(`core.diagnose_permissions`, `core.diagnose_notifications`).
+
+The Wizard runs as the account of the AI assistant. With the first reply the helpdesk gives that account the
+system role *AI helpdesk assistant*, which allows using the Wizard and the skills above, and nothing that
+changes the site. Edit the role to allow more or less; to let the assistant diagnose other people, it also
+needs the capabilities those skills check, such as `moodle/role:review`. Skills that remember things
+(`wizard.remember` and its relatives) stay prohibited whatever the role says, because the account answers many
+people. Every reply is a conversation of its own in the Wizard, and a reply that proposes a change is not used.
+The privacy mode of the Wizard applies to the request.
+
 The assistant answers a new request and every follow-up question of the person who asked. It stays out of
 a discussion as soon as somebody else, for example the support team, has written in it, after the number of
 replies per discussion, and in closed issues. It is given the subject, the conversation of the discussion
@@ -228,6 +245,7 @@ first level and the person who asked. The first level can forward it again if ne
 | --- | --- | --- |
 | `local/ai_helpdesk:assignsupporters` | Manager, teacher | Assign the first level support of a course. |
 | `local/ai_helpdesk:canforward2ndlevel` | Teacher | Forward a request to the platform team. |
+| `local/ai_helpdesk:skill_local_ai_helpdesk_search_knowledge` | Authenticated user | Search the knowledge base courses with the Wizard. |
 | `local/ai_helpdesk:reviewaireplies` | Manager | Post or discard replies of the AI assistant in a support forum. The first level support of the course and the platform team may always. |
 
 ## Privacy

@@ -277,6 +277,7 @@ final class assistant_test extends advanced_testcase {
         $agent = agent_user::find();
         $this->assertEquals($agent->id, $post->userid);
         $this->assertEquals($reply->postid, $post->parent);
+        $this->assertSame(issue_manager::reply_subject('Cannot log in'), $post->subject);
         $this->assertStringContainsString('<strong>Forgotten password</strong>', $post->message);
         $this->assertStringContainsString('checked by ' . fullname($this->supporter), $post->message);
         $this->assertSame('nologin', $agent->auth);

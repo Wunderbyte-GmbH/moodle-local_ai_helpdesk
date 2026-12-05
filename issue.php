@@ -150,12 +150,7 @@ if (!platform_team::can_view_issues()) {
         }
 
         $postid = empty($post->id) ? null : $post->id;
-        // Like mod_forum: a reply carries the subject of the post, prefixed once.
-        $replysubject = $post->subject;
-        $strre = get_string('re', 'forum');
-        if (!str_starts_with($replysubject, $strre)) {
-            $replysubject = $strre . ' ' . $replysubject;
-        }
+        $replysubject = \local_ai_helpdesk\local\issue\issue_manager::reply_subject($post->subject);
         $draftitemid = \file_get_submitted_draft_itemid('attachments');
         \file_prepare_draft_area(
             $draftitemid,

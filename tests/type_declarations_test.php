@@ -147,7 +147,15 @@ final class type_declarations_test extends advanced_testcase {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
-            $classname = 'local_ai_helpdesk\\' . str_replace('/', '\\', substr($file->getPathname(), strlen($root), -4));
+            $path = substr($file->getPathname(), strlen($root), -4);
+            if (str_starts_with($path, 'local/wizard/')) {
+                // Skills of the Wizard build on classes the Wizard defines for the plugin, if it is installed.
+                if (!\local_ai_helpdesk\local\ai\wizard_engine::is_installed()) {
+                    continue;
+                }
+                \local_wizard\local\wizard\services\engine_alias_registrar::ensure_component_aliases('local_ai_helpdesk');
+            }
+            $classname = 'local_ai_helpdesk\\' . str_replace('/', '\\', $path);
             $this->assertTrue(
                 class_exists($classname) || interface_exists($classname) || trait_exists($classname),
                 "$classname cannot be loaded"
