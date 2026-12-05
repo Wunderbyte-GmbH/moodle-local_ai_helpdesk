@@ -67,10 +67,12 @@ All settings are in *Site administration > Plugins > Local plugins > AI Helpdesk
 
 ![Choose the platform support team](doc/choosesupporters.png)
 
-Enter the user id of each member of the platform support team. Leave the support level empty for the
-2nd level. Anything you enter as support level makes the person 3rd level support with that label, for
-example "Technical" or "Pedagogy", so that the 2nd level knows to whom to forward special issues.
-Untick *Assignable automatically* for people who should not be picked when an issue is forwarded.
+Search the members of the platform support team by name or e-mail address in *Add to the platform team*;
+several people can be added at once. Leave the support level empty for the 2nd level. Anything you enter as
+support level makes the person 3rd level support with that label, for example "Technical" or "Pedagogy", so
+that the 2nd level knows to whom to forward special issues. Untick *Assignable automatically* for people who
+should not be picked when an issue is forwarded. The label and *Assignable automatically* can be changed in
+the list of members later.
 
 ### 2. Choose the support forums
 

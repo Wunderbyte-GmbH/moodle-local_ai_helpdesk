@@ -25,6 +25,11 @@
 
 namespace local_ai_helpdesk\local\supporter;
 
+use local_ai_helpdesk\event\supportuser_added;
+use local_ai_helpdesk\event\supportuser_changed;
+use local_ai_helpdesk\event\supportuser_deleted;
+use local_ai_helpdesk\local\supportforum\registry;
+
 /**
  * The platform support team: second and third level support of the whole site.
  *
@@ -96,5 +101,125 @@ class platform_team {
             'userid' => $userid,
             'courseid' => self::COURSE_ID,
         ]);
+    }
+
+    /**
+     * Add somebody to the team.
+     *
+     * Somebody without a label who joins gets the issues nobody is responsible for to watch.
+     *
+     * @param int $userid
+     * @param string $supportlevel the free text label, see get_members().
+     * @param bool $autoassign whether escalation may assign the person automatically.
+     * @return int|null the id of the new row, null if the person is in the team already.
+     */
+    public static function add(int $userid, string $supportlevel = '', bool $autoassign = true): ?int {
+        global $DB;
+
+        if (self::is_member($userid)) {
+            return null;
+        }
+        $id = (int) $DB->insert_record('local_ai_helpdesk_supporters', [
+            'courseid' => self::COURSE_ID,
+            'userid' => $userid,
+            'supportlevel' => $supportlevel,
+            'autoassign' => (int) $autoassign,
+        ]);
+        supportuser_added::create([
+            'objectid' => $id,
+            'context' => \context_system::instance(),
+            'relateduserid' => $userid,
+            'other' => ['supportuserid' => $userid, 'supportlevel' => $supportlevel],
+        ])->trigger();
+        registry::sync_roles();
+        if ($supportlevel === '') {
+            self::subscribe_to_unassigned($userid);
+        }
+        return $id;
+    }
+
+    /**
+     * Change the label of a member and whether escalation may assign them.
+     *
+     * @param int $id the row of the member.
+     * @param string $supportlevel
+     * @param bool $autoassign
+     * @return bool false if the row is no member of the team.
+     */
+    public static function update(int $id, string $supportlevel, bool $autoassign): bool {
+        global $DB;
+
+        $record = $DB->get_record('local_ai_helpdesk_supporters', ['id' => $id, 'courseid' => self::COURSE_ID]);
+        if (!$record) {
+            return false;
+        }
+        $DB->update_record('local_ai_helpdesk_supporters', [
+            'id' => $id,
+            'supportlevel' => $supportlevel,
+            'autoassign' => (int) $autoassign,
+        ]);
+        supportuser_changed::create([
+            'objectid' => $id,
+            'context' => \context_system::instance(),
+            'relateduserid' => $record->userid,
+            'other' => [
+                'oldsupportuserid' => $record->userid,
+                'newsupportuserid' => $record->userid,
+                'oldsupportlevel' => $record->supportlevel,
+                'newsupportlevel' => $supportlevel,
+            ],
+        ])->trigger();
+        return true;
+    }
+
+    /**
+     * Take somebody out of the team.
+     *
+     * Somebody who supports no course either is unsubscribed from all issues.
+     *
+     * @param int $id the row of the member.
+     * @return bool false if the row is no member of the team.
+     */
+    public static function remove(int $id): bool {
+        global $DB;
+
+        $record = $DB->get_record('local_ai_helpdesk_supporters', ['id' => $id, 'courseid' => self::COURSE_ID]);
+        if (!$record) {
+            return false;
+        }
+        $DB->delete_records('local_ai_helpdesk_supporters', ['id' => $id]);
+        supportuser_deleted::create([
+            'objectid' => $id,
+            'context' => \context_system::instance(),
+            'relateduserid' => $record->userid,
+            'other' => ['supportuserid' => $record->userid, 'supportlevel' => $record->supportlevel],
+        ])->trigger();
+        registry::sync_roles();
+        if (!$DB->record_exists('local_ai_helpdesk_supporters', ['userid' => $record->userid])) {
+            $DB->delete_records('local_ai_helpdesk_subscr', ['userid' => $record->userid]);
+        }
+        return true;
+    }
+
+    /**
+     * Subscribe somebody to the issues nobody is responsible for.
+     *
+     * @param int $userid
+     * @return void
+     */
+    protected static function subscribe_to_unassigned(int $userid): void {
+        global $DB;
+
+        $issues = $DB->get_recordset('local_ai_helpdesk_issues', ['currentsupporter' => 0], '', 'id, discussionid');
+        foreach ($issues as $issue) {
+            if (!$DB->record_exists('local_ai_helpdesk_subscr', ['issueid' => $issue->id, 'userid' => $userid])) {
+                $DB->insert_record('local_ai_helpdesk_subscr', [
+                    'issueid' => $issue->id,
+                    'discussionid' => $issue->discussionid,
+                    'userid' => $userid,
+                ]);
+            }
+        }
+        $issues->close();
     }
 }

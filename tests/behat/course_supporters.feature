@@ -101,14 +101,21 @@ Feature: Assigning the first level support of a course
     And I should see "Mandy Manager"
     And I should see "The whole platform"
 
-  Scenario: An administrator adds and removes a member of the platform team
-    # The fields of every row belong to a form outside the table, so this checks they still submit.
+  @javascript
+  Scenario: An administrator adds, changes and removes a member of the platform team
     # The page carries more buttons called "Remove ...", e.g. in the message drawer, so look at the table only.
     Given I log in as "admin"
     And I visit "/local/ai_helpdesk/choosesupporters.php"
-    And "Remove" "button" should not exist in the ".local_ai_helpdesk.choosesupporters" "css_element"
-    When I set the field "userid" to "2"
+    And I should see "The platform team has no members yet."
+    When I set the field "Add to the platform team" to "Mandy Manager"
+    And I set the field "Supportlevel" to "Technical"
+    And I press "Add"
+    Then I should see "People added to the platform team: 1"
+    And "Mandy Manager" "link" should exist in the ".local_ai_helpdesk.choosesupporters" "css_element"
+    And the field "Supportlevel of Mandy Manager" matches value "Technical"
+    When I set the field "Supportlevel of Mandy Manager" to "Billing"
     And I click on "Save" "button" in the ".local_ai_helpdesk.choosesupporters" "css_element"
-    Then "Remove" "button" should exist in the ".local_ai_helpdesk.choosesupporters" "css_element"
+    Then I should see "Changes saved successfully."
+    And the field "Supportlevel of Mandy Manager" matches value "Billing"
     When I click on "Remove" "button" in the ".local_ai_helpdesk.choosesupporters" "css_element"
-    Then "Remove" "button" should not exist in the ".local_ai_helpdesk.choosesupporters" "css_element"
+    Then I should see "The platform team has no members yet."

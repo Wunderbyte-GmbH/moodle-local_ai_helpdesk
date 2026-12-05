@@ -20,68 +20,67 @@
     The members of the platform team, to edit, remove or add them.
 
     Context variables required for this template:
-    * sesskey The session key.
-    * supporters The members: id, userid, firstname, lastname, supportlevel and autoassign.
+    * actionurl - where the forms of the rows are sent
+    * sesskey - the session key
+    * hassupporters - whether the team has members
+    * supporters - the members: id (of the row), fullname, profileurl, supportlevel, autoassign
 
     Example context (json):
     {
-        "wwwroot": "https://example.com",
+        "actionurl": "https://example.com/local/ai_helpdesk/choosesupporters.php",
         "sesskey": "abc123",
+        "hassupporters": true,
         "supporters": [
             {
                 "id": 1,
-                "userid": 5,
-                "firstname": "Sam",
-                "lastname": "Support",
+                "fullname": "Sam Support",
+                "profileurl": "https://example.com/user/profile.php?id=5",
                 "supportlevel": "2nd level support",
-                "autoassign": 1
+                "autoassign": true
             }
         ]
     }
 }}
 <div class="local_ai_helpdesk choosesupporters">
-    {{! A form cannot be part of a table, so the forms stand apart and every field names its form. }}
-    {{#supporters}}
-        <form method="post" enctype="multipart/form-data" id="local_ai_helpdesk_supporter_{{id}}">
-            <input type="hidden" name="id" value="{{id}}">
-            <input type="hidden" name="sesskey" value="{{sesskey}}">
-        </form>
-    {{/supporters}}
-    <form method="post" enctype="multipart/form-data" id="local_ai_helpdesk_supporter_new">
-        <input type="hidden" name="sesskey" value="{{sesskey}}">
-    </form>
-    <table class="generaltable w-100">
-        <thead>
-            <tr>
-                <th style="width: 50px">{{#str}} userid, local_ai_helpdesk {{/str}}</th>
-                <th>{{#str}} name {{/str}}</th>
-                <th>{{#str}} supportlevel, local_ai_helpdesk {{/str}}</th>
-                <th>{{#str}} autoassign, local_ai_helpdesk {{/str}}</th>
-                <th>{{#str}} action {{/str}}</th>
-            </tr>
-        </thead>
-        <tbody>
-            {{#supporters}}
+    {{^hassupporters}}
+        <p>{{#str}} platformteam:empty, local_ai_helpdesk {{/str}}</p>
+    {{/hassupporters}}
+    {{#hassupporters}}
+        {{! A form cannot be part of a table, so the forms stand apart and every field names its form. }}
+        {{#supporters}}
+            <form method="post" action="{{actionurl}}" id="local_ai_helpdesk_supporter_{{id}}">
+                <input type="hidden" name="id" value="{{id}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+            </form>
+        {{/supporters}}
+        <table class="generaltable w-100">
+            <thead>
                 <tr>
-                    <td><input type="number" name="userid" value="{{userid}}" form="local_ai_helpdesk_supporter_{{id}}"></td>
-                    <td>{{lastname}} {{firstname}}</td>
-                    <td><input type="text" name="supportlevel" value="{{supportlevel}}" form="local_ai_helpdesk_supporter_{{id}}"></td>
-                    <td><input type="checkbox" name="autoassign" value="1" {{#autoassign}}checked{{/autoassign}} form="local_ai_helpdesk_supporter_{{id}}"></td>
-                    <td>
-                        <input type="submit" name="remove" value="{{#str}} remove {{/str}}" form="local_ai_helpdesk_supporter_{{id}}">
-                        <input type="submit" value="{{#str}} save {{/str}}" form="local_ai_helpdesk_supporter_{{id}}">
-                    </td>
+                    <th scope="col">{{#str}} name {{/str}}</th>
+                    <th scope="col">{{#str}} supportlevel, local_ai_helpdesk {{/str}}</th>
+                    <th scope="col">{{#str}} autoassign, local_ai_helpdesk {{/str}}</th>
+                    <th scope="col">{{#str}} action {{/str}}</th>
                 </tr>
-            {{/supporters}}
-            <tr>
-                <td><input type="number" name="userid" value="" form="local_ai_helpdesk_supporter_new"></td>
-                <td>-</td>
-                <td><input type="text" name="supportlevel" value="" form="local_ai_helpdesk_supporter_new"></td>
-                <td><input type="checkbox" name="autoassign" value="1" checked form="local_ai_helpdesk_supporter_new"></td>
-                <td>
-                    <input type="submit" value="{{#str}} save {{/str}}" form="local_ai_helpdesk_supporter_new">
-                </td>
-            </tr>
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {{#supporters}}
+                    <tr>
+                        <td><a href="{{profileurl}}">{{fullname}}</a></td>
+                        <td>
+                            <label class="sr-only visually-hidden" for="local_ai_helpdesk_supportlevel_{{id}}">{{#str}} platformteam:supportlevelof, local_ai_helpdesk, {{fullname}} {{/str}}</label>
+                            <input type="text" class="form-control" name="supportlevel" id="local_ai_helpdesk_supportlevel_{{id}}" value="{{supportlevel}}" form="local_ai_helpdesk_supporter_{{id}}">
+                        </td>
+                        <td>
+                            <input type="checkbox" name="autoassign" value="1" id="local_ai_helpdesk_autoassign_{{id}}" {{#autoassign}}checked{{/autoassign}} form="local_ai_helpdesk_supporter_{{id}}">
+                            <label class="sr-only visually-hidden" for="local_ai_helpdesk_autoassign_{{id}}">{{#str}} platformteam:autoassignof, local_ai_helpdesk, {{fullname}} {{/str}}</label>
+                        </td>
+                        <td>
+                            <button type="submit" class="btn btn-secondary" name="action" value="save" form="local_ai_helpdesk_supporter_{{id}}">{{#str}} save {{/str}}</button>
+                            <button type="submit" class="btn btn-danger" name="action" value="remove" form="local_ai_helpdesk_supporter_{{id}}">{{#str}} remove {{/str}}</button>
+                        </td>
+                    </tr>
+                {{/supporters}}
+            </tbody>
+        </table>
+    {{/hassupporters}}
 </div>

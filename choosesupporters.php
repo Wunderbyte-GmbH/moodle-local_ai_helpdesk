@@ -25,160 +25,94 @@
 
 namespace local_ai_helpdesk;
 
-use moodle_url;
+use core\output\notification;
+use local_ai_helpdesk\form\platform_team_form;
 use local_ai_helpdesk\local\supporter\platform_team;
-use local_ai_helpdesk\local\supportforum\registry;
+use moodle_url;
 
 require_once('../../config.php');
-require_once($CFG->libdir . '/adminlib.php');
-
-$id = optional_param('id', 0, PARAM_INT);
-$userid = optional_param('userid', 0, PARAM_INT);
-$supportlevel = optional_param('supportlevel', '', PARAM_TEXT);
-$autoassign = optional_param('autoassign', 0, PARAM_BOOL);
-$remove = optional_param('remove', 0, PARAM_BOOL);
 
 // This page maintains the platform wide team only. First level support of a single course is
 // assigned in that course, see /local/ai_helpdesk/coursesupporters.php.
-$courseid = platform_team::COURSE_ID;
+require_admin();
 
 $context = \context_system::instance();
+$url = new moodle_url('/local/ai_helpdesk/choosesupporters.php');
 $PAGE->set_context($context);
-require_login();
-$PAGE->set_url(new \moodle_url('/local/ai_helpdesk/choosesupporters.php', ['id' => $id, 'userid' => $userid]));
+$PAGE->set_url($url);
 
 $title = get_string('supporters', 'local_ai_helpdesk');
 $PAGE->set_title($title);
 $PAGE->set_heading($title);
+$PAGE->navbar->add(get_string('administrationsite'), new moodle_url('/admin/search.php'));
+$PAGE->navbar->add(get_string('plugins', 'core_admin'), new moodle_url('/admin/category.php', ['category' => 'modules']));
+$PAGE->navbar->add(get_string('localplugins'), new moodle_url('/admin/category.php', ['category' => 'localplugins']));
+$PAGE->navbar->add(
+    get_string('pluginname', 'local_ai_helpdesk'),
+    new moodle_url('/admin/settings.php', ['section' => 'local_ai_helpdesk_settings'])
+);
+$PAGE->navbar->add($title, $url);
 
-$url = new \moodle_url('/admin/search.php', [ ]);
-$PAGE->navbar->add(get_string('administrationsite'), $url);
-
-$url = new \moodle_url('/admin/category.php', [ 'category' => 'modules']);
-$PAGE->navbar->add(get_string('plugins', 'core_admin'), $url);
-
-$url = new \moodle_url('/admin/category.php', [ 'category' => 'localplugins']);
-$PAGE->navbar->add(get_string('localplugins'), $url);
-
-$url = new \moodle_url('/admin/settings.php', [ 'section' => 'local_ai_helpdesk_settings' ]);
-$PAGE->navbar->add(get_string('pluginname', 'local_ai_helpdesk'), $url);
-
-$PAGE->navbar->add(get_string('supporters', 'local_ai_helpdesk'), $PAGE->url);
-
-echo $OUTPUT->header();
-
-if (!is_siteadmin()) {
-    $tourl = new moodle_url('/my', []);
-    echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
-        'content' => get_string('missing_permission', 'local_ai_helpdesk'),
-        'type' => 'danger',
-        'url' => $tourl->__toString(),
-    ]);
-} else {
-    if (!empty($userid)) {
-        require_sesskey();
-        $success = false;
-        if (!empty($id)) {
-            $record = $DB->get_record('local_ai_helpdesk_supporters', ['id' => $id, 'courseid' => $courseid]);
-            if (!$record) {
-                // Not a row of the platform team: course assignments are not edited here.
-                $success = false;
-            } else if (!empty($remove)) {
-                $success = $DB->delete_records('local_ai_helpdesk_supporters', ['id' => $id]);
-                if ($success) {
-                    $event = \local_ai_helpdesk\event\supportuser_deleted::create(
-                        [
-                            'objectid' => $id,
-                            'context' => $context,
-                            'relateduserid' => $record->userid,
-                            'other' => ['supportuserid' => $record->userid, 'supportlevel' => $record->supportlevel],
-                        ]
-                    );
-                    $event->trigger();
-                }
-            } else {
-                $success = $DB->update_record('local_ai_helpdesk_supporters', [
-                    'id' => $id,
-                    'courseid' => $courseid,
-                    'userid' => $userid,
-                    'supportlevel' => $supportlevel,
-                    'autoassign' => $autoassign,
-                ]);
-                if ($success) {
-                    $event = \local_ai_helpdesk\event\supportuser_changed::create(
-                        [
-                            'objectid' => $id,
-                            'context' => $context,
-                            'relateduserid' => $record->userid,
-                            'other' => [
-                                'oldsupportuserid' => $record->userid,
-                                'newsupportuserid' => $userid,
-                                'oldsupportlevel' => $record->supportlevel,
-                                'newsupportlevel' => $supportlevel,
-                            ],
-                        ]
-                    );
-                    $event->trigger();
-                }
-            }
-        } else if (!$DB->record_exists('local_ai_helpdesk_supporters', ['courseid' => $courseid, 'userid' => $userid])) {
-            $success = $DB->insert_record('local_ai_helpdesk_supporters', [
-                'courseid' => $courseid,
-                'userid' => $userid,
-                'supportlevel' => $supportlevel,
-                'autoassign' => $autoassign,
-            ]);
-            if ($success) {
-                $event = \local_ai_helpdesk\event\supportuser_added::create(
-                    [
-                        'objectid' => $success,
-                        'context' => $context,
-                        'relateduserid' => $userid,
-                    'other' => ['supportuserid' => $userid,
-                    'supportlevel' => $supportlevel]]
-                );
-                $event->trigger();
-            }
-        }
-        if ($success) {
-            registry::sync_roles();
-            if (!empty($remove)) {
-                $chk = $DB->get_record('local_ai_helpdesk_supporters', ['userid' => $userid]);
-                if (empty($chk->id)) {
-                    // This supporter left the team. We remove all assignments.
-                    $DB->delete_records('local_ai_helpdesk_subscr', ['userid' => $userid]);
-                }
-            } else if (empty($supportlevel)) {
-                $issues = $DB->get_recordset('local_ai_helpdesk_issues', ['currentsupporter' => 0], '', 'id, discussionid');
-                foreach ($issues as $issue) {
-                    $DB->insert_record('local_ai_helpdesk_subscr', [
-                        'issueid' => $issue->id,
-                        'discussionid' => $issue->discussionid,
-                        'userid' => $userid,
-                    ]);
-                }
-                $issues->close();
-            }
-        }
-        echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
-            'content' => get_string(($success) ? 'changes_saved_successfully' : 'changes_saved_fail', 'local_ai_helpdesk'),
-            'type' => ($success) ? 'success' : 'danger',
-        ]);
+// Changes to a member of the team, from the rows of the table.
+$action = optional_param('action', '', PARAM_ALPHA);
+if ($action !== '') {
+    require_sesskey();
+    $id = required_param('id', PARAM_INT);
+    if ($action === 'remove') {
+        $success = platform_team::remove($id);
+    } else {
+        $success = platform_team::update(
+            $id,
+            optional_param('supportlevel', '', PARAM_TEXT),
+            optional_param('autoassign', false, PARAM_BOOL)
+        );
     }
-
-    // Only the platform team: the first level of a course is assigned in that course, and
-    // saving one of its rows here would turn the person into platform support.
-    $sql = "SELECT bes.*, u.firstname, u.lastname
-              FROM {local_ai_helpdesk_supporters} bes
-              JOIN {user} u ON u.id = bes.userid
-             WHERE bes.courseid = :courseid
-               AND u.deleted = 0
-          ORDER BY u.lastname ASC, u.firstname ASC, bes.supportlevel ASC";
-    $supporters = array_values($DB->get_records_sql($sql, ['courseid' => $courseid]));
-    echo $OUTPUT->render_from_template(
-        'local_ai_helpdesk/choosesupporters',
-        ['supporters' => $supporters, 'wwwroot' => $CFG->wwwroot, 'sesskey' => sesskey()]
+    redirect(
+        $url,
+        get_string($success ? 'changes_saved_successfully' : 'changes_saved_fail', 'local_ai_helpdesk'),
+        null,
+        $success ? notification::NOTIFY_SUCCESS : notification::NOTIFY_ERROR
     );
 }
 
+$form = new platform_team_form($url);
+if ($data = $form->get_data()) {
+    $added = 0;
+    foreach ((array) $data->userids as $userid) {
+        if (platform_team::add((int) $userid, trim($data->supportlevel), !empty($data->autoassign)) !== null) {
+            $added++;
+        }
+    }
+    redirect($url, get_string('platformteam:added', 'local_ai_helpdesk', $added), null, notification::NOTIFY_SUCCESS);
+}
+
+// Only the platform team: the first level of a course is assigned in that course.
+$namefields = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;
+$sql = "SELECT s.id, s.userid, s.supportlevel, s.autoassign, $namefields
+          FROM {local_ai_helpdesk_supporters} s
+          JOIN {user} u ON u.id = s.userid
+         WHERE s.courseid = :courseid
+           AND u.deleted = 0
+      ORDER BY u.lastname ASC, u.firstname ASC";
+$supporters = [];
+foreach ($DB->get_records_sql($sql, ['courseid' => platform_team::COURSE_ID]) as $row) {
+    $supporters[] = [
+        'id' => $row->id,
+        'fullname' => fullname($row),
+        'profileurl' => (new moodle_url('/user/profile.php', ['id' => $row->userid]))->out(false),
+        'supportlevel' => $row->supportlevel,
+        'autoassign' => !empty($row->autoassign),
+    ];
+}
+
+echo $OUTPUT->header();
+echo \html_writer::tag('p', get_string('platformteam:description', 'local_ai_helpdesk'));
+echo $OUTPUT->render_from_template('local_ai_helpdesk/choosesupporters', [
+    'supporters' => $supporters,
+    'hassupporters' => !empty($supporters),
+    'sesskey' => sesskey(),
+    'actionurl' => $url->out(false),
+]);
+echo $OUTPUT->heading(get_string('platformteam:add', 'local_ai_helpdesk'), 3);
+$form->display();
 echo $OUTPUT->footer();
