@@ -176,10 +176,11 @@ final class datasources_test extends core_reportbuilder_testcase {
         $generator = $this->getDataGenerator()->get_plugin_generator('core_reportbuilder');
         $report = $generator->create_report(['name' => 'Answers', 'source' => requests::class, 'default' => 0]);
         foreach (['request:subject', 'firstreplier:fullname', 'request:firstreplybyai', 'request:replies'] as $column) {
-            $generator->create_column(['reportid' => $report->get('id'), 'uniqueidentifier' => $column,
-                'sortenabled' => $column === 'request:subject']);
+            $generator->create_column(['reportid' => $report->get('id'), 'uniqueidentifier' => $column]);
         }
         $content = array_map('array_values', $this->get_custom_report_content($report->get('id')));
+        // Sorted here: databases sort the mark of a closed issue differently.
+        usort($content, fn(array $a, array $b): int => strcmp(closed_prefix::strip($a[0]), closed_prefix::strip($b[0])));
         $agent = agent_user::get();
         $this->assertEquals([
             // The note about the closing is a reply, too.
@@ -195,7 +196,7 @@ final class datasources_test extends core_reportbuilder_testcase {
     }
 
     /**
-     * The posts report lists the conversations, the request first, with who wrote each post.
+     * The posts report lists the conversations, with who wrote each post.
      *
      * @return void
      */
@@ -206,12 +207,19 @@ final class datasources_test extends core_reportbuilder_testcase {
         $rows = array_map('array_values', $this->get_custom_report_content($report->get('id')));
         // Two requests, the answers of the supporter and the AI assistant, and the note about the closing.
         $this->assertCount(5, $rows);
-        $conversation = array_values(array_filter($rows, fn(array $row): bool => $row[1] === 'Printer broken'));
-        $this->assertCount(2, $conversation);
-        $this->assertSame(get_string('aireply:role:person', 'local_ai_helpdesk'), $conversation[0][4]);
-        $this->assertSame('Sam Support', $conversation[1][3]);
-        $this->assertSame(get_string('aireply:role:support', 'local_ai_helpdesk'), $conversation[1][4]);
-        $this->assertStringContainsString('Switch it on.', $conversation[1][5]);
+        // The request and its reply may have been written in the same second, so they are found by their author.
+        $conversation = [];
+        foreach ($rows as $row) {
+            if ($row[1] === 'Printer broken') {
+                $conversation[$row[4]] = $row;
+            }
+        }
+        $person = get_string('aireply:role:person', 'local_ai_helpdesk');
+        $support = get_string('aireply:role:support', 'local_ai_helpdesk');
+        $this->assertEqualsCanonicalizing([$person, $support], array_keys($conversation));
+        $this->assertSame('Sally Student', $conversation[$person][3]);
+        $this->assertSame('Sam Support', $conversation[$support][3]);
+        $this->assertStringContainsString('Switch it on.', $conversation[$support][5]);
 
         // The post of the AI assistant.
         $kinds = array_column($rows, 4);
