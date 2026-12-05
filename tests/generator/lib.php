@@ -15,33 +15,33 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Data generator for local_helpdesk.
+ * Data generator for local_ai_helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\issue\status;
-use local_helpdesk\local\supporter\platform_team;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\status;
+use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
- * Data generator for local_helpdesk.
+ * Data generator for local_ai_helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class local_helpdesk_generator extends component_generator_base {
+class local_ai_helpdesk_generator extends component_generator_base {
     /**
      * Turn an existing forum into a support forum.
      *
      * @param array $record needs a forumid, may carry a central flag.
-     * @return stdClass the local_helpdesk record.
+     * @return stdClass the local_ai_helpdesk record.
      */
     public function create_supportforum(array $record = []): stdClass {
         global $DB;
@@ -56,10 +56,10 @@ class local_helpdesk_generator extends component_generator_base {
             throw new coding_exception('Forum ' . $record->forumid . ' could not be made a support forum.');
         }
         if (!empty($record->central)) {
-            set_config('centralforum', $record->forumid, 'local_helpdesk');
+            set_config('centralforum', $record->forumid, 'local_ai_helpdesk');
         }
 
-        return $DB->get_record('local_helpdesk', ['id' => $supportforum->id], '*', MUST_EXIST);
+        return $DB->get_record('local_ai_helpdesk', ['id' => $supportforum->id], '*', MUST_EXIST);
     }
 
     /**
@@ -69,7 +69,7 @@ class local_helpdesk_generator extends component_generator_base {
      * Pass a real courseid to make somebody first level support of that course.
      *
      * @param array $record needs a userid.
-     * @return stdClass the local_helpdesk_supporters record.
+     * @return stdClass the local_ai_helpdesk_supporters record.
      */
     public function create_supporter(array $record = []): stdClass {
         global $DB;
@@ -86,7 +86,7 @@ class local_helpdesk_generator extends component_generator_base {
             'holidaymode' => $record->holidaymode ?? 0,
             'autoassign' => $record->autoassign ?? 1,
         ];
-        $supporter->id = $DB->insert_record('local_helpdesk_supporters', $supporter);
+        $supporter->id = $DB->insert_record('local_ai_helpdesk_supporters', $supporter);
 
         // Supporters hold a role in every support forum, so bring those assignments up to date.
         registry::sync_roles();
@@ -99,7 +99,7 @@ class local_helpdesk_generator extends component_generator_base {
      *
      * @param array $record needs a forumid, may carry userid, subject,
      *                                    description, status, priority and currentsupporter.
-     * @return stdClass the local_helpdesk_issues record, with a discussionid.
+     * @return stdClass the local_ai_helpdesk_issues record, with a discussionid.
      */
     public function create_issue(array $record = []): stdClass {
         global $DB, $USER;
@@ -123,8 +123,8 @@ class local_helpdesk_generator extends component_generator_base {
         $issue->priority = $record->priority ?? 1;
         $issue->status = $record->status ?? status::NOT_STARTED;
         $issue->timemodified = time();
-        $DB->update_record('local_helpdesk_issues', $issue);
+        $DB->update_record('local_ai_helpdesk_issues', $issue);
 
-        return $DB->get_record('local_helpdesk_issues', ['id' => $issue->id], '*', MUST_EXIST);
+        return $DB->get_record('local_ai_helpdesk_issues', ['id' => $issue->id], '*', MUST_EXIST);
     }
 }

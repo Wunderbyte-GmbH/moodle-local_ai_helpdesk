@@ -17,24 +17,24 @@
 /**
  * Web service listing the people an issue can be handed over to.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\external;
+namespace local_ai_helpdesk\external;
 
 use context_system;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_value;
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supporter\platform_team;
 
 /**
  * Web service listing the people an issue can be handed over to.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -68,21 +68,21 @@ class get_potentialsupporters extends external_api {
         self::validate_context(context_system::instance());
         // The team is nobody's business but its own.
         if (!platform_team::can_view_issues()) {
-            throw new \moodle_exception('missing_permission', 'local_helpdesk');
+            throw new \moodle_exception('missing_permission', 'local_ai_helpdesk');
         }
         $reply = ['supporters' => []];
 
         // A ticket is handed over inside the platform team, so only that team is offered.
         $sql = "SELECT s.userid, u.firstname, u.lastname, s.supportlevel
                     FROM {user} u
-                    JOIN {local_helpdesk_supporters} s ON s.userid = u.id
+                    JOIN {local_ai_helpdesk_supporters} s ON s.userid = u.id
                     WHERE s.courseid = :courseid
                         AND u.deleted = 0
                     ORDER BY u.lastname ASC, u.firstname ASC";
         $supporters = $DB->get_records_sql($sql, ['courseid' => platform_team::COURSE_ID]);
         foreach ($supporters as $supporter) {
             if (empty($supporter->supportlevel)) {
-                $supporter->supportlevel = get_string('label:2ndlevel', 'local_helpdesk');
+                $supporter->supportlevel = get_string('label:2ndlevel', 'local_ai_helpdesk');
             }
             if (!isset($reply['supporters'][$supporter->supportlevel])) {
                 $reply['supporters'][$supporter->supportlevel] = [];

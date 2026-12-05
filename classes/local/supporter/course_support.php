@@ -17,21 +17,21 @@
 /**
  * The first level support of a course: the people assigned to answer its requests.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\supporter;
+namespace local_ai_helpdesk\local\supporter;
 
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\supportforum\registry;
 use stdClass;
 
 /**
  * The first level support of a course: the people assigned to answer its requests.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -50,7 +50,7 @@ class course_support {
             return [];
         }
 
-        return $DB->get_records('local_helpdesk_supporters', ['courseid' => $courseid]);
+        return $DB->get_records('local_ai_helpdesk_supporters', ['courseid' => $courseid]);
     }
 
     /**
@@ -67,7 +67,7 @@ class course_support {
             return false;
         }
 
-        return $DB->record_exists('local_helpdesk_supporters', [
+        return $DB->record_exists('local_ai_helpdesk_supporters', [
             'userid' => $userid,
             'courseid' => $courseid,
         ]);
@@ -127,7 +127,7 @@ class course_support {
     public static function sync_roles(int $courseid): void {
         global $DB;
 
-        $forums = $DB->get_records('local_helpdesk', ['courseid' => $courseid], '', 'id, forumid');
+        $forums = $DB->get_records('local_ai_helpdesk', ['courseid' => $courseid], '', 'id, forumid');
         foreach ($forums as $forum) {
             registry::sync_roles($forum->forumid);
         }
@@ -146,7 +146,7 @@ class course_support {
         $userid = empty($userid) ? $USER->id : $userid;
 
         return has_capability(
-            'local/helpdesk:assignsupporters',
+            'local/ai_helpdesk:assignsupporters',
             \context_course::instance($courseid),
             $userid
         );
@@ -194,7 +194,7 @@ class course_support {
             if (isset($current[$userid])) {
                 continue;
             }
-            $DB->insert_record('local_helpdesk_supporters', (object) [
+            $DB->insert_record('local_ai_helpdesk_supporters', (object) [
                 'courseid' => $courseid,
                 'userid' => $userid,
                 'supportlevel' => '',
@@ -202,7 +202,7 @@ class course_support {
                 'autoassign' => 0,
             ]);
             $result['added'][] = $userid;
-            \local_helpdesk\event\supportuser_added::create([
+            \local_ai_helpdesk\event\supportuser_added::create([
                 'objectid' => $courseid,
                 'context' => $context,
                 'relateduserid' => $userid,
@@ -214,9 +214,9 @@ class course_support {
             if (!$replace || isset($wanted[$userid])) {
                 continue;
             }
-            $DB->delete_records('local_helpdesk_supporters', ['id' => $row->id]);
+            $DB->delete_records('local_ai_helpdesk_supporters', ['id' => $row->id]);
             $result['removed'][] = $userid;
-            \local_helpdesk\event\supportuser_deleted::create([
+            \local_ai_helpdesk\event\supportuser_deleted::create([
                 'objectid' => $courseid,
                 'context' => $context,
                 'relateduserid' => $userid,
@@ -245,7 +245,7 @@ class course_support {
     public static function seed_from_capabilities(bool $dryrun = true): array {
         global $DB;
 
-        $courseids = $DB->get_fieldset_sql('SELECT DISTINCT courseid FROM {local_helpdesk} ORDER BY courseid');
+        $courseids = $DB->get_fieldset_sql('SELECT DISTINCT courseid FROM {local_ai_helpdesk} ORDER BY courseid');
         $report = [];
 
         foreach ($courseids as $courseid) {
@@ -315,7 +315,7 @@ class course_support {
     public static function find_by_custom_field(int $courseid): array {
         global $DB, $USER;
         $userid = $USER->id;
-        $customfieldname = get_config('local_helpdesk', 'customfieldname');
+        $customfieldname = get_config('local_ai_helpdesk', 'customfieldname');
         $sql = "SELECT uid.data, uif.id FROM {user_info_data} uid
         LEFT JOIN {user_info_field} uif
         on uid.fieldid = uif.id
@@ -326,7 +326,7 @@ class course_support {
             // The person has no value in the field, so nobody can match it.
             return [];
         }
-        $role = get_config('local_helpdesk', 'rolename');
+        $role = get_config('local_ai_helpdesk', 'rolename');
         $params = ['courseid' => $courseid, 'fieldid' => $customfielddata->id, 'customfieldvalue' => $customfielddata->data,
             'role' => $role];
         $sql = "SELECT  uid.userid, u.firstname, u.lastname,  uid.data,  r.shortname from {course} ic

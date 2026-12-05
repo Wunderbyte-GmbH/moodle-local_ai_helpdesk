@@ -17,18 +17,18 @@
 /**
  * The states of a support issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\issue;
+namespace local_ai_helpdesk\local\issue;
 
 /**
  * The states of a support issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -57,25 +57,25 @@ class status {
     public static function to_template(int $status): array {
         switch ($status) {
             case self::NOT_STARTED:
-                return ['status' => get_string('status:notstarted', 'local_helpdesk'), 'class' => 'badge badge-danger bg-danger',
+                return ['status' => get_string('status:notstarted', 'local_ai_helpdesk'), 'class' => 'badge badge-danger bg-danger',
                     'stateclass' => 'notstarted'];
                 break;
             case self::AWAITING_USER_REPLY:
-                return ['status' => get_string('status:awaitinguserreply', 'local_helpdesk'),
-                    'class' => 'badge local-helpdesk-badge-brown',
+                return ['status' => get_string('status:awaitinguserreply', 'local_ai_helpdesk'),
+                    'class' => 'badge local-ai_helpdesk-badge-brown',
                     'stateclass' => 'awaiting'];
                 break;
             case self::ONGOING:
-                return ['status' => get_string('status:ongoing', 'local_helpdesk'), 'class' => 'badge badge-success bg-success',
+                return ['status' => get_string('status:ongoing', 'local_ai_helpdesk'), 'class' => 'badge badge-success bg-success',
                     'stateclass' => 'ongoing'];
                 break;
             case self::AWAITING_SUPPORT_ACTION:
-                return ['status' => get_string('status:awaitingsupportaction', 'local_helpdesk'),
-                    'class' => 'badge local-helpdesk-badge-orange',
+                return ['status' => get_string('status:awaitingsupportaction', 'local_ai_helpdesk'),
+                    'class' => 'badge local-ai_helpdesk-badge-orange',
                     'stateclass' => 'awaitingsupportaction'];
                 break;
             case self::CLOSED:
-                return ['status' => get_string('status:closed', 'local_helpdesk'), 'class' => 'badge badge-success bg-success',
+                return ['status' => get_string('status:closed', 'local_ai_helpdesk'), 'class' => 'badge badge-success bg-success',
                     'stateclass' => 'closed'];
                 break;
         }

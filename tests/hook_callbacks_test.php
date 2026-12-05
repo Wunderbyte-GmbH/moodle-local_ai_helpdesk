@@ -17,24 +17,24 @@
 /**
  * Tests for what the plugin does while a page is built.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
 
 /**
  * Tests for what the plugin does while a page is built.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\hook_callbacks
+ * @covers     \local_ai_helpdesk\hook_callbacks
  */
 final class hook_callbacks_test extends advanced_testcase {
     /**
@@ -70,7 +70,7 @@ final class hook_callbacks_test extends advanced_testcase {
         $support = $generator->create_category(['visible' => 0]);
         $course = $generator->create_course(['category' => $support->id]);
         $forum = $generator->create_module('forum', ['course' => $course->id]);
-        $generator->get_plugin_generator('local_helpdesk')->create_supportforum(['forumid' => $forum->id]);
+        $generator->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $forum->id]);
 
         $this->visit('course-management', ['categoryid' => $private->id]);
         $this->visit('course-management', ['categoryid' => $support->id]);
@@ -92,13 +92,13 @@ final class hook_callbacks_test extends advanced_testcase {
         $to = $generator->create_category();
         $course = $generator->create_course(['category' => $from->id]);
         $forum = $generator->create_module('forum', ['course' => $course->id]);
-        $generator->get_plugin_generator('local_helpdesk')->create_supportforum(['forumid' => $forum->id]);
-        $this->assertEquals($from->id, $DB->get_field('local_helpdesk', 'categoryid', ['forumid' => $forum->id]));
+        $generator->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $forum->id]);
+        $this->assertEquals($from->id, $DB->get_field('local_ai_helpdesk', 'categoryid', ['forumid' => $forum->id]));
 
         move_courses([$course->id], $to->id);
         $this->visit('course-management', ['categoryid' => $from->id]);
 
-        $this->assertEquals($to->id, $DB->get_field('local_helpdesk', 'categoryid', ['forumid' => $forum->id]));
+        $this->assertEquals($to->id, $DB->get_field('local_ai_helpdesk', 'categoryid', ['forumid' => $forum->id]));
     }
 
     /**

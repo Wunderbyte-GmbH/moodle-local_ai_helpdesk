@@ -15,14 +15,15 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Privacy provider for local_helpdesk.
+ * Privacy provider for local_ai_helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2018 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-namespace local_helpdesk\privacy;
+
+namespace local_ai_helpdesk\privacy;
 
 use context;
 use context_user;
@@ -33,18 +34,18 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
-use local_helpdesk\accountmanager;
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\accountmanager;
+use local_ai_helpdesk\local\supporter\platform_team;
 
 /**
- * Privacy provider for local_helpdesk.
+ * Privacy provider for local_ai_helpdesk.
  *
  * Everything the plugin stores about a person concerns their part in the support: where they
  * support, which issues they handle or follow, and which support forums name them. None of it
  * belongs to a course, so all of it lives in the person's own user context. The requests
  * themselves are forum posts and are covered by mod_forum.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -53,14 +54,14 @@ class provider implements
     \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider {
     /**
-     * Describe the personal data local_helpdesk stores.
+     * Describe the personal data local_ai_helpdesk stores.
      *
      * @param collection $collection the collection to add the descriptions to.
      * @return collection the collection with this plugin's descriptions added.
      */
     public static function get_metadata(collection $collection): collection {
         $collection->add_database_table(
-            'local_helpdesk_supporters',
+            'local_ai_helpdesk_supporters',
             [
                 'courseid' => 'privacy:metadata:helpdesk:courseid',
                 'userid' => 'privacy:metadata:helpdesk:userid',
@@ -72,7 +73,7 @@ class provider implements
         );
 
         $collection->add_database_table(
-            'local_helpdesk_subscr',
+            'local_ai_helpdesk_subscr',
             [
                 'issueid' => 'privacy:metadata:helpdesk:issueid',
                 'discussionid' => 'privacy:metadata:helpdesk:discussionid',
@@ -82,7 +83,7 @@ class provider implements
         );
 
         $collection->add_database_table(
-            'local_helpdesk_issues',
+            'local_ai_helpdesk_issues',
             [
                 'discussionid' => 'privacy:metadata:helpdesk:discussionid',
                 'currentsupporter' => 'privacy:metadata:helpdesk:currentsupporter',
@@ -96,7 +97,7 @@ class provider implements
         );
 
         $collection->add_database_table(
-            'local_helpdesk',
+            'local_ai_helpdesk',
             [
                 'forumid' => 'privacy:metadata:helpdesk:forumid',
                 'dedicatedsupporter' => 'privacy:metadata:helpdesk:dedicatedsupporter',
@@ -107,7 +108,7 @@ class provider implements
         // Filed without an account, so there is no user this could be exported for or deleted with.
         // It goes when the discussion goes.
         $collection->add_database_table(
-            'local_helpdesk_guesttickets',
+            'local_ai_helpdesk_guests',
             [
                 'discussionid' => 'privacy:metadata:helpdesk:discussionid',
                 'email' => 'privacy:metadata:helpdesk:email',
@@ -127,14 +128,14 @@ class provider implements
     protected static function has_data(int $userid): bool {
         global $DB;
 
-        return $DB->record_exists('local_helpdesk_supporters', ['userid' => $userid])
-            || $DB->record_exists('local_helpdesk_subscr', ['userid' => $userid])
+        return $DB->record_exists('local_ai_helpdesk_supporters', ['userid' => $userid])
+            || $DB->record_exists('local_ai_helpdesk_subscr', ['userid' => $userid])
             || $DB->record_exists_select(
-                'local_helpdesk_issues',
+                'local_ai_helpdesk_issues',
                 'currentsupporter = :supporter OR accountmanager = :manager',
                 ['supporter' => $userid, 'manager' => $userid]
             )
-            || $DB->record_exists('local_helpdesk', ['dedicatedsupporter' => $userid]);
+            || $DB->record_exists('local_ai_helpdesk', ['dedicatedsupporter' => $userid]);
     }
 
     /**
@@ -180,12 +181,12 @@ class provider implements
         }
 
         $supporter = [];
-        $rows = $DB->get_recordset('local_helpdesk_supporters', ['userid' => $userid], 'id');
+        $rows = $DB->get_recordset('local_ai_helpdesk_supporters', ['userid' => $userid], 'id');
         foreach ($rows as $row) {
             $level = $row->courseid == platform_team::COURSE_ID ? 'level:second' : 'level:first';
             $supporter[] = [
                 'courseid' => $row->courseid,
-                'level' => get_string($level, 'local_helpdesk'),
+                'level' => get_string($level, 'local_ai_helpdesk'),
                 'supportlevel' => $row->supportlevel,
                 'holidaymode' => empty($row->holidaymode) ? null : transform::datetime($row->holidaymode),
                 'autoassign' => transform::yesno($row->autoassign),
@@ -195,7 +196,7 @@ class provider implements
         self::export_entries($context, 'privacy:export:supporter', $supporter);
 
         $subscriptions = [];
-        $rows = $DB->get_recordset('local_helpdesk_subscr', ['userid' => $userid], 'id', 'id, issueid, discussionid');
+        $rows = $DB->get_recordset('local_ai_helpdesk_subscr', ['userid' => $userid], 'id', 'id, issueid, discussionid');
         foreach ($rows as $row) {
             $subscriptions[] = [
                 'issueid' => $row->issueid,
@@ -207,7 +208,7 @@ class provider implements
 
         $issues = [];
         $rows = $DB->get_recordset_select(
-            'local_helpdesk_issues',
+            'local_ai_helpdesk_issues',
             'currentsupporter = :supporter OR accountmanager = :manager',
             ['supporter' => $userid, 'manager' => $userid],
             'id'
@@ -228,7 +229,7 @@ class provider implements
         self::export_entries($context, 'privacy:export:issues', $issues);
 
         $forums = [];
-        $rows = $DB->get_recordset('local_helpdesk', ['dedicatedsupporter' => $userid], 'id', 'id, forumid, courseid');
+        $rows = $DB->get_recordset('local_ai_helpdesk', ['dedicatedsupporter' => $userid], 'id', 'id, forumid, courseid');
         foreach ($rows as $row) {
             $forums[] = [
                 'forumid' => $row->forumid,
@@ -268,7 +269,7 @@ class provider implements
             return;
         }
         writer::with_context($context)->export_data(
-            [get_string('pluginname', 'local_helpdesk'), get_string($identifier, 'local_helpdesk')],
+            [get_string('pluginname', 'local_ai_helpdesk'), get_string($identifier, 'local_ai_helpdesk')],
             (object) ['entries' => $entries]
         );
     }
@@ -325,11 +326,11 @@ class provider implements
     public static function delete_user_data(int $userid): void {
         global $DB;
 
-        $DB->delete_records('local_helpdesk_supporters', ['userid' => $userid]);
-        $DB->delete_records('local_helpdesk_subscr', ['userid' => $userid]);
-        $DB->set_field('local_helpdesk_issues', 'currentsupporter', 0, ['currentsupporter' => $userid]);
-        $DB->set_field('local_helpdesk_issues', 'accountmanager', 0, ['accountmanager' => $userid]);
-        $DB->set_field('local_helpdesk', 'dedicatedsupporter', 0, ['dedicatedsupporter' => $userid]);
+        $DB->delete_records('local_ai_helpdesk_supporters', ['userid' => $userid]);
+        $DB->delete_records('local_ai_helpdesk_subscr', ['userid' => $userid]);
+        $DB->set_field('local_ai_helpdesk_issues', 'currentsupporter', 0, ['currentsupporter' => $userid]);
+        $DB->set_field('local_ai_helpdesk_issues', 'accountmanager', 0, ['accountmanager' => $userid]);
+        $DB->set_field('local_ai_helpdesk', 'dedicatedsupporter', 0, ['dedicatedsupporter' => $userid]);
         accountmanager::delete_account_manager($userid);
     }
 }

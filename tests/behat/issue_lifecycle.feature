@@ -1,4 +1,4 @@
-@local @local_helpdesk
+@local @local_ai_helpdesk
 Feature: Handling a support issue from creation to closing
   In order to keep track of support requests
   As a supporter
@@ -19,30 +19,30 @@ Feature: Handling a support issue from creation to closing
     And the following "activities" exist:
       | activity | course | name          | intro          |
       | forum    | SUP    | Support forum | Ask us anything |
-    And the following "local_helpdesk > supportforums" exist:
+    And the following "local_ai_helpdesk > supportforums" exist:
       | forum         |
       | Support forum |
-    And the following "local_helpdesk > supporters" exist:
+    And the following "local_ai_helpdesk > supporters" exist:
       | user       |
       | supporter1 |
-    And the following "local_helpdesk > issues" exist:
+    And the following "local_ai_helpdesk > issues" exist:
       | forum         | user     | subject             |
       | Support forum | student1 | Printer is broken   |
 
   Scenario: A supporter sees an open issue in the issue list
     Given I log in as "supporter1"
-    When I visit "/local/helpdesk/issues.php"
+    When I visit "/local/ai_helpdesk/issues.php"
     Then I should see "Printer is broken"
 
   Scenario: Closing an issue from the issue list marks it as closed
     Given I log in as "supporter1"
-    And I visit "/local/helpdesk/issues.php"
+    And I visit "/local/ai_helpdesk/issues.php"
     When I click on "Close issue" "link"
     Then I should see "🔒 Printer is broken"
 
   Scenario: A closed issue can be reopened from the issue list
     Given I log in as "supporter1"
-    And I visit "/local/helpdesk/issues.php"
+    And I visit "/local/ai_helpdesk/issues.php"
     And I click on "Close issue" "link"
     And I should see "🔒 Printer is broken"
     When I click on "Reopen issue" "link"
@@ -64,14 +64,14 @@ Feature: Handling a support issue from creation to closing
 
   Scenario: Someone outside the support team cannot see the issue list
     Given I log in as "student1"
-    When I visit "/local/helpdesk/issues.php"
+    When I visit "/local/ai_helpdesk/issues.php"
     Then I should see "Missing required permission"
     And I should not see "Printer is broken"
 
   @javascript
   Scenario: Closing an issue from the issue page marks it the same way
     Given I log in as "supporter1"
-    When I visit "/local/helpdesk/issues.php"
+    When I visit "/local/ai_helpdesk/issues.php"
     And I click on "Printer is broken" "link"
     And I click on "Close issue" "link"
     Then I should see "🔒 Printer is broken"
@@ -90,7 +90,7 @@ Feature: Handling a support issue from creation to closing
   @javascript
   Scenario: The state filter hides the issues that do not match
     Given I log in as "supporter1"
-    And I visit "/local/helpdesk/issues.php"
+    And I visit "/local/ai_helpdesk/issues.php"
     And I should see "Printer is broken"
     When I set the field "Closed" to "1"
     Then I should not see "Printer is broken"
@@ -100,11 +100,11 @@ Feature: Handling a support issue from creation to closing
   @javascript
   Scenario: A supporter changes the status of an issue from the issue page
     Given I log in as "supporter1"
-    And I visit "/local/helpdesk/issues.php"
+    And I visit "/local/ai_helpdesk/issues.php"
     And I click on "Printer is broken" "link"
     When I set the field "Change status" to "Ongoing"
     And I wait until the page is ready
-    And I visit "/local/helpdesk/issues.php"
+    And I visit "/local/ai_helpdesk/issues.php"
     # The state filter is the oracle here: the issue must have left "Not yet started"
     # and arrived at "Ongoing". Asserting on the label alone would pass either way.
     And I set the field "Not yet started" to "1"
@@ -131,16 +131,16 @@ Feature: Handling a support issue from creation to closing
     Given the following "users" exist:
       | username  | firstname | lastname |
       | platform1 | Paula     | Platform |
-    And the following "local_helpdesk > supporters" exist:
+    And the following "local_ai_helpdesk > supporters" exist:
       | user      |
       | platform1 |
-    And the following "local_helpdesk > issues" exist:
+    And the following "local_ai_helpdesk > issues" exist:
       | forum         | user     | subject        | supporter  |
       | Support forum | student1 | Mouse is stuck | supporter1 |
     # Somebody other than the assigned person looks at the issue, so the name on the page
     # can only be the link to the assigned person.
     And I log in as "platform1"
-    And I visit "/local/helpdesk/issues.php"
+    And I visit "/local/ai_helpdesk/issues.php"
     And I click on "Mouse is stuck" "link"
     When I click on "Sam Support" "link"
     Then I should see "User details"
@@ -151,11 +151,11 @@ Feature: Handling a support issue from creation to closing
     Given the following "users" exist:
       | username  | firstname | lastname |
       | platform1 | Paula     | Platform |
-    And the following "local_helpdesk > supporters" exist:
+    And the following "local_ai_helpdesk > supporters" exist:
       | user      |
       | platform1 |
     And I log in as "supporter1"
-    And I visit "/local/helpdesk/issues.php"
+    And I visit "/local/ai_helpdesk/issues.php"
     And I click on "Printer is broken" "link"
     When I click on "Assign issue" "link"
     And I set the field with xpath "//div[contains(@class, 'modal-body')]//select" to "Paula Platform"
@@ -171,5 +171,5 @@ Feature: Handling a support issue from creation to closing
     And I click on "Beamer is dark" "link"
     When I click on "Forward to the platform-support team" "link"
     And I click on "Save changes" "button" in the "Confirm" "dialogue"
-    And I visit "/local/helpdesk/issues.php"
+    And I visit "/local/ai_helpdesk/issues.php"
     Then I should see "Beamer is dark"

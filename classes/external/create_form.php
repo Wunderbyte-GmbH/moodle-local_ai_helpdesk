@@ -17,25 +17,25 @@
 /**
  * Web service to get the form a support request is filed with.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\external;
+namespace local_ai_helpdesk\external;
 
 use context_system;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_value;
-use local_helpdesk\form\issue_create_form;
-use local_helpdesk\local\request\central_forum;
+use local_ai_helpdesk\form\issue_create_form;
+use local_ai_helpdesk\local\request\central_forum;
 
 /**
  * Web service to get the form a support request is filed with.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -79,14 +79,14 @@ class create_form extends external_api {
         central_forum::prepare_for_request();
 
         $params['contactphone'] = $USER->phone1;
-        $form = new issue_create_form(null, null, 'post', '_self', ['id' => 'local_helpdesk_create_form'], true);
+        $form = new issue_create_form(null, null, 'post', '_self', ['id' => 'local_ai_helpdesk_create_form'], true);
         $form->set_data((object) $params);
-        $prepageenabled = get_config('local_helpdesk', 'enableprepage');
-        $prepage = get_config('local_helpdesk', 'prepage');
+        $prepageenabled = get_config('local_ai_helpdesk', 'enableprepage');
+        $prepage = get_config('local_ai_helpdesk', 'prepage');
         if ($prepageenabled && $prepage) {
             $templatedata['prepage'] = format_text($prepage, FORMAT_HTML);
             $templatedata['form'] = $form->render();
-            $output = $OUTPUT->render_from_template('local_helpdesk/prepageenabled', $templatedata);
+            $output = $OUTPUT->render_from_template('local_ai_helpdesk/prepageenabled', $templatedata);
         } else {
             $output = $form->render();
         }

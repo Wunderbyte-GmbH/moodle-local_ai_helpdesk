@@ -17,25 +17,25 @@
 /**
  * The list of issues, as the support team sees it.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\output;
+namespace local_ai_helpdesk\output;
 
 use renderable;
 use renderer_base;
 use templatable;
-use local_helpdesk\local\issue\status;
+use local_ai_helpdesk\local\issue\status;
 
 /**
- * Collects the issues for the template local_helpdesk/issues.
+ * Collects the issues for the template local_ai_helpdesk/issues.
  *
  * Everything is fetched for all issues at once: the list used to ask the database five to
  * seven times per issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -61,22 +61,22 @@ class issue_list implements renderable, templatable {
     public function export_for_template(renderer_base $output): array {
         global $CFG, $DB;
 
-        $hasprio = get_config('local_helpdesk', 'prioritylvl');
+        $hasprio = get_config('local_ai_helpdesk', 'prioritylvl');
         $data = [
             'current' => [], // Issues the user is responsible for.
             'assigned' => [], // Issues the user receives notifications for.
             'other' => [], // All other issues.
             'closed' => [],
             'wwwroot' => $CFG->wwwroot,
-            'userlinks' => get_config('local_helpdesk', 'userlinks'),
+            'userlinks' => get_config('local_ai_helpdesk', 'userlinks'),
             'hasprio' => $hasprio,
             'sesskey' => sesskey(),
         ];
 
-        $issues = $DB->get_records('local_helpdesk_issues', [], 'priority,id,discussionid,status');
+        $issues = $DB->get_records('local_ai_helpdesk_issues', [], 'priority,id,discussionid,status');
         $discussions = $this->get_discussions($issues);
         $lastposters = $this->get_last_posters(array_keys($discussions));
-        $watched = $DB->get_records_menu('local_helpdesk_subscr', ['userid' => $this->userid], '', 'discussionid, id');
+        $watched = $DB->get_records_menu('local_ai_helpdesk_subscr', ['userid' => $this->userid], '', 'discussionid, id');
 
         $userids = array_merge(
             array_column($discussions, 'userid'),
@@ -105,7 +105,7 @@ class issue_list implements renderable, templatable {
                 $issue->currentsupportername = $names[$issue->currentsupporter] ?? '';
                 $issue->currentsupporterid = $issue->currentsupporter;
             } else {
-                $issue->currentsupportername = get_string('label:2ndlevel', 'local_helpdesk');
+                $issue->currentsupportername = get_string('label:2ndlevel', 'local_ai_helpdesk');
             }
             $issue->state = status::to_template($issue->status);
 
@@ -131,7 +131,7 @@ class issue_list implements renderable, templatable {
             'other' => count($data['other']),
             'closed' => count($data['closed']),
         ];
-        $data['accountmanagerenabled'] = !empty(get_config('local_helpdesk', 'accountmanagers'));
+        $data['accountmanagerenabled'] = !empty(get_config('local_ai_helpdesk', 'accountmanagers'));
         // The heading rows of the groups span the whole table, which has one column more with account managers.
         $data['columncount'] = $data['accountmanagerenabled'] ? 6 : 5;
 

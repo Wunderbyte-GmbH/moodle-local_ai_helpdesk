@@ -17,27 +17,27 @@
 /**
  * Tests for handing an issue to a supporter through the external function.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
-use local_helpdesk\external\set_currentsupporter;
+use local_ai_helpdesk\external\set_currentsupporter;
 use moodle_exception;
 use stdClass;
 
 /**
  * Tests for handing an issue to a supporter through the external function.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\external\set_currentsupporter
+ * @covers     \local_ai_helpdesk\external\set_currentsupporter
  */
 final class set_currentsupporter_test extends advanced_testcase {
     /** @var stdClass the course holding the support forum. */
@@ -64,12 +64,12 @@ final class set_currentsupporter_test extends advanced_testcase {
         $this->preventResetByRollback();
         $this->redirectMessages();
 
-        set_config('sendmsgonset2ndlvl', 0, 'local_helpdesk');
-        set_config('sendsupporterassignments', 0, 'local_helpdesk');
+        set_config('sendmsgonset2ndlvl', 0, 'local_ai_helpdesk');
+        set_config('sendsupporterassignments', 0, 'local_ai_helpdesk');
 
         $this->setAdminUser();
         $datagenerator = $this->getDataGenerator();
-        $generator = $datagenerator->get_plugin_generator('local_helpdesk');
+        $generator = $datagenerator->get_plugin_generator('local_ai_helpdesk');
 
         $this->course = $datagenerator->create_course();
         $this->forum = $datagenerator->create_module('forum', ['course' => $this->course->id]);
@@ -104,7 +104,7 @@ final class set_currentsupporter_test extends advanced_testcase {
         $this->assertEquals(1, $result);
         $this->assertEquals(
             $this->supporter->id,
-            $DB->get_field('local_helpdesk_issues', 'currentsupporter', [
+            $DB->get_field('local_ai_helpdesk_issues', 'currentsupporter', [
                 'discussionid' => $this->issue->discussionid,
             ])
         );
@@ -130,12 +130,12 @@ final class set_currentsupporter_test extends advanced_testcase {
             $this->fail('Handing the issue to a non supporter should have raised an exception.');
         } catch (moodle_exception $e) {
             $this->assertSame('error:targetnotasupporter', $e->errorcode);
-            $this->assertSame('local_helpdesk', $e->module);
+            $this->assertSame('local_ai_helpdesk', $e->module);
         }
 
         $this->assertEquals(
             0,
-            $DB->get_field('local_helpdesk_issues', 'currentsupporter', [
+            $DB->get_field('local_ai_helpdesk_issues', 'currentsupporter', [
                 'discussionid' => $this->issue->discussionid,
             ])
         );

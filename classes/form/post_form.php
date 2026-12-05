@@ -19,13 +19,13 @@
  * THIS IS A CLONE OF THE STANDARD FORM, THAT IS MODIFIED A LITTLE
  * FOR THIS PLUGIN.
  *
- * @package   local_helpdesk
+ * @package   local_ai_helpdesk
  * @copyright Jamie Pratt <me@jamiep.org>
  *            modified by Rober Schrenk <robert.schrenk@lernmanagement.at>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\form;
+namespace local_ai_helpdesk\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -41,7 +41,7 @@ use stdClass;
 /**
  * Class to post in a forum.
  *
- * @package   local_helpdesk
+ * @package   local_ai_helpdesk
  * @copyright Jamie Pratt <me@jamiep.org>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -173,7 +173,7 @@ class post_form extends moodleform {
 
         // -------------------------------------------------------------------------------
         // Buttons.
-        if (isset($post->edit)) { // Hack alert.
+        if (isset($post->edit)) {
             $submitstring = get_string('savechanges');
         } else {
             $submitstring = get_string('posttoforum', 'forum');

@@ -17,20 +17,20 @@
 /**
  * The life cycle of a support issue: forwarding, assigning, prioritising, closing and reopening.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\issue;
+namespace local_ai_helpdesk\local\issue;
 
 use context_system;
 use core\message\message;
-use local_helpdesk\guest_supportuser;
-use local_helpdesk\local\supporter\platform_team;
-use local_helpdesk\local\supportforum\registry;
-use local_helpdesk\task\reminder;
+use local_ai_helpdesk\guest_supportuser;
+use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\task\reminder;
 use mod_forum\event\post_created;
 use moodle_url;
 use stdClass;
@@ -38,7 +38,7 @@ use stdClass;
 /**
  * The life cycle of a support issue: forwarding, assigning, prioritising, closing and reopening.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -67,26 +67,26 @@ class issue_manager {
             $issue->discussionid,
             get_string(
                 'issue_closed:post',
-                'local_helpdesk',
+                'local_ai_helpdesk',
                 [
                     'fromuserfullname' => \fullname($USER),
                     'fromuserid' => $USER->id,
                     'wwwroot' => $CFG->wwwroot,
                 ]
             ),
-            get_string('issue_closed:subject', 'local_helpdesk'),
-            get_config('local_helpdesk', 'sendissueclosed')
+            get_string('issue_closed:subject', 'local_ai_helpdesk'),
+            get_config('local_ai_helpdesk', 'sendissueclosed')
         );
 
         // 3.) remove all supporters from the abo-list
-        $DB->delete_records('local_helpdesk_subscr', ['discussionid' => $discussionid]);
+        $DB->delete_records('local_ai_helpdesk_subscr', ['discussionid' => $discussionid]);
 
         $issue->priority = 0;
         $issue->discussionid = $discussionid;
         $issue->status = status::CLOSED;
         $issue->timemodified = time();
         // 4.) remove issue-link from database
-        $DB->update_record('local_helpdesk_issues', $issue);
+        $DB->update_record('local_ai_helpdesk_issues', $issue);
         // Mark post as closed.
         $discussion->name = closed_prefix::add($discussion->name);
         $discussion->modified = time();
@@ -103,12 +103,12 @@ class issue_manager {
     public static function delete(int $discussionid): void {
         global $DB;
 
-        $issue = $DB->get_record('local_helpdesk_issues', ['discussionid' => $discussionid]);
+        $issue = $DB->get_record('local_ai_helpdesk_issues', ['discussionid' => $discussionid]);
         if (!empty($issue->id)) {
             // Remove all supporters from the abo-list.
-            $DB->delete_records('local_helpdesk_subscr', ['discussionid' => $discussionid]);
+            $DB->delete_records('local_ai_helpdesk_subscr', ['discussionid' => $discussionid]);
             // Delete issue.
-            $DB->delete_records('local_helpdesk_issues', ['discussionid' => $discussionid]);
+            $DB->delete_records('local_ai_helpdesk_issues', ['discussionid' => $discussionid]);
         }
     }
 
@@ -128,7 +128,7 @@ class issue_manager {
         $issue->timemodified = time();
 
         // 4.) remove issue-link from database.
-        $DB->update_record('local_helpdesk_issues', $issue);
+        $DB->update_record('local_ai_helpdesk_issues', $issue);
 
         // We also want to send reminders when we re-open an issue.
         self::schedule_reminder($issue->id);
@@ -154,7 +154,7 @@ class issue_manager {
     public static function create_post(int $discussionid, string $text, string $subject = "", int $sendemail = 1): void {
         global $DB, $USER;
 
-        $guestmode = get_config('local_helpdesk', 'guestmodeenabled');
+        $guestmode = get_config('local_ai_helpdesk', 'guestmodeenabled');
         if ($guestmode && (isguestuser() || !isloggedin())) {
             $guestuser = new guest_supportuser();
             $user = $guestuser->get_support_guestuser();
@@ -233,7 +233,7 @@ class issue_manager {
         if (empty($discussionid)) {
             return null;
         }
-        $issue = $DB->get_record('local_helpdesk_issues', ['discussionid' => $discussionid]) ?: null;
+        $issue = $DB->get_record('local_ai_helpdesk_issues', ['discussionid' => $discussionid]) ?: null;
         if ($issue === null && $createifnotexist) {
             $issue = (object) [
                 'discussionid' => $discussionid,
@@ -245,7 +245,7 @@ class issue_manager {
             }
             $issue->timecreated = time();
             $issue->timemodified = time();
-            $issue->id = $DB->insert_record('local_helpdesk_issues', $issue);
+            $issue->id = $DB->insert_record('local_ai_helpdesk_issues', $issue);
         }
         return $issue;
     }
@@ -259,14 +259,14 @@ class issue_manager {
      */
     public static function get_expired_discussionids(): array {
         global $DB;
-        $time = get_config('local_helpdesk', 'deletethreshhold');
+        $time = get_config('local_ai_helpdesk', 'deletethreshhold');
         $expirationtime = time() - $time;
         if (!$time || $time == 0) {
             $expirationtime = 0;
         }
 
         $sql = "SELECT edu.discussionid
-                  FROM {local_helpdesk_issues} edu
+                  FROM {local_ai_helpdesk_issues} edu
                   JOIN {forum_discussions} f ON edu.discussionid = f.id
                  WHERE edu.priority = 0
                    AND f.timemodified < :expirationtime";
@@ -289,7 +289,7 @@ class issue_manager {
         }
         // Check if the user taking the action has trainer permissions.
         $coursecontext = \context_course::instance($discussion->course);
-        if (!has_capability('local/helpdesk:canforward2ndlevel', $coursecontext)) {
+        if (!has_capability('local/ai_helpdesk:canforward2ndlevel', $coursecontext)) {
             return false;
         }
 
@@ -298,22 +298,22 @@ class issue_manager {
             $issue->discussionid,
             get_string(
                 'issue_revoke:post',
-                'local_helpdesk',
+                'local_ai_helpdesk',
                 [
                     'fromuserfullname' => \fullname($USER),
                     'fromuserid' => $USER->id,
                     'wwwroot' => $CFG->wwwroot,
                 ]
             ),
-            get_string('issue_revoke:subject', 'local_helpdesk'),
-            get_config('local_helpdesk', 'sendissueclosed')
+            get_string('issue_revoke:subject', 'local_ai_helpdesk'),
+            get_config('local_ai_helpdesk', 'sendissueclosed')
         );
 
         // 3.) remove all supporters from the abo-list
-        $DB->delete_records('local_helpdesk_subscr', ['discussionid' => $discussionid]);
+        $DB->delete_records('local_ai_helpdesk_subscr', ['discussionid' => $discussionid]);
 
         // 4.) remove issue-link from database
-        $DB->delete_records('local_helpdesk_issues', ['discussionid' => $discussionid]);
+        $DB->delete_records('local_ai_helpdesk_issues', ['discussionid' => $discussionid]);
 
         return true;
     }
@@ -341,9 +341,9 @@ class issue_manager {
             return false;
         }
         // Todo: MDL-000000 Only subscribe 1 person and make it responsible!
-        $supportforum = $DB->get_record('local_helpdesk', ['forumid' => $discussion->forum]);
+        $supportforum = $DB->get_record('local_ai_helpdesk', ['forumid' => $discussion->forum]);
 
-        $respectholidays = !empty(get_config('local_helpdesk', 'holidaymodeenabled'));
+        $respectholidays = !empty(get_config('local_ai_helpdesk', 'holidaymodeenabled'));
         $supporters = platform_team::get_members(true, $respectholidays);
         if (empty($supporters) && $respectholidays) {
             // Everybody is away, so fall back to the whole assignable team rather than
@@ -370,7 +370,7 @@ class issue_manager {
 
         if (!empty($dedicated->userid)) {
             $DB->set_field(
-                'local_helpdesk_issues',
+                'local_ai_helpdesk_issues',
                 'currentsupporter',
                 $dedicated->userid,
                 ['discussionid' => $discussion->id]
@@ -379,9 +379,9 @@ class issue_manager {
         }
         $forum = $DB->get_record('forum', ['id' => $discussion->forum]);
 
-        if (!empty($dedicated->userid) && get_config('local_helpdesk', 'sendmsgonset2ndlvl')) {
-            $subject = get_string('issue_assigned:subject', 'local_helpdesk');
-            $messagebody = get_string('issue_assign_nextlevel:post', 'local_helpdesk', (object) [
+        if (!empty($dedicated->userid) && get_config('local_ai_helpdesk', 'sendmsgonset2ndlvl')) {
+            $subject = get_string('issue_assigned:subject', 'local_ai_helpdesk');
+            $messagebody = get_string('issue_assign_nextlevel:post', 'local_ai_helpdesk', (object) [
                 'fromuserfullname' => fullname($USER),
                 'fromuserid' => $USER->id,
                 'wwwroot' => $CFG->wwwroot,
@@ -394,11 +394,11 @@ class issue_manager {
                 $messagebody,
                 $subject,
                 // Only send mail if setting is turned on!
-                get_config('local_helpdesk', 'sendsupporterassignments')
+                get_config('local_ai_helpdesk', 'sendsupporterassignments')
             );
             // In any case, send e-mail to the dedicated supporter.
-            $issueurl = (new moodle_url('/local/helpdesk/issue.php?d=' . $discussion->id))->out(false);
-            $posthtml = get_string('issue:assigned', 'local_helpdesk') . " " . $discussion->name . " $issueurl";
+            $issueurl = (new moodle_url('/local/ai_helpdesk/issue.php?d=' . $discussion->id))->out(false);
+            $posthtml = get_string('issue:assigned', 'local_ai_helpdesk') . " " . $discussion->name . " $issueurl";
             $postsubject = $discussion->name;
             $msg = new message();
             $touser = $DB->get_record('user', ['id' => $dedicated->userid]);
@@ -411,9 +411,9 @@ class issue_manager {
             $msg->smallmessage = $postsubject;
             $msg->contexturl = $issueurl; // A relevant URL for the notification.
             // Link title explaining where users get to for the contexturl.
-            $msg->contexturlname = get_string('issue', 'local_helpdesk');
+            $msg->contexturlname = get_string('issue', 'local_ai_helpdesk');
             $msg->name = 'helpdesk_issue';
-            $msg->component = 'local_helpdesk';
+            $msg->component = 'local_ai_helpdesk';
             $msg->notification = 1;
             message_send($msg);
         } else {
@@ -476,18 +476,18 @@ class issue_manager {
         $forum = $DB->get_record('forum', ['id' => $discussion->forum]);
 
         // Set currentsupporter and add to subscribed users.
-        $DB->set_field('local_helpdesk_issues', 'currentsupporter', $userid, ['discussionid' => $discussion->id]);
+        $DB->set_field('local_ai_helpdesk_issues', 'currentsupporter', $userid, ['discussionid' => $discussion->id]);
         subscriptions::add($discussionid, $userid);
 
-        $supporter = $DB->get_record('local_helpdesk_supporters', ['userid' => $userid]);
+        $supporter = $DB->get_record('local_ai_helpdesk_supporters', ['userid' => $userid]);
         if (empty($supporter->supportlevel)) {
-            $supporter->supportlevel = get_string('label:2ndlevel', 'local_helpdesk');
+            $supporter->supportlevel = get_string('label:2ndlevel', 'local_ai_helpdesk');
         }
         $touser = $DB->get_record('user', ['id' => $userid]);
-        $subject = get_string('issue_assigned:subject', 'local_helpdesk');
+        $subject = get_string('issue_assigned:subject', 'local_ai_helpdesk');
         $messagebody = get_string(
             'issue_assign_nextlevel:post',
-            'local_helpdesk',
+            'local_ai_helpdesk',
             (object) [
                 'fromuserfullname' => \fullname($USER),
                 'fromuserid' => $USER->id,
@@ -505,12 +505,12 @@ class issue_manager {
             $messagebody,
             $subject,
             // Only send mail if setting is turned on!
-            get_config('local_helpdesk', 'sendsupporterassignments')
+            get_config('local_ai_helpdesk', 'sendsupporterassignments')
         );
 
         // In any case, send e-mail to the assigned supporter.
-        $issueurl = (new moodle_url('/local/helpdesk/issue.php?d=' . $discussion->id))->out(false);
-        $posthtml = get_string('issue:assigned', 'local_helpdesk') . " " . $discussion->name . " $issueurl";
+        $issueurl = (new moodle_url('/local/ai_helpdesk/issue.php?d=' . $discussion->id))->out(false);
+        $posthtml = get_string('issue:assigned', 'local_ai_helpdesk') . " " . $discussion->name . " $issueurl";
         $postsubject = $discussion->name;
         $msg = new message();
         $touser = $DB->get_record('user', ['id' => $userid]);
@@ -523,9 +523,9 @@ class issue_manager {
         $msg->smallmessage = $postsubject;
         $msg->contexturl = $issueurl; // A relevant URL for the notification.
         // Link title explaining where users get to for the contexturl.
-            $msg->contexturlname = get_string('issue', 'local_helpdesk');
+            $msg->contexturlname = get_string('issue', 'local_ai_helpdesk');
         $msg->name = 'helpdesk_issue';
-        $msg->component = 'local_helpdesk';
+        $msg->component = 'local_ai_helpdesk';
         $msg->notification = 1;
         message_send($msg);
         return true;
@@ -549,7 +549,7 @@ class issue_manager {
         $issue->priority = $priority;
         $issue->discussionid = $discussionid;
         $issue->timemodified = time();
-        $DB->update_record('local_helpdesk_issues', $issue);
+        $DB->update_record('local_ai_helpdesk_issues', $issue);
         return true;
     }
 
@@ -568,9 +568,9 @@ class issue_manager {
         $issue->status = $status;
         $issue->timemodified = time();
 
-        $DB->update_record('local_helpdesk_issues', $issue);
+        $DB->update_record('local_ai_helpdesk_issues', $issue);
 
-        if ($status == status::AWAITING_SUPPORT_ACTION && get_config('local_helpdesk', 'sendreminders')) {
+        if ($status == status::AWAITING_SUPPORT_ACTION && get_config('local_ai_helpdesk', 'sendreminders')) {
             self::schedule_reminder($issueid);
         }
     }
@@ -593,7 +593,7 @@ class issue_manager {
         ];
         $task = new reminder();
         $task->set_custom_data($taskdata);
-        $timebeforereminder = time() + (get_config('local_helpdesk', 'timebeforereminder'));
+        $timebeforereminder = time() + (get_config('local_ai_helpdesk', 'timebeforereminder'));
         $task->set_next_run_time($timebeforereminder);
 
         // Unfortunately, reschedule does not work because set_status is called at each loading of issues.php.
@@ -607,7 +607,7 @@ class issue_manager {
      * @return bool
      */
     public static function has_scheduled_reminder(int $issueid): bool {
-        foreach (\core\task\manager::get_adhoc_tasks(\local_helpdesk\task\reminder::class) as $task) {
+        foreach (\core\task\manager::get_adhoc_tasks(\local_ai_helpdesk\task\reminder::class) as $task) {
             $data = $task->get_custom_data();
             if (!empty($data->issueid) && (int) $data->issueid === $issueid) {
                 return true;

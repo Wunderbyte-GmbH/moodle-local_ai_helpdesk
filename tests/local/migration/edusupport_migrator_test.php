@@ -17,29 +17,29 @@
 /**
  * Tests for the migration from local_edusupport.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\migration;
+namespace local_ai_helpdesk\local\migration;
 
 use advanced_testcase;
 use moodle_exception;
 use xmldb_file;
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\supporter\platform_team;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
  * Tests for the migration from local_edusupport.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\local\migration\edusupport_migrator
+ * @covers     \local_ai_helpdesk\local\migration\edusupport_migrator
  */
 final class edusupport_migrator_test extends advanced_testcase {
     /** @var \stdClass a forum that local_edusupport knows as support forum. */
@@ -71,7 +71,7 @@ final class edusupport_migrator_test extends advanced_testcase {
         $this->resetAfterTest(true);
 
         $dbman = $DB->get_manager();
-        $xmldbfile = new xmldb_file($CFG->dirroot . '/local/helpdesk/db/install.xml');
+        $xmldbfile = new xmldb_file($CFG->dirroot . '/local/ai_helpdesk/db/install.xml');
         $xmldbfile->loadXMLStructure();
         $sources = array_flip(edusupport_migrator::TABLES);
         foreach ($xmldbfile->getStructure()->getTables() as $table) {
@@ -168,10 +168,10 @@ final class edusupport_migrator_test extends advanced_testcase {
         $this->assertSame(1, $summary['migrate:count:adhoctasks']);
         $this->assertSame(1, $summary['migrate:count:preferences']);
         foreach (array_keys($summary) as $identifier) {
-            $this->assertTrue(get_string_manager()->string_exists($identifier, 'local_helpdesk'));
+            $this->assertTrue(get_string_manager()->string_exists($identifier, 'local_ai_helpdesk'));
         }
 
-        $this->assertSame(0, $DB->count_records('local_helpdesk_issues'));
+        $this->assertSame(0, $DB->count_records('local_ai_helpdesk_issues'));
         $this->assertSame(1, $DB->count_records('local_edusupport'));
     }
 
@@ -183,17 +183,17 @@ final class edusupport_migrator_test extends advanced_testcase {
 
         edusupport_migrator::migrate();
 
-        $supportforum = $DB->get_record('local_helpdesk', ['id' => 41], '*', MUST_EXIST);
+        $supportforum = $DB->get_record('local_ai_helpdesk', ['id' => 41], '*', MUST_EXIST);
         $this->assertEquals($this->forum->id, $supportforum->forumid);
         $this->assertEquals($this->supporter->id, $supportforum->dedicatedsupporter);
 
         $old = $DB->get_record('local_edusupport_issues', ['id' => 52], '*', MUST_EXIST);
-        $new = $DB->get_record('local_helpdesk_issues', ['id' => 52], '*', MUST_EXIST);
+        $new = $DB->get_record('local_ai_helpdesk_issues', ['id' => 52], '*', MUST_EXIST);
         $this->assertEquals($old, $new);
-        $this->assertTrue($DB->record_exists('local_helpdesk_subscr', ['id' => 72, 'issueid' => 52]));
-        $this->assertEquals(0, $DB->get_field('local_helpdesk_supporters', 'autoassign', ['id' => 61]));
+        $this->assertTrue($DB->record_exists('local_ai_helpdesk_subscr', ['id' => 72, 'issueid' => 52]));
+        $this->assertEquals(0, $DB->get_field('local_ai_helpdesk_supporters', 'autoassign', ['id' => 61]));
 
-        $newid = $DB->insert_record('local_helpdesk_issues', (object) ['discussionid' => 1, 'priority' => 1, 'status' => 1]);
+        $newid = $DB->insert_record('local_ai_helpdesk_issues', (object) ['discussionid' => 1, 'priority' => 1, 'status' => 1]);
         $this->assertGreaterThan(52, $newid);
 
         $this->assertTrue(registry::is_supportforum($this->forum->id));
@@ -205,19 +205,19 @@ final class edusupport_migrator_test extends advanced_testcase {
     public function test_data_outside_the_tables_is_taken_over(): void {
         global $DB;
 
-        $ownrole = $DB->get_record('role', ['shortname' => 'local_helpdesk']);
+        $ownrole = $DB->get_record('role', ['shortname' => 'local_ai_helpdesk']);
         edusupport_migrator::migrate();
 
-        $this->assertEquals($this->forum->id, get_config('local_helpdesk', 'centralforum'));
-        $this->assertEquals($this->supporter->id, get_config('local_helpdesk', 'accountmanagers'));
-        $this->assertSame('Docs|https://example.com', get_config('local_helpdesk', 'extralinks'));
-        $this->assertNotEquals(edusupport_migrator::REQUIRED_SOURCE_VERSION, get_config('local_helpdesk', 'version'));
+        $this->assertEquals($this->forum->id, get_config('local_ai_helpdesk', 'centralforum'));
+        $this->assertEquals($this->supporter->id, get_config('local_ai_helpdesk', 'accountmanagers'));
+        $this->assertSame('Docs|https://example.com', get_config('local_ai_helpdesk', 'extralinks'));
+        $this->assertNotEquals(edusupport_migrator::REQUIRED_SOURCE_VERSION, get_config('local_ai_helpdesk', 'version'));
 
         // The old role is ours now, with its assignments; the unused one from our install is gone.
-        $role = $DB->get_record('role', ['shortname' => 'local_helpdesk'], '*', MUST_EXIST);
+        $role = $DB->get_record('role', ['shortname' => 'local_ai_helpdesk'], '*', MUST_EXIST);
         $this->assertEquals($this->oldrole->id, $role->id);
-        $this->assertSame(get_string('supportteamrole:name', 'local_helpdesk'), $role->name);
-        $this->assertEquals($role->id, get_config('local_helpdesk', 'supportteamrole'));
+        $this->assertSame(get_string('supportteamrole:name', 'local_ai_helpdesk'), $role->name);
+        $this->assertEquals($role->id, get_config('local_ai_helpdesk', 'supportteamrole'));
         $this->assertTrue(user_has_role_assignment(
             $this->supporter->id,
             $role->id,
@@ -230,18 +230,18 @@ final class edusupport_migrator_test extends advanced_testcase {
         $guest = $DB->get_record('user', ['id' => $this->oldguest->id]);
         $this->assertSame('helpdesk_guest_ticket', $guest->username);
         $this->assertSame('helpdesk@example.com', $guest->email);
-        $this->assertEquals($guest->id, get_config('local_helpdesk', 'guestuserid'));
-        $this->assertEquals($guest->id, (new \local_helpdesk\guest_supportuser())->get_support_guestuser()->id);
+        $this->assertEquals($guest->id, get_config('local_ai_helpdesk', 'guestuserid'));
+        $this->assertEquals($guest->id, (new \local_ai_helpdesk\guest_supportuser())->get_support_guestuser()->id);
 
         $this->assertFalse($DB->record_exists('task_adhoc', ['component' => 'local_edusupport']));
         $this->assertTrue($DB->record_exists('task_adhoc', [
-            'component' => 'local_helpdesk', 'classname' => '\\local_helpdesk\\task\\reminder',
+            'component' => 'local_ai_helpdesk', 'classname' => '\\local_ai_helpdesk\\task\\reminder',
         ]));
         $this->assertTrue(issue_manager::has_scheduled_reminder(51));
 
         $this->assertSame(
             'email',
-            get_user_preferences('message_provider_local_helpdesk_helpdesk_issue_enabled', null, $this->supporter->id)
+            get_user_preferences('message_provider_local_ai_helpdesk_helpdesk_issue_enabled', null, $this->supporter->id)
         );
     }
 
@@ -259,10 +259,10 @@ final class edusupport_migrator_test extends advanced_testcase {
         $this->assertSame(2, $DB->count_records('local_edusupport_subscr'));
         $this->assertEquals(0, get_config('local_edusupport', 'centralforum'));
 
-        $backup = json_decode(get_config('local_helpdesk', 'edusupportregistrybackup'));
+        $backup = json_decode(get_config('local_ai_helpdesk', 'edusupportregistrybackup'));
         $this->assertCount(1, $backup);
         $this->assertEquals($this->forum->id, $backup[0]->forumid);
-        $this->assertNotEmpty(get_config('local_helpdesk', 'migratedfromedusupport'));
+        $this->assertNotEmpty(get_config('local_ai_helpdesk', 'migratedfromedusupport'));
     }
 
     /**
@@ -278,7 +278,7 @@ final class edusupport_migrator_test extends advanced_testcase {
         try {
             edusupport_migrator::migrate();
         } finally {
-            $this->assertSame(2, $DB->count_records('local_helpdesk_issues'));
+            $this->assertSame(2, $DB->count_records('local_ai_helpdesk_issues'));
         }
     }
 

@@ -2,9 +2,9 @@
 # Whenever a new tag starting with "v" is pushed, add the tagged version
 # to the Moodle Plugins directory at https://moodle.org/plugins
 #
-# The ZIP that GitHub builds for a tag has the root directory "moodle-local_helpdesk-<tag>",
+# The ZIP that GitHub builds for a tag has the root directory "moodle-local_ai_helpdesk-<tag>",
 # which Moodle refuses to install from ("rootdirinvalid"): the root directory has to be the
-# plugin name, "helpdesk". So the package is built here with "git archive", which also leaves
+# plugin name, "ai_helpdesk". So the package is built here with "git archive", which also leaves
 # out everything marked export-ignore in .gitattributes, attached to a GitHub release, and
 # that file is what the Plugins directory receives.
 #
@@ -32,8 +32,8 @@ jobs:
   release-at-moodle-org:
     runs-on: ubuntu-latest
     env:
-      PLUGIN: local_helpdesk
-      ROOTDIR: helpdesk
+      PLUGIN: local_ai_helpdesk
+      ROOTDIR: ai_helpdesk
       CURL: curl -s
       ENDPOINT: https://moodle.org/webservice/rest/server.php
       TOKEN: ${{ secrets.MOODLE_ORG_TOKEN }}

@@ -16,10 +16,10 @@
 /**
  * The dialogues of the helpdesk: filing a request, handing an issue over, closing and forwarding it.
  *
- * Nothing here is wired to the page by itself. local_helpdesk/actions listens for the elements
+ * Nothing here is wired to the page by itself. local_ai_helpdesk/actions listens for the elements
  * carrying a data-action and loads this module when one of them is used.
  *
- * @module     local_helpdesk/main
+ * @module     local_ai_helpdesk/main
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -32,7 +32,7 @@ import Templates from 'core/templates';
 import Url from 'core/url';
 import {getString, getStrings} from 'core/str';
 
-const FORM = '#local_helpdesk_create_form';
+const FORM = '#local_ai_helpdesk_create_form';
 
 /** The dialogue a request is filed with. It is kept, so that what was typed survives closing it. */
 let requestModal = null;
@@ -63,7 +63,7 @@ const call = (methodname, args) => Promise.resolve(Ajax.call([{methodname, args}
  * @param {object} context
  * @returns {Promise<string>}
  */
-const render = (name, context) => Templates.render('local_helpdesk/' + name, context);
+const render = (name, context) => Templates.render('local_ai_helpdesk/' + name, context);
 
 /**
  * Show or hide the spinner that covers the page while the form is fetched.
@@ -91,7 +91,7 @@ const triggerSpinner = async(steps) => {
  */
 export const assignSupporter = async(discussionid) => {
     try {
-        const result = JSON.parse(await call('local_helpdesk_get_potentialsupporters', {discussionid}));
+        const result = JSON.parse(await call('local_ai_helpdesk_get_potentialsupporters', {discussionid}));
         const groups = Object.entries(result.supporters).map(([label, supporters]) => ({
             label,
             supporters: supporters.map((supporter) => ({
@@ -110,8 +110,8 @@ export const assignSupporter = async(discussionid) => {
         modal.getRoot().on(ModalEvents.save, async(e) => {
             e.preventDefault();
             try {
-                const supporterid = modal.getRoot().find('[data-region="local_helpdesk-supporter"]').val();
-                await call('local_helpdesk_set_currentsupporter', {discussionid, supporterid});
+                const supporterid = modal.getRoot().find('[data-region="local_ai_helpdesk-supporter"]').val();
+                await call('local_ai_helpdesk_set_currentsupporter', {discussionid, supporterid});
                 window.top.location.reload();
             } catch (error) {
                 Notification.exception(error);
@@ -129,8 +129,8 @@ export const assignSupporter = async(discussionid) => {
  */
 export const closeIssue = async(discussionid) => {
     try {
-        await call('local_helpdesk_close_issue', {discussionid});
-        window.top.location.href = Url.relativeUrl('/local/helpdesk/issues.php', {});
+        await call('local_ai_helpdesk_close_issue', {discussionid});
+        window.top.location.href = Url.relativeUrl('/local/ai_helpdesk/issues.php', {});
     } catch (error) {
         Notification.exception(error);
     }
@@ -146,12 +146,12 @@ export const injectForwardModal = async(discussionid, revoke) => {
     try {
         const [title, body] = await getStrings([
             {key: 'confirm', component: 'core'},
-            {key: revoke ? 'issue_revoke' : 'issue_assign_nextlevel', component: 'local_helpdesk'},
+            {key: revoke ? 'issue_revoke' : 'issue_assign_nextlevel', component: 'local_ai_helpdesk'},
         ]);
         const modal = await ModalSaveCancel.create({title, body, show: true, removeOnClose: true});
         modal.getRoot().on(ModalEvents.save, () => {
             window.top.location.href = Url.relativeUrl(
-                '/local/helpdesk/forward_2nd_level.php',
+                '/local/ai_helpdesk/forward_2nd_level.php',
                 {d: discussionid, revoke: revoke ? 1 : 0, sesskey: M.cfg.sesskey}
             );
         });
@@ -221,7 +221,7 @@ export const injectReplyButtons = async(discussion) => {
             if (!actions || post.querySelector('.reply-' + postid)) {
                 continue;
             }
-            const url = Url.relativeUrl('/local/helpdesk/issue.php', {discussion, replyto: postid}) + '#mformforum';
+            const url = Url.relativeUrl('/local/ai_helpdesk/issue.php', {discussion, replyto: postid}) + '#mformforum';
             Templates.appendNodeContents(actions, await render('reply_button', {postid, url}), '');
         }
     } catch (error) {
@@ -260,10 +260,10 @@ export const uploadScreenshot = () => {
 /**
  * Tell the person what is missing.
  *
- * @param {string} key a string of local_helpdesk.
+ * @param {string} key a string of local_ai_helpdesk.
  */
 const complain = async(key) => {
-    Notification.alert('', await getString(key, 'local_helpdesk'));
+    Notification.alert('', await getString(key, 'local_ai_helpdesk'));
 };
 
 /**
@@ -290,12 +290,12 @@ const renderResponsibles = async(responsibles) => {
 /**
  * Tell the person what became of the request.
  *
- * @param {object} result the answer of local_helpdesk_create_issue.
+ * @param {object} result the answer of local_ai_helpdesk_create_issue.
  */
 const showResult = async(result) => {
     const responsibles = await renderResponsibles(result.responsibles);
     const discussionid = parseInt(result.discussionid, 10);
-    const strings = (keys) => getStrings(keys.map((key) => ({key, component: 'local_helpdesk'})));
+    const strings = (keys) => getStrings(keys.map((key) => ({key, component: 'local_ai_helpdesk'})));
 
     if (discussionid === -999) {
         // It went out by mail.
@@ -354,7 +354,7 @@ const postBox = async(modal) => {
 
     sending = true;
     try {
-        const result = await call('local_helpdesk_create_issue', {
+        const result = await call('local_ai_helpdesk_create_issue', {
             subject,
             description,
             'forum_group': value('id_forum_group'),
@@ -428,12 +428,12 @@ export const showBox = async(forumid = 0) => {
     }
     triggerSpinner(1);
     try {
-        const body = await call('local_helpdesk_create_form', {url: window.top.location.href, image: '', forumid});
+        const body = await call('local_ai_helpdesk_create_form', {url: window.top.location.href, image: '', forumid});
         // Remove any previously created forms.
         document.querySelector(FORM)?.remove();
 
         const modal = await ModalSaveCancel.create({body, large: true});
-        modal.setSaveButtonText(getString('create_issue', 'local_helpdesk'));
+        modal.setSaveButtonText(getString('create_issue', 'local_ai_helpdesk'));
         modal.getRoot().on(ModalEvents.save, (e) => {
             // The dialogue stays open until the request is filed.
             e.preventDefault();

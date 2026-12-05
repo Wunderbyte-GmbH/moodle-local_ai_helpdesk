@@ -17,7 +17,7 @@
 /**
  * Show an error message of the support system.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,14 +38,14 @@ switch ($error) {
     case 'coursecategorydeletion':
         $categoryid = required_param('categoryid', PARAM_INT);
         $urlparams['categoryid'] = $categoryid;
-        $errparams['content'] = get_string('coursecategorydeletion', 'local_helpdesk');
+        $errparams['content'] = get_string('coursecategorydeletion', 'local_ai_helpdesk');
         $errparams['url'] = new \moodle_url('/course/management.php', ['categoryid' => $categoryid]);
         break;
 }
 
 $context = \context_system::instance();
 $PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/local/helpdesk/error.php', $urlparams));
+$PAGE->set_url(new moodle_url('/local/ai_helpdesk/error.php', $urlparams));
 
 require_login();
 
@@ -55,6 +55,6 @@ $PAGE->set_heading(get_string('error'));
 
 echo $OUTPUT->header();
 
-echo $OUTPUT->render_from_template('local_helpdesk/alert', $errparams);
+echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', $errparams);
 
 echo $OUTPUT->footer();

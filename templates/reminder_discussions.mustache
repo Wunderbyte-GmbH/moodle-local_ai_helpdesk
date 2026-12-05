@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/reminder_discussions
+    @template local_ai_helpdesk/reminder_discussions
 
     The mail reminding a supporter of issues that wait for them.
 
@@ -40,15 +40,15 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>{{#str}} cron:reminder:title, local_helpdesk {{/str}}</title>
+    <title>{{#str}} cron:reminder:title, local_ai_helpdesk {{/str}}</title>
 </head>
 <body>
-<h3>{{#str}} cron:reminder:title, local_helpdesk {{/str}}</h3>
-<p>{{#str}} cron:reminder:intro, local_helpdesk {{/str}}</p>
+<h3>{{#str}} cron:reminder:title, local_ai_helpdesk {{/str}}</h3>
+<p>{{#str}} cron:reminder:intro, local_ai_helpdesk {{/str}}</p>
 <ul>
     {{#discussions}}
         <li>
-            {{userfullname}}: <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{id}}" target="_blank">{{name}}</a>,
+            {{userfullname}}: <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{id}}" target="_blank">{{name}}</a>,
             {{#userdate}} {{timemodified}}, %d. %B %Y, %H:%M {{/userdate}}
         </li>
     {{/discussions}}

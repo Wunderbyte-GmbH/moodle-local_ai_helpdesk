@@ -17,17 +17,17 @@
 /**
  * The people who support a single course.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\output;
+namespace local_ai_helpdesk\output;
 
 use renderable;
 use renderer_base;
 use templatable;
-use local_helpdesk\local\supporter\course_support;
+use local_ai_helpdesk\local\supporter\course_support;
 
 /**
  * The people who support a single course.
@@ -35,7 +35,7 @@ use local_helpdesk\local\supporter\course_support;
  * The page and the reply of the assignment form render the same list, so it lives here
  * rather than in either of them.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -84,7 +84,7 @@ class course_supporters implements renderable, templatable {
             'courseid' => $this->courseid,
             'supporters' => $supporters,
             'hassupporters' => !empty($supporters),
-            'issupportcourse' => $DB->record_exists('local_helpdesk', ['courseid' => $this->courseid]),
+            'issupportcourse' => $DB->record_exists('local_ai_helpdesk', ['courseid' => $this->courseid]),
         ];
     }
 }

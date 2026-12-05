@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/issues
+    @template local_ai_helpdesk/issues
 
     The issue list of the platform team, grouped by how the viewer is involved.
 
@@ -112,7 +112,7 @@
                 "lastpostuserfullname": "Sally Student",
                 "lastmodified": 1757592000,
                 "state": {
-                    "class": "local-helpdesk-badge-orange",
+                    "class": "local-ai_helpdesk-badge-orange",
                     "stateclass": "awaiting",
                     "status": "Awaiting user reply"
                 },
@@ -148,25 +148,25 @@
         ]
     }
 }}
-<div class="local_helpdesk issues">
+<div class="local_ai_helpdesk issues">
     <div class="info">
     {{#count}}
     <div class="row">
             <div class="col-md-3">
                 <h3>{{current}}</h3>
-                <p>{{#str}} issue:countcurrent,  local_helpdesk {{/str}}</p>
+                <p>{{#str}} issue:countcurrent,  local_ai_helpdesk {{/str}}</p>
             </div>
             <div class="col-md-3">
                 <h3>{{assigned}}</h3>
-                <p>{{#str}} issue:countassigned, local_helpdesk{{/str}}</p>
+                <p>{{#str}} issue:countassigned, local_ai_helpdesk{{/str}}</p>
             </div>
             <div class="col-md-3">
                 <h3>{{other}}</h3>
-                <p>{{#str}} issue:countother, local_helpdesk {{/str}}</p>
+                <p>{{#str}} issue:countother, local_ai_helpdesk {{/str}}</p>
             </div>
             <div class="col-md-3">
                 <h3>{{closed}}</h3>
-                <p>{{#str}} issue:countclosed, local_helpdesk {{/str}}</p>
+                <p>{{#str}} issue:countclosed, local_ai_helpdesk {{/str}}</p>
             </div>
         </div>
      {{/count}}
@@ -175,20 +175,20 @@
    <div id="issuefilter" class="container-fluid">
         <div class="row">
             <div class="p-2"><input type="checkbox" name="statefilter" value="notstarted" id="notstarted">
-            <label for="notstarted">{{#str}} status:notstarted, local_helpdesk {{/str}}</label>
+            <label for="notstarted">{{#str}} status:notstarted, local_ai_helpdesk {{/str}}</label>
             </div>
             <div class="p-2">
             <input type="checkbox" name="statefilter" value="awaiting" id="awaiting">
-            <label for="awaiting">{{#str}} status:awaitinguserreply, local_helpdesk {{/str}}</label>
+            <label for="awaiting">{{#str}} status:awaitinguserreply, local_ai_helpdesk {{/str}}</label>
             </div>
             <div class="p-2"><input type="checkbox" name="statefilter" value="ongoing" id="ongoing">
-            <label for="ongoing">{{#str}} status:ongoing, local_helpdesk {{/str}}</label>
+            <label for="ongoing">{{#str}} status:ongoing, local_ai_helpdesk {{/str}}</label>
             </div>
             <div class="p-2"><input type="checkbox" name="statefilter" value="awaitingsupportaction" id="awaitingsupportaction">
-            <label for="awaitingsupportaction">{{#str}} status:awaitingsupportaction, local_helpdesk {{/str}}</label>
+            <label for="awaitingsupportaction">{{#str}} status:awaitingsupportaction, local_ai_helpdesk {{/str}}</label>
             </div>
             <div class="p-2"><input type="checkbox" name="statefilter" value="closed" id="closed">
-            <label for="closed">{{#str}} status:closed, local_helpdesk {{/str}}</label>
+            <label for="closed">{{#str}} status:closed, local_ai_helpdesk {{/str}}</label>
             </div>
         </div>
     </div>
@@ -196,9 +196,9 @@
         <thead>
             <tr>
                 <th style="width: 20px">#</th>
-                <th>{{#str}} issue, local_helpdesk {{/str}}</th>
-                {{#accountmanagerenabled}}<th>{{#str}} accountmanagertitle , local_helpdesk {{/str}}</th>{{/accountmanagerenabled}}
-                <th>{{#str}} assigned, local_helpdesk {{/str}}
+                <th>{{#str}} issue, local_ai_helpdesk {{/str}}</th>
+                {{#accountmanagerenabled}}<th>{{#str}} accountmanagertitle , local_ai_helpdesk {{/str}}</th>{{/accountmanagerenabled}}
+                <th>{{#str}} assigned, local_ai_helpdesk {{/str}}
                 <br>{{#str}} lastpost, forum {{/str}}</th>
                 <th>{{#str}} modified {{/str}}</th>
                 <th>{{#str}} action {{/str}}</th>
@@ -206,21 +206,21 @@
         </thead>
         <tbody>
             <tr>
-                <th colspan="{{columncount}}">{{#str}} issues:current, local_helpdesk {{/str}}</th>
+                <th colspan="{{columncount}}">{{#str}} issues:current, local_ai_helpdesk {{/str}}</th>
             </tr>
             {{#current}}
                 <tr class="issue {{state.stateclass}}">
                     <td>
-                        <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{discussionid}}">
+                        <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{discussionid}}">
                             {{{prio}}}{{id}}
                         </a>
                     </td>
                     <td>
-                        <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{discussionid}}">
+                        <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{discussionid}}">
                             {{name}}
                         </a>
                         <br>
-                        <span>{{#str}} startedby, local_helpdesk {{/str}} :</span>{{#userlinks}}
+                        <span>{{#str}} startedby, local_ai_helpdesk {{/str}} :</span>{{#userlinks}}
                             <a href="{{wwwroot}}/user/view.php?id={{userid}}">
                                 {{userfullname}}
                             </a>
@@ -269,23 +269,23 @@
                         </div>
                     </td>
                     <td>
-                    {{> local_helpdesk/issue_state_select }}
+                    {{> local_ai_helpdesk/issue_state_select }}
                     <br>
-                        <a class="btn btn-outline-info" href="{{wwwroot}}/local/helpdesk/issues.php?asignto={{discussionid}}" data-action="local_helpdesk-assign" data-discussionid="{{discussionid}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-info" href="{{wwwroot}}/local/ai_helpdesk/issues.php?asignto={{discussionid}}" data-action="local_ai_helpdesk-assign" data-discussionid="{{discussionid}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign, local_ai_helpdesk {{/str}}">
                             {{#pix}} i/enrolusers, core {{/pix}}
                         </a>
-                        <a class="btn btn-outline-danger" href="{{wwwroot}}/local/helpdesk/issues.php?close={{discussionid}}&amp;sesskey={{sesskey}}">
-                            <i class="fa fa-window-close" aria-hidden="true" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_close, local_helpdesk {{/str}}"></i>
+                        <a class="btn btn-outline-danger" href="{{wwwroot}}/local/ai_helpdesk/issues.php?close={{discussionid}}&amp;sesskey={{sesskey}}">
+                            <i class="fa fa-window-close" aria-hidden="true" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_close, local_ai_helpdesk {{/str}}"></i>
                         </a>
                         {{#hasprio}}
                         <div class="mt-2">
-                         <a class="btn btn-outline-info {{priolow}}" href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=1&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:low, local_helpdesk {{/str}}">
+                         <a class="btn btn-outline-info {{priolow}}" href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=1&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:low, local_ai_helpdesk {{/str}}">
                             !
                         </a>
-                        <a class="btn btn-outline-warning {{priomid}}" href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=2&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:mid, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-warning {{priomid}}" href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=2&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:mid, local_ai_helpdesk {{/str}}">
                             !!
                         </a>
-                        <a class="btn btn-outline-danger {{priohigh}}" href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=3&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:high, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-danger {{priohigh}}" href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=3&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:high, local_ai_helpdesk {{/str}}">
                             !!!
                         </a>
                         </div>
@@ -296,26 +296,26 @@
             {{/current}}
             {{^current}}
             <tr>
-                <td colspan="{{columncount}}">{{#str}} issues:current:none, local_helpdesk {{/str}}</td>
+                <td colspan="{{columncount}}">{{#str}} issues:current:none, local_ai_helpdesk {{/str}}</td>
             </tr>
             {{/current}}
             <tr>
-                <th colspan="{{columncount}}">{{#str}} issues:assigned, local_helpdesk {{/str}}</th>
+                <th colspan="{{columncount}}">{{#str}} issues:assigned, local_ai_helpdesk {{/str}}</th>
             </tr>
             {{#assigned}}
                 <tr class="issue {{state.stateclass}}">
                     <td>
                         {{{prio}}}
-                        <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{discussionid}}">
+                        <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{discussionid}}">
                             {{id}}
                         </a>
                     </td>
                     <td>
-                        <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{discussionid}}">
+                        <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{discussionid}}">
                             {{name}}
                         </a>
                         <br>
-                        <span>{{#str}} startedby, local_helpdesk {{/str}} :</span>{{#userlinks}}
+                        <span>{{#str}} startedby, local_ai_helpdesk {{/str}} :</span>{{#userlinks}}
                             <a href="{{wwwroot}}/user/view.php?id={{userid}}">
                                 {{userfullname}}
                             </a>
@@ -362,27 +362,27 @@
                             <br> {{#userdate}} {{lastmodified}}, %F %X {{/userdate}}
                     </td>
                     <td>
-                        <a class="btn btn-outline-secondary" href="{{wwwroot}}/local/helpdesk/issues.php?unassign={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_unwatch, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-secondary" href="{{wwwroot}}/local/ai_helpdesk/issues.php?unassign={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_unwatch, local_ai_helpdesk {{/str}}">
                             {{#pix}} i/show, core {{/pix}}
                         </a>
-                        <a class="btn btn-outline-info" href="{{wwwroot}}/local/helpdesk/issues.php?take={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign_me, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-info" href="{{wwwroot}}/local/ai_helpdesk/issues.php?take={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign_me, local_ai_helpdesk {{/str}}">
                             <i class="fa fa-plus" aria-hidden="true"></i>
                         </a>
-                        <a class="btn btn-outline-info" href="{{wwwroot}}/local/helpdesk/issues.php?asignto={{discussionid}}" data-action="local_helpdesk-assign" data-discussionid="{{discussionid}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-info" href="{{wwwroot}}/local/ai_helpdesk/issues.php?asignto={{discussionid}}" data-action="local_ai_helpdesk-assign" data-discussionid="{{discussionid}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign, local_ai_helpdesk {{/str}}">
                             {{#pix}} i/enrolusers, core {{/pix}}
                         </a>
-                        <a class="btn btn-outline-danger" href="{{wwwroot}}/local/helpdesk/issues.php?close={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_close, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-danger" href="{{wwwroot}}/local/ai_helpdesk/issues.php?close={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_close, local_ai_helpdesk {{/str}}">
                             <i class="fa fa-window-close" aria-hidden="true"></i>
                         </a>
                         {{#hasprio}}
                         <div class="mt-2">
-                        <a class="btn btn-outline-primary  {{priolow}}" href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=1&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:low, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-primary  {{priolow}}" href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=1&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:low, local_ai_helpdesk {{/str}}">
                         !
                         </a>
-                        <a class="btn btn-outline-warning {{priomid}}" href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=2&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:mid, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-warning {{priomid}}" href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=2&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:mid, local_ai_helpdesk {{/str}}">
                         !!
                         </a>
-                        <a class="btn btn-outline-danger {{priohigh}}" href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=3&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:high, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-danger {{priohigh}}" href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=3&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:high, local_ai_helpdesk {{/str}}">
                         !!!
                         </a>
                         </div>
@@ -392,26 +392,26 @@
             {{/assigned}}
             {{^assigned}}
             <tr>
-                <td colspan="{{columncount}}">{{#str}} issues:assigned:none, local_helpdesk {{/str}}</td>
+                <td colspan="{{columncount}}">{{#str}} issues:assigned:none, local_ai_helpdesk {{/str}}</td>
             </tr>
             {{/assigned}}
             <tr>
-                <th colspan="{{columncount}}">{{#str}} issues:other, local_helpdesk {{/str}}</th>
+                <th colspan="{{columncount}}">{{#str}} issues:other, local_ai_helpdesk {{/str}}</th>
             </tr>
             {{#other}}
                 <tr class="issue {{state.stateclass}}">
                     <td>
                          {{{prio}}}
-                        <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{discussionid}}">
+                        <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{discussionid}}">
                             {{id}}
                         </a>
                     </td>
                     <td>
-                        <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{discussionid}}">
+                        <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{discussionid}}">
                             {{name}}
                         </a>
                         <br>
-                        <span>{{#str}} startedby, local_helpdesk {{/str}} :</span>{{#userlinks}}
+                        <span>{{#str}} startedby, local_ai_helpdesk {{/str}} :</span>{{#userlinks}}
                             <a href="{{wwwroot}}/user/view.php?id={{userid}}">
                                 {{userfullname}}
                             </a>
@@ -458,27 +458,27 @@
                             <br> {{#userdate}} {{lastmodified}}, %F %X {{/userdate}}
                     </td>
                     <td>
-                        <a class="btn btn-outline-secondary" href="{{wwwroot}}/local/helpdesk/issues.php?assign={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_watch, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-secondary" href="{{wwwroot}}/local/ai_helpdesk/issues.php?assign={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_watch, local_ai_helpdesk {{/str}}">
                             {{#pix}} i/hide, core {{/pix}}
                         </a>
-                        <a class="btn btn-outline-secondary" href="{{wwwroot}}/local/helpdesk/issues.php?take={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign_me, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-secondary" href="{{wwwroot}}/local/ai_helpdesk/issues.php?take={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign_me, local_ai_helpdesk {{/str}}">
                             <i class="fa fa-plus" aria-hidden="true"></i>
                         </a>
-                        <a class="btn btn-outline-info" href="{{wwwroot}}/local/helpdesk/issues.php?asignto={{discussionid}}" data-action="local_helpdesk-assign" data-discussionid="{{discussionid}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-info" href="{{wwwroot}}/local/ai_helpdesk/issues.php?asignto={{discussionid}}" data-action="local_ai_helpdesk-assign" data-discussionid="{{discussionid}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_assign, local_ai_helpdesk {{/str}}">
                             {{#pix}} i/enrolusers, core {{/pix}}
                         </a>
-                        <a class="btn btn-outline-danger" href="{{wwwroot}}/local/helpdesk/issues.php?close={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_close, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-danger" href="{{wwwroot}}/local/ai_helpdesk/issues.php?close={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_close, local_ai_helpdesk {{/str}}">
                             <i class="fa fa-window-close" aria-hidden="true"></i>
                         </a>
                         {{#hasprio}}
                         <div class="mt-2">
-                        <a class="btn btn-outline-primary {{priolow}}"  href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=1&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:low, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-primary {{priolow}}"  href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=1&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:low, local_ai_helpdesk {{/str}}">
                             !
                         </a>
-                        <a class="btn btn-outline-warning {{priomid}}" href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=2&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:mid, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-warning {{priomid}}" href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=2&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:mid, local_ai_helpdesk {{/str}}">
                             !!
                         </a>
-                        <a class="btn btn-outline-danger {{priohigh}}" href="{{wwwroot}}/local/helpdesk/issues.php?prio={{discussionid}}&amp;lvl=3&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:high, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-danger {{priohigh}}" href="{{wwwroot}}/local/ai_helpdesk/issues.php?prio={{discussionid}}&amp;lvl=3&amp;sesskey={{sesskey}}"  data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} prioritylvl:high, local_ai_helpdesk {{/str}}">
                             !!!
                         </a>
                         </div>
@@ -488,21 +488,21 @@
                 </tr>
             {{/other}}
             <tr>
-                <th colspan="{{columncount}}">{{#str}} issues:closed, local_helpdesk {{/str}}</th>
+                <th colspan="{{columncount}}">{{#str}} issues:closed, local_ai_helpdesk {{/str}}</th>
             </tr>
             {{#closed}}
                 <tr class="issue {{state.stateclass}}">
                     <td>
-                        <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{discussionid}}">
+                        <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{discussionid}}">
                             {{id}}
                         </a>
                     </td>
                     <td>
-                        <a href="{{wwwroot}}/local/helpdesk/issue.php?d={{discussionid}}">
+                        <a href="{{wwwroot}}/local/ai_helpdesk/issue.php?d={{discussionid}}">
                             {{name}}
                         </a>
                         <br>
-                        <span>{{#str}} startedby, local_helpdesk {{/str}} :</span>{{#userlinks}}
+                        <span>{{#str}} startedby, local_ai_helpdesk {{/str}} :</span>{{#userlinks}}
                             <a href="{{wwwroot}}/user/view.php?id={{userid}}">
                                 {{userfullname}}
                             </a>
@@ -549,7 +549,7 @@
                             <br> {{#userdate}} {{lastmodified}}, %F %X {{/userdate}}
                     </td>
                     <td>
-                        <a class="btn btn-outline-success" href="{{wwwroot}}/local/helpdesk/issues.php?reopen={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_reopen, local_helpdesk {{/str}}">
+                        <a class="btn btn-outline-success" href="{{wwwroot}}/local/ai_helpdesk/issues.php?reopen={{discussionid}}&amp;sesskey={{sesskey}}" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}} issue_reopen, local_ai_helpdesk {{/str}}">
                             <i class="fa fa-refresh" aria-hidden="true"></i>
                         </a>
                     </td>
@@ -561,7 +561,7 @@
 
 
 {{#js}}
-    require(['local_helpdesk/issues'], function(issues) {
+    require(['local_ai_helpdesk/issues'], function(issues) {
     issues.init();
   });
 {{/js}}

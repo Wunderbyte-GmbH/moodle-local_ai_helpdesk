@@ -17,24 +17,24 @@
 /**
  * Tests that deleting a course takes its support forums out of the helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
 
 /**
  * Tests that deleting a course takes its support forums out of the helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\hook_callbacks::before_course_deleted
+ * @covers     \local_ai_helpdesk\hook_callbacks::before_course_deleted
  */
 final class course_delete_test extends advanced_testcase {
     /**
@@ -48,7 +48,7 @@ final class course_delete_test extends advanced_testcase {
         $this->setAdminUser();
 
         $generator = $this->getDataGenerator();
-        $helpdesk = $generator->get_plugin_generator('local_helpdesk');
+        $helpdesk = $generator->get_plugin_generator('local_ai_helpdesk');
 
         $keptcourse = $generator->create_course();
         // A few forums that are no support forums, so that forum ids and registry ids differ.
@@ -65,7 +65,7 @@ final class course_delete_test extends advanced_testcase {
 
         delete_course($course, false);
 
-        $this->assertFalse($DB->record_exists('local_helpdesk', ['forumid' => $forum->id]));
-        $this->assertTrue($DB->record_exists('local_helpdesk', ['forumid' => $keptforum->id]));
+        $this->assertFalse($DB->record_exists('local_ai_helpdesk', ['forumid' => $forum->id]));
+        $this->assertTrue($DB->record_exists('local_ai_helpdesk', ['forumid' => $keptforum->id]));
     }
 }

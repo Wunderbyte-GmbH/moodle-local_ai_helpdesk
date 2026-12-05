@@ -17,15 +17,15 @@
 /**
  * Hook for before_standard_head_html_generation
  *
- * @package     local_helpdesk
+ * @package     local_ai_helpdesk
  * @author      Jacob Viertel
  * @copyright   2026 Wunderbyte GmbH
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
  * Class before_standard_head_html_generation
@@ -56,20 +56,20 @@ class hook_callbacks {
             $coursecontext = \context_course::instance($discussion->course);
 
             if (
-                has_capability('local/helpdesk:canforward2ndlevel', $coursecontext)
+                has_capability('local/ai_helpdesk:canforward2ndlevel', $coursecontext)
                 && registry::is_supportforum($discussion->forum)
             ) {
-                $hassubscribers = $DB->record_exists('local_helpdesk_subscr', ['discussionid' => $discussion->id]);
+                $hassubscribers = $DB->record_exists('local_ai_helpdesk_subscr', ['discussionid' => $discussion->id]);
 
                 $PAGE->requires->js_call_amd(
-                    'local_helpdesk/main',
+                    'local_ai_helpdesk/main',
                     'injectForwardButton',
                     [$d, $hassubscribers, $SITE->fullname]
                 );
-                $PAGE->requires->js_call_amd('local_helpdesk/actions', 'init');
+                $PAGE->requires->js_call_amd('local_ai_helpdesk/actions', 'init');
             }
             if (registry::is_supportforum($discussion->forum)) {
-                $PAGE->requires->js_call_amd('local_helpdesk/main', 'injectTest');
+                $PAGE->requires->js_call_amd('local_ai_helpdesk/main', 'injectTest');
             }
         }
 
@@ -85,9 +85,9 @@ class hook_callbacks {
                     $coursecatcontext->path, $coursecatcontext->path . '/%']);
 
                 foreach ($subcategories as $subcategory) {
-                    $chkforforum = $DB->get_record('local_helpdesk', ['categoryid' => $subcategory->instanceid]);
+                    $chkforforum = $DB->get_record('local_ai_helpdesk', ['categoryid' => $subcategory->instanceid]);
                     if (!empty($chkforforum->id)) {
-                        redirect(new \moodle_url('/local/helpdesk/error.php', [
+                        redirect(new \moodle_url('/local/ai_helpdesk/error.php', [
                             'error' => 'coursecategorydeletion',
                             'categoryid' => $categoryid,
                         ]));
@@ -95,12 +95,12 @@ class hook_callbacks {
                 }
             }
 
-            $supportforums = $DB->get_records('local_helpdesk', ['categoryid' => $categoryid]);
+            $supportforums = $DB->get_records('local_ai_helpdesk', ['categoryid' => $categoryid]);
             foreach ($supportforums as $supportforum) {
                 // Keep track of support courses that were moved to another category.
                 $course = $DB->get_record('course', ['id' => $supportforum->courseid]);
                 if (!empty($course->id) && $course->category != $categoryid) {
-                    $DB->set_field('local_helpdesk', 'categoryid', $course->category, ['id' => $supportforum->id]);
+                    $DB->set_field('local_ai_helpdesk', 'categoryid', $course->category, ['id' => $supportforum->id]);
                     unset($supportforums[$supportforum->id]);
                 }
             }

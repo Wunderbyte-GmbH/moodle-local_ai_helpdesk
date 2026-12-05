@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Cache definitions for local_helpdesk.
+ * Cache definitions for local_ai_helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2018 Digital Education Society (http://www.dibig.at)
  *             2020 onwards Zentrum für Lernmanagement (http://www.lernmanagement.at)
  * @author     Robert Schrenk
@@ -35,6 +35,6 @@ $definitions = [
     ],
     'supportmenu' => [
         'mode' => cache_store::MODE_APPLICATION,
-        'invalidationevents' => ['local_helpdesk_setbacksupportmenu'],
+        'invalidationevents' => ['local_ai_helpdesk_setbacksupportmenu'],
     ],
 ];

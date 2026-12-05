@@ -17,26 +17,26 @@
 /**
  * Tests for the reminder sent to the supporter of a waiting issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\task;
+namespace local_ai_helpdesk\task;
 
 use advanced_testcase;
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\issue\status;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\status;
 
 /**
  * Tests for the reminder sent to the supporter of a waiting issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\task\reminder
+ * @covers     \local_ai_helpdesk\task\reminder
  */
 final class reminder_test extends advanced_testcase {
     /**
@@ -49,11 +49,11 @@ final class reminder_test extends advanced_testcase {
 
         $this->resetAfterTest(true);
         $this->setAdminUser();
-        set_config('sendreminders', 1, 'local_helpdesk');
-        set_config('timebeforereminder', DAYSECS, 'local_helpdesk');
+        set_config('sendreminders', 1, 'local_ai_helpdesk');
+        set_config('timebeforereminder', DAYSECS, 'local_ai_helpdesk');
 
         $generator = $this->getDataGenerator();
-        $plugingenerator = $generator->get_plugin_generator('local_helpdesk');
+        $plugingenerator = $generator->get_plugin_generator('local_ai_helpdesk');
         $course = $generator->create_course();
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $plugingenerator->create_supportforum(['forumid' => $forum->id]);
@@ -65,7 +65,7 @@ final class reminder_test extends advanced_testcase {
             'subject' => 'Drucker geht nicht',
             'currentsupporter' => $supporter->id,
         ]);
-        $DB->set_field('local_helpdesk_issues', 'status', status::AWAITING_SUPPORT_ACTION, ['id' => $issue->id]);
+        $DB->set_field('local_ai_helpdesk_issues', 'status', status::AWAITING_SUPPORT_ACTION, ['id' => $issue->id]);
         return $issue;
     }
 
@@ -105,14 +105,14 @@ final class reminder_test extends advanced_testcase {
         global $DB;
         $issue = $this->create_waiting_issue();
 
-        $DB->set_field('local_helpdesk_issues', 'status', status::CLOSED, ['id' => $issue->id]);
+        $DB->set_field('local_ai_helpdesk_issues', 'status', status::CLOSED, ['id' => $issue->id]);
         $this->assertCount(0, $this->remind($issue->id));
 
-        $DB->set_field('local_helpdesk_issues', 'status', status::AWAITING_SUPPORT_ACTION, ['id' => $issue->id]);
-        set_config('sendreminders', 0, 'local_helpdesk');
+        $DB->set_field('local_ai_helpdesk_issues', 'status', status::AWAITING_SUPPORT_ACTION, ['id' => $issue->id]);
+        set_config('sendreminders', 0, 'local_ai_helpdesk');
         $this->assertCount(0, $this->remind($issue->id));
 
-        set_config('sendreminders', 1, 'local_helpdesk');
+        set_config('sendreminders', 1, 'local_ai_helpdesk');
         $this->assertCount(0, $this->remind($issue->id + 1000), 'There is no such issue.');
     }
 

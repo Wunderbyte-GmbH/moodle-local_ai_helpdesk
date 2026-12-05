@@ -17,30 +17,30 @@
 /**
  * Tests for closing and reopening a support issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
 use stdClass;
-use local_helpdesk\local\issue\closed_prefix;
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\issue\status;
-use local_helpdesk\local\issue\subscriptions;
+use local_ai_helpdesk\local\issue\closed_prefix;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\status;
+use local_ai_helpdesk\local\issue\subscriptions;
 
 /**
  * Tests for closing and reopening a support issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\local\issue\issue_manager::close
- * @covers     \local_helpdesk\local\issue\issue_manager::reopen
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::close
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::reopen
  */
 final class close_issue_test extends advanced_testcase {
     /** @var stdClass the course holding the support forum. */
@@ -55,7 +55,7 @@ final class close_issue_test extends advanced_testcase {
     /** @var stdClass the user asking for support. */
     private $student;
 
-    /** @var \local_helpdesk_generator the plugin data generator. */
+    /** @var \local_ai_helpdesk_generator the plugin data generator. */
     private $generator;
 
     /**
@@ -67,11 +67,11 @@ final class close_issue_test extends advanced_testcase {
         $this->preventResetByRollback();
         $this->redirectMessages();
 
-        set_config('sendissueclosed', 0, 'local_helpdesk');
+        set_config('sendissueclosed', 0, 'local_ai_helpdesk');
 
         $this->setAdminUser();
         $datagenerator = $this->getDataGenerator();
-        $this->generator = $datagenerator->get_plugin_generator('local_helpdesk');
+        $this->generator = $datagenerator->get_plugin_generator('local_ai_helpdesk');
 
         $this->course = $datagenerator->create_course();
         $this->forum = $datagenerator->create_module('forum', ['course' => $this->course->id]);
@@ -105,7 +105,7 @@ final class close_issue_test extends advanced_testcase {
             $DB->get_field('forum_discussions', 'name', ['id' => $issue->discussionid])
         );
 
-        $closed = $DB->get_record('local_helpdesk_issues', ['discussionid' => $issue->discussionid]);
+        $closed = $DB->get_record('local_ai_helpdesk_issues', ['discussionid' => $issue->discussionid]);
         $this->assertEquals(status::CLOSED, $closed->status);
         $this->assertEquals(0, $closed->priority);
     }
@@ -123,11 +123,11 @@ final class close_issue_test extends advanced_testcase {
 
         $this->setUser($this->supporter);
         subscriptions::add($issue->discussionid, $this->supporter->id);
-        $this->assertTrue($DB->record_exists('local_helpdesk_subscr', ['discussionid' => $issue->discussionid]));
+        $this->assertTrue($DB->record_exists('local_ai_helpdesk_subscr', ['discussionid' => $issue->discussionid]));
 
         issue_manager::close($issue->discussionid);
 
-        $this->assertFalse($DB->record_exists('local_helpdesk_subscr', ['discussionid' => $issue->discussionid]));
+        $this->assertFalse($DB->record_exists('local_ai_helpdesk_subscr', ['discussionid' => $issue->discussionid]));
     }
 
     /**
@@ -231,7 +231,7 @@ final class close_issue_test extends advanced_testcase {
             $DB->get_field('forum_discussions', 'name', ['id' => $issue->discussionid])
         );
 
-        $reopened = $DB->get_record('local_helpdesk_issues', ['discussionid' => $issue->discussionid]);
+        $reopened = $DB->get_record('local_ai_helpdesk_issues', ['discussionid' => $issue->discussionid]);
         $this->assertEquals(status::AWAITING_SUPPORT_ACTION, $reopened->status);
         $this->assertEquals(1, $reopened->priority);
     }

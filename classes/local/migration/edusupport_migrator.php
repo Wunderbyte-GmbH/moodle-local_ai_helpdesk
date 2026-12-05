@@ -17,24 +17,24 @@
 /**
  * Take over the data of a local_edusupport installation.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\migration;
+namespace local_ai_helpdesk\local\migration;
 
 use moodle_exception;
 
 /**
- * Copies everything local_edusupport stored into local_helpdesk and puts local_edusupport to rest.
+ * Copies everything local_edusupport stored into local_ai_helpdesk and puts local_edusupport to rest.
  *
  * The record ids are kept, because the subscriptions point at the issues by id. For that reason
  * the migration only runs into empty helpdesk tables. The issues, supporters and subscriptions
  * of local_edusupport are left alone as a backup; only its list of support forums is emptied
  * (and kept as JSON in our config), so that the two plugins never handle the same forum.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,17 +43,17 @@ class edusupport_migrator {
     const SOURCE = 'local_edusupport';
 
     /** @var string component we migrate to. */
-    const TARGET = 'local_helpdesk';
+    const TARGET = 'local_ai_helpdesk';
 
     /** @var int the local_edusupport version whose schema equals ours (2.8.0). */
     const REQUIRED_SOURCE_VERSION = 2026091001;
 
     /** @var string[] source table => target table. The forum registry comes first. */
     const TABLES = [
-        'local_edusupport' => 'local_helpdesk',
-        'local_edusupport_issues' => 'local_helpdesk_issues',
-        'local_edusupport_supporters' => 'local_helpdesk_supporters',
-        'local_edusupport_subscr' => 'local_helpdesk_subscr',
+        'local_edusupport' => 'local_ai_helpdesk',
+        'local_edusupport_issues' => 'local_ai_helpdesk_issues',
+        'local_edusupport_supporters' => 'local_ai_helpdesk_supporters',
+        'local_edusupport_subscr' => 'local_ai_helpdesk_subscr',
     ];
 
     /** @var string[] settings that are not copied, because they are handled on their own. */
@@ -61,15 +61,15 @@ class edusupport_migrator {
 
     /** @var string[] adhoc task classes, old => new. */
     const ADHOC_TASKS = [
-        '\\local_edusupport\\task\\reminder' => '\\local_helpdesk\\task\\reminder',
-        '\\local_edusupport\\task\\send_mail' => '\\local_helpdesk\\task\\send_mail',
+        '\\local_edusupport\\task\\reminder' => '\\local_ai_helpdesk\\task\\reminder',
+        '\\local_edusupport\\task\\send_mail' => '\\local_ai_helpdesk\\task\\send_mail',
     ];
 
     /** @var string prefix of the message preferences of local_edusupport. */
     const PREF_OLD = 'message_provider_local_edusupport_edusupport_issue_';
 
     /** @var string prefix of our message preferences. */
-    const PREF_NEW = 'message_provider_local_helpdesk_helpdesk_issue_';
+    const PREF_NEW = 'message_provider_local_ai_helpdesk_helpdesk_issue_';
 
     /**
      * Whether there are tables of local_edusupport on this site at all.
@@ -88,7 +88,7 @@ class edusupport_migrator {
     }
 
     /**
-     * The reason why the migration can not run, as a string identifier of local_helpdesk.
+     * The reason why the migration can not run, as a string identifier of local_ai_helpdesk.
      *
      * @return string|null null when the migration can run.
      */
@@ -111,7 +111,7 @@ class edusupport_migrator {
     /**
      * Count what a migration would take over. Changes nothing.
      *
-     * @return int[] string identifier of local_helpdesk => number of records.
+     * @return int[] string identifier of local_ai_helpdesk => number of records.
      */
     public static function get_summary(): array {
         global $DB;
@@ -155,7 +155,7 @@ class edusupport_migrator {
         self::take_over_role();
         self::take_over_guestuser();
         // The old plugin kept the address of a guest in the title of the discussion only.
-        \local_helpdesk\local\guest_ticket::backfill_from_titles();
+        \local_ai_helpdesk\local\guest_ticket::backfill_from_titles();
         self::take_over_adhoc_tasks();
         self::copy_message_preferences();
         self::retire_source();
@@ -168,7 +168,7 @@ class edusupport_migrator {
             $dbman->reset_sequence($target);
         }
 
-        \cache_helper::purge_by_event('local_helpdesk_setbacksupportmenu');
+        \cache_helper::purge_by_event('local_ai_helpdesk_setbacksupportmenu');
         \cache_helper::purge_by_definition(self::TARGET, 'supportmenu');
 
         return $summary;

@@ -1,16 +1,17 @@
-## Version 1.0.0 (2026112000)
+## Version 1.0.0 (2026120500)
+* Rename: The plugin is called local_ai_helpdesk (directory local/ai_helpdesk), as the name local_helpdesk is taken in the Plugins directory. The table of guest tickets is called local_ai_helpdesk_guests to stay within the 28 characters Moodle allows for table names. The upgrade steps of the unreleased local_helpdesk are gone; there is no migration from local_helpdesk, the one from local_edusupport stays.
 * Compatibility: Supports Moodle 4.5 to 5.3. The guest ticket user is created with \core\user::create_user() on Moodle 5.3. CI tests Moodle 4.5, 5.0, 5.1, 5.2 and 5.3.
 * Bugfix: On the issue page of Moodle 4.5 and later, the forum's own controls covered the buttons of the helpdesk. The forum tools are hidden by the stylesheet now instead of by rewriting the markup, and the helpdesk actions have a row of their own.
 * Bugfix: Deleting a course unregistered the wrong support forum (the registry id was passed as forum id).
 * Bugfix: The supporters page listed the first level support of courses too, and saving such a row turned the person into platform support. It shows and edits the platform team only.
 * Bugfix: Editing a post added another "Re:" to its subject every time.
-* Release: The release workflow builds the package with git archive and the root directory "helpdesk", so it can be installed from the ZIP file, and hands that package to the Plugins directory.
+* Release: The release workflow builds the package with git archive and the root directory "ai_helpdesk", so it can be installed from the ZIP file, and hands that package to the Plugins directory.
 * Standards: No inline JavaScript any more: the request form, the page before it and the choice of the dedicated supporter use AMD modules and data attributes. Markup built in JavaScript (supporter selection, contact list, buttons, spinner) and the tables of the migration and first level pages come from Mustache templates.
 * Standards: All texts come from language strings, including the support team role and error messages, in English and German. Missing and unused strings fixed.
 * Standards: The edusupport migrator reads the old settings with get_config() instead of querying config_plugins; recordsets for the privacy export, the cleanup task and other potentially large reads.
 * Tests: Every global function has the frankenstyle prefix (checked by a test), deleting a course.
 * Standards: Every parameter and return value has a type declaration; a return value has one type ("nothing" is null, no more false|object or bool|int). Only the parameters of moodleform overrides stay untyped, as their core parents are. A test checks this for all classes and functions. close_issue returns a boolean.
-* Refactoring: The class local_helpdesk\lib is split into classes under classes/local: issue\{issue_manager, status, closed_prefix, subscriptions}, supporter\{platform_team, course_support, deduplicator}, supportforum\registry, request\central_forum, help_menu, navigation and forum_attachments. lib.php only holds the callbacks core calls, each handing over to one of them; course deletion uses the hook before_course_deleted.
+* Refactoring: The class local_ai_helpdesk\lib is split into classes under classes/local: issue\{issue_manager, status, closed_prefix, subscriptions}, supporter\{platform_team, course_support, deduplicator}, supportforum\registry, request\central_forum, help_menu, navigation and forum_attachments. lib.php only holds the callbacks core calls, each handing over to one of them; course deletion uses the hook before_course_deleted.
 * Cleanup: Unused variables, globals and a forum lookup through a global variable removed, as found by PHP Mess Detector.
 * Documentation: README rewritten with installation, configuration and use, new screenshots.
 * Security: A reply on the issue page always goes into that issue, below a post of it; the discussion and parent in the hidden form fields are no longer trusted. The descriptions and posts in the mails to the support address, to subscribers and to guests are formatted and cleaned with format_text() instead of being sent as the author wrote them.
@@ -24,11 +25,11 @@
 * Cleanup: unused strings, unused methods, the never used column archiveid, commented out code and a debug mode of the reminder task removed; the reminder task only handles the one issue it is queued for; no role id or unbounded recursion in the enrolment helper; the account manager queries take parameters.
 * Bugfix: The guest ticket user is loaded completely after it was created, so its name can be built.
 * Tests for the issue list, the reminder and cleanup tasks, account managers, the page hooks and requests filed without logging in.
-* Modernisation: main.js rewritten as an ES module without jQuery string building; buttons carry data-action attributes handled by the small module local_helpdesk/actions, so there are no inline onclick handlers and the dialogues are only loaded when used. Markup carries the Bootstrap 5 attributes and classes next to the Bootstrap 4 ones. One stylesheet with prefixed classes; the spinner is styled again.
+* Modernisation: main.js rewritten as an ES module without jQuery string building; buttons carry data-action attributes handled by the small module local_ai_helpdesk/actions, so there are no inline onclick handlers and the dialogues are only loaded when used. Markup carries the Bootstrap 5 attributes and classes next to the Bootstrap 4 ones. One stylesheet with prefixed classes; the spinner is styled again.
 * Removed html2canvas: nothing called it, screenshots are uploaded by the person filing the request.
 * Improvement: The help menu cache respects the language and is purged when a setting changes. All strings are available in German, icon titles are translated.
-* Security: The address of a guest is stored with the ticket (new table local_helpdesk_guesttickets) instead of being read from the title of the discussion.
-* Port of local_edusupport 2.8.0 to local_helpdesk.
+* Security: The address of a guest is stored with the ticket (new table local_ai_helpdesk_guests) instead of being read from the title of the discussion.
+* Port of local_edusupport 2.8.0 to local_ai_helpdesk.
 * New: Migrate all data of an existing local_edusupport installation from the plugin settings or via CLI.
 
 # History of local_edusupport

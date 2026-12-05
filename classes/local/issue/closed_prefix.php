@@ -17,18 +17,18 @@
 /**
  * The marker in the name of a discussion that shows its issue is closed.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\issue;
+namespace local_ai_helpdesk\local\issue;
 
 /**
  * The marker in the name of a discussion that shows its issue is closed.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -85,7 +85,7 @@ class closed_prefix {
             $like = $DB->sql_like('fd.name', ':prefix');
             $sql = "SELECT fd.id, fd.name
                       FROM {forum_discussions} fd
-                      JOIN {local_helpdesk_issues} lei ON lei.discussionid = fd.id
+                      JOIN {local_ai_helpdesk_issues} lei ON lei.discussionid = fd.id
                      WHERE $like";
             $params = ['prefix' => $DB->sql_like_escape($legacyprefix) . '%'];
             $discussions = $DB->get_recordset_sql($sql, $params);

@@ -17,27 +17,27 @@
 /**
  * Tests for the marker that flags a discussion as a closed issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
-use local_helpdesk\local\issue\closed_prefix;
+use local_ai_helpdesk\local\issue\closed_prefix;
 
 /**
  * Tests for the marker that flags a discussion as a closed issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\local\issue\closed_prefix::add
- * @covers     \local_helpdesk\local\issue\closed_prefix::strip
- * @covers     \local_helpdesk\local\issue\closed_prefix::migrate_legacy
+ * @covers     \local_ai_helpdesk\local\issue\closed_prefix::add
+ * @covers     \local_ai_helpdesk\local\issue\closed_prefix::strip
+ * @covers     \local_ai_helpdesk\local\issue\closed_prefix::migrate_legacy
  */
 final class closed_prefix_test extends advanced_testcase {
     /**
@@ -106,7 +106,7 @@ final class closed_prefix_test extends advanced_testcase {
 
         $course = $this->getDataGenerator()->create_course();
         $forum = $this->getDataGenerator()->create_module('forum', ['course' => $course->id]);
-        $generator = $this->getDataGenerator()->get_plugin_generator('local_helpdesk');
+        $generator = $this->getDataGenerator()->get_plugin_generator('local_ai_helpdesk');
         $generator->create_supportforum(['forumid' => $forum->id]);
 
         $legacy = $generator->create_issue(['forumid' => $forum->id, 'subject' => '[Closed] Altes Ticket']);

@@ -17,20 +17,20 @@
 /**
  * Scheduled task that removes issues closed long enough ago.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2018 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\task;
+namespace local_ai_helpdesk\task;
 
-use local_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\issue_manager;
 
 /**
  * Scheduled task that removes issues closed long enough ago.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -42,7 +42,7 @@ class delete extends \core\task\scheduled_task {
      */
     public function get_name(): string {
         // Shown in admin screens.
-        return get_string('cron:deleteexpiredissues:title', 'local_helpdesk');
+        return get_string('cron:deleteexpiredissues:title', 'local_ai_helpdesk');
     }
 
     /**

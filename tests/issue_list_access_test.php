@@ -17,18 +17,18 @@
 /**
  * Tests for who is let into the list of support issues.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
-use local_helpdesk\local\help_menu;
-use local_helpdesk\local\supporter\course_support;
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\help_menu;
+use local_ai_helpdesk\local\supporter\course_support;
+use local_ai_helpdesk\local\supporter\platform_team;
 
 /**
  * Tests for who is let into the list of support issues.
@@ -37,11 +37,11 @@ use local_helpdesk\local\supporter\platform_team;
  * look at it. Those two used to disagree about site admins, who were shown the button and then
  * refused by the page unless they had also been added to the platform team.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\local\supporter\platform_team::can_view_issues
+ * @covers     \local_ai_helpdesk\local\supporter\platform_team::can_view_issues
  */
 final class issue_list_access_test extends advanced_testcase {
     /**
@@ -61,7 +61,7 @@ final class issue_list_access_test extends advanced_testcase {
         $this->setAdminUser();
 
         $this->assertFalse(
-            $DB->record_exists('local_helpdesk_supporters', ['courseid' => platform_team::COURSE_ID]),
+            $DB->record_exists('local_ai_helpdesk_supporters', ['courseid' => platform_team::COURSE_ID]),
             'The point of this test is an admin who is not on the support team.'
         );
         $this->assertTrue(platform_team::can_view_issues());
@@ -72,7 +72,7 @@ final class issue_list_access_test extends advanced_testcase {
      */
     public function test_the_platform_team_may_view_the_issue_list(): void {
         $supporter = $this->getDataGenerator()->create_user();
-        $this->getDataGenerator()->get_plugin_generator('local_helpdesk')
+        $this->getDataGenerator()->get_plugin_generator('local_ai_helpdesk')
             ->create_supporter(['userid' => $supporter->id]);
 
         $this->assertTrue(platform_team::can_view_issues($supporter->id));
@@ -112,15 +112,15 @@ final class issue_list_access_test extends advanced_testcase {
 
         $admin = get_admin();
         $supporter = $generator->create_user();
-        $generator->get_plugin_generator('local_helpdesk')->create_supporter(['userid' => $supporter->id]);
+        $generator->get_plugin_generator('local_ai_helpdesk')->create_supporter(['userid' => $supporter->id]);
         $outsider = $generator->create_user();
 
         foreach ([$admin, $supporter, $outsider] as $user) {
             $this->setUser($user);
             // The menu is cached per user, and the cache outlives setUser().
-            \cache_helper::purge_by_event('local_helpdesk_setbacksupportmenu');
+            \cache_helper::purge_by_event('local_ai_helpdesk_setbacksupportmenu');
 
-            $offered = strpos(help_menu::get_html(), '/local/helpdesk/issues.php') !== false;
+            $offered = strpos(help_menu::get_html(), '/local/ai_helpdesk/issues.php') !== false;
             $this->assertSame(
                 platform_team::can_view_issues($user->id),
                 $offered,

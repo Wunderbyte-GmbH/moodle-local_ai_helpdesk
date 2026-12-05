@@ -1,9 +1,9 @@
-.badge.local-helpdesk-badge-orange {
+.badge.local-ai_helpdesk-badge-orange {
     color: #1d2125;
     background-color: orange;
 }
 
-.badge.local-helpdesk-badge-brown {
+.badge.local-ai_helpdesk-badge-brown {
     color: #fff;
     background-color: #876328;
 }
@@ -27,7 +27,7 @@
     opacity: 1;
 }
 
-.local_helpdesk_holidaymode .modal-body form #fitem_id_holidaymode .col-md-3 {
+.local_ai_helpdesk_holidaymode .modal-body form #fitem_id_holidaymode .col-md-3 {
     display: none !important; /* stylelint-disable-line declaration-no-important */
 }
 
@@ -51,7 +51,7 @@
     margin: 1px;
     float: left;
     background: #08c;
-    animation: local-helpdesk-spinner 1.2s linear infinite;
+    animation: local-ai_helpdesk-spinner 1.2s linear infinite;
 }
 #helpdesk-spinner.spinner-grid div:nth-child(1) {
     animation-delay: 0s;
@@ -66,7 +66,7 @@
     animation-delay: 0.6s;
 }
 
-@keyframes local-helpdesk-spinner {
+@keyframes local-ai_helpdesk-spinner {
     0% {
         filter: grayscale(0%);
         opacity: 0.25;
@@ -86,7 +86,7 @@
 }
 
 /* The issue page shows a forum discussion, with the actions of the helpdesk above it. */
-.local_helpdesk.issue_options {
+.local_ai_helpdesk.issue_options {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -95,15 +95,15 @@
     margin-bottom: 1rem;
 }
 
-.local_helpdesk.issue_options .badge {
+.local_ai_helpdesk.issue_options .badge {
     margin: 0;
     font-size: 0.9rem;
 }
 
-#page-local-helpdesk-issue [data-content="forum-discussion"] .movediscussionoption,
-#page-local-helpdesk-issue [data-content="forum-discussion"] [data-container="discussion-tools"],
-#page-local-helpdesk-issue .discussion-settings-menu,
-#page-local-helpdesk-issue .prev-discussion,
-#page-local-helpdesk-issue .next-discussion {
+#page-local-ai_helpdesk-issue [data-content="forum-discussion"] .movediscussionoption,
+#page-local-ai_helpdesk-issue [data-content="forum-discussion"] [data-container="discussion-tools"],
+#page-local-ai_helpdesk-issue .discussion-settings-menu,
+#page-local-ai_helpdesk-issue .prev-discussion,
+#page-local-ai_helpdesk-issue .next-discussion {
     display: none;
 }

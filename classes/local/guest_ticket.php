@@ -17,12 +17,12 @@
 /**
  * The address a guest wants the answers to a ticket sent to.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local;
+namespace local_ai_helpdesk\local;
 
 /**
  * Keeps the mail address of a guest with the discussion it belongs to.
@@ -31,13 +31,13 @@ namespace local_helpdesk\local;
  * the person filing a ticket, and can be changed by everybody who may edit the post, so it
  * decided where the answers of the support team were sent to.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class guest_ticket {
     /** @var string the table. */
-    const TABLE = 'local_helpdesk_guesttickets';
+    const TABLE = 'local_ai_helpdesk_guests';
 
     /**
      * Remember where the answers to a discussion go.
@@ -92,13 +92,13 @@ class guest_ticket {
      */
     public static function backfill_from_titles(): int {
         global $DB;
-        $guestuserid = (int) get_config('local_helpdesk', 'guestuserid');
+        $guestuserid = (int) get_config('local_ai_helpdesk', 'guestuserid');
         if (!$guestuserid) {
             return 0;
         }
         $sql = "SELECT d.id, d.name
                   FROM {forum_discussions} d
-                  JOIN {local_helpdesk} sf ON sf.forumid = d.forum
+                  JOIN {local_ai_helpdesk} sf ON sf.forumid = d.forum
              LEFT JOIN {" . self::TABLE . "} gt ON gt.discussionid = d.id
                  WHERE d.userid = :userid AND gt.id IS NULL AND " . $DB->sql_like('d.name', ':pattern');
         $discussions = $DB->get_recordset_sql($sql, ['userid' => $guestuserid, 'pattern' => '%[Guestticket: %]%']);

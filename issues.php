@@ -17,7 +17,7 @@
 /**
  * Overview of all support issues for the support team.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -25,16 +25,16 @@
 
 require_once('../../config.php');
 
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\issue\subscriptions;
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\subscriptions;
+use local_ai_helpdesk\local\supporter\platform_team;
 
 $context = \context_system::instance();
 $PAGE->set_context($context);
 require_login();
-$PAGE->set_url(new moodle_url('/local/helpdesk/issues.php'));
-$PAGE->requires->js_call_amd('local_helpdesk/actions', 'init');
-$title = get_string('issues', 'local_helpdesk');
+$PAGE->set_url(new moodle_url('/local/ai_helpdesk/issues.php'));
+$PAGE->requires->js_call_amd('local_ai_helpdesk/actions', 'init');
+$title = get_string('issues', 'local_ai_helpdesk');
 $PAGE->set_title($title);
 $PAGE->set_heading($title);
 
@@ -61,7 +61,7 @@ if ($issupportteam) {
         // Only act on discussions that actually are registered as an issue.
         $isissue = function (int $discussionid) use ($DB): bool {
             return !empty($discussionid)
-                && $DB->record_exists('local_helpdesk_issues', ['discussionid' => $discussionid]);
+                && $DB->record_exists('local_ai_helpdesk_issues', ['discussionid' => $discussionid]);
         };
 
         if ($isissue($assign)) {
@@ -88,7 +88,7 @@ if ($issupportteam) {
     }
 
     // Holiday mode is handled here as well, so its form can redirect just like every other action.
-    if (get_config('local_helpdesk', 'holidaymodeenabled')) {
+    if (get_config('local_ai_helpdesk', 'holidaymodeenabled')) {
         // Holiday mode decides whether escalation reaches somebody, so it belongs to the
         // platform team row. A course assignment carries no holiday of its own, and with the
         // unique key that row is unambiguous.
@@ -96,18 +96,18 @@ if ($issupportteam) {
             'userid' => $USER->id,
             'courseid' => platform_team::COURSE_ID,
         ];
-        $supporter = $DB->get_record('local_helpdesk_supporters', $supporterconditions);
+        $supporter = $DB->get_record('local_ai_helpdesk_supporters', $supporterconditions);
         if (!empty($supporter->id)) {
-            $holidaymodeform = new \local_helpdesk\form\holidaymode_form();
+            $holidaymodeform = new \local_ai_helpdesk\form\holidaymode_form();
             $holidaymodeend = optional_param('holidaymodeend', 0, PARAM_INT);
             if (!empty($holidaymodeend)) {
                 require_sesskey();
-                $DB->set_field('local_helpdesk_supporters', 'holidaymode', 0, $supporterconditions);
+                $DB->set_field('local_ai_helpdesk_supporters', 'holidaymode', 0, $supporterconditions);
                 redirect($PAGE->url);
             } else if ($holidaymodedata = $holidaymodeform->get_data()) {
                 // The date_time_selector hands us a timestamp, and get_data() has checked the sesskey.
                 $DB->set_field(
-                    'local_helpdesk_supporters',
+                    'local_ai_helpdesk_supporters',
                     'holidaymode',
                     (int) $holidaymodedata->holidaymode,
                     $supporterconditions
@@ -116,7 +116,7 @@ if ($issupportteam) {
             } else if (!empty($supporter->holidaymode) && $supporter->holidaymode < time()) {
                 // Expired holiday mode - invalidate it.
                 $supporter->holidaymode = 0;
-                $DB->set_field('local_helpdesk_supporters', 'holidaymode', 0, $supporterconditions);
+                $DB->set_field('local_ai_helpdesk_supporters', 'holidaymode', 0, $supporterconditions);
             }
         }
     }
@@ -125,8 +125,8 @@ if ($issupportteam) {
 echo $OUTPUT->header();
 
 if (!$issupportteam) {
-    echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-        'content' => get_string('missing_permission', 'local_helpdesk'),
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+        'content' => get_string('missing_permission', 'local_ai_helpdesk'),
         'type' => 'danger',
         'url' => new moodle_url('/my'),
     ]);
@@ -137,10 +137,10 @@ if (!$issupportteam) {
         $supporter->wwwroot = $CFG->wwwroot;
         $supporter->uniqid = uniqid();
         $supporter->sesskey = sesskey();
-        echo $OUTPUT->render_from_template('local_helpdesk/holidaymode', $supporter);
+        echo $OUTPUT->render_from_template('local_ai_helpdesk/holidaymode', $supporter);
     }
-    $issuelist = new \local_helpdesk\output\issue_list($USER->id);
-    echo $OUTPUT->render_from_template('local_helpdesk/issues', $issuelist->export_for_template($OUTPUT));
+    $issuelist = new \local_ai_helpdesk\output\issue_list($USER->id);
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/issues', $issuelist->export_for_template($OUTPUT));
 }
 
 echo $OUTPUT->footer();

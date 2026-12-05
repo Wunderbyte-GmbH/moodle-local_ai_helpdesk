@@ -17,25 +17,25 @@
 /**
  * Tests for the list of issues.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\output;
+namespace local_ai_helpdesk\output;
 
 use advanced_testcase;
-use local_helpdesk\local\issue\status;
+use local_ai_helpdesk\local\issue\status;
 
 /**
  * Tests for the list of issues.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\output\issue_list
+ * @covers     \local_ai_helpdesk\output\issue_list
  */
 final class issue_list_test extends advanced_testcase {
     /**
@@ -47,7 +47,7 @@ final class issue_list_test extends advanced_testcase {
         $this->resetAfterTest(true);
         $this->setAdminUser();
         $generator = $this->getDataGenerator();
-        $plugingenerator = $generator->get_plugin_generator('local_helpdesk');
+        $plugingenerator = $generator->get_plugin_generator('local_ai_helpdesk');
 
         $course = $generator->create_course();
         $forum = $generator->create_module('forum', ['course' => $course->id]);
@@ -64,12 +64,12 @@ final class issue_list_test extends advanced_testcase {
         };
         $mine = $issue('Mine', ['currentsupporter' => $me->id]);
         $watched = $issue('Watched', ['currentsupporter' => $colleague->id]);
-        $DB->insert_record('local_helpdesk_subscr', (object) [
+        $DB->insert_record('local_ai_helpdesk_subscr', (object) [
             'issueid' => $watched->id, 'discussionid' => $watched->discussionid, 'userid' => $me->id,
         ]);
         $issue('Other', ['currentsupporter' => $colleague->id]);
         $closed = $issue('Closed', ['currentsupporter' => $colleague->id]);
-        $DB->set_field('local_helpdesk_issues', 'status', status::CLOSED, ['id' => $closed->id]);
+        $DB->set_field('local_ai_helpdesk_issues', 'status', status::CLOSED, ['id' => $closed->id]);
         $orphan = $issue('Orphan');
         $DB->delete_records('forum_discussions', ['id' => $orphan->discussionid]);
 

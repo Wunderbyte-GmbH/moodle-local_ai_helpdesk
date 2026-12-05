@@ -17,14 +17,14 @@
 /**
  * Form used to file a support request.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2018 Digital Education Society (http://www.dibig.at)
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\form;
+namespace local_ai_helpdesk\form;
 
 defined('MOODLE_INTERNAL') || die;
 
@@ -32,14 +32,14 @@ global $CFG;
 
 require_once($CFG->libdir . "/formslib.php");
 
-use local_helpdesk\accountmanager;
+use local_ai_helpdesk\accountmanager;
 use moodleform;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
  * Form used to file a support request.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -64,9 +64,9 @@ class issue_create_form extends moodleform {
     public function definition(): void {
         global $COURSE, $SITE, $OUTPUT;
 
-        $faqread = get_config('local_helpdesk', 'faqread');
-        $faqlink = get_config('local_helpdesk', 'faqlink');
-        $disablephonefield = get_config('local_helpdesk', 'phonefield');
+        $faqread = get_config('local_ai_helpdesk', 'faqread');
+        $faqlink = get_config('local_ai_helpdesk', 'faqlink');
+        $disablephonefield = get_config('local_ai_helpdesk', 'phonefield');
         $guestuserallowed = true; // Do we need 'guestuserallowed' from get_config?
 
         $mform = $this->_form;
@@ -83,12 +83,12 @@ class issue_create_form extends moodleform {
         $mform->addElement('hidden', 'image', ''); // Base64 encoded image.
         $mform->setType('image', PARAM_RAW);
 
-        $mform->addElement('header', 'header', get_string('header', 'local_helpdesk', $COURSE->fullname));
+        $mform->addElement('header', 'header', get_string('header', 'local_ai_helpdesk', $COURSE->fullname));
 
         if ($faqread) {
-            $mform->addElement('checkbox', 'faqread', '', get_string('faqread:description', 'local_helpdesk', $faqlink));
+            $mform->addElement('checkbox', 'faqread', '', get_string('faqread:description', 'local_ai_helpdesk', $faqlink));
             $mform->setType('faqread', PARAM_BOOL);
-            $mform->addRule('faqread', get_string('subject_missing', 'local_helpdesk'), 'required', true, 'server');
+            $mform->addRule('faqread', get_string('subject_missing', 'local_ai_helpdesk'), 'required', true, 'server');
         }
 
         $potentialtargets = registry::get_potential_targets();
@@ -114,48 +114,48 @@ class issue_create_form extends moodleform {
         }
         if (count($potentialtargets) == 0) {
             $supportuser = \core_user::get_support_user();
-            $options['mail'] = get_string('email_to_xyz', 'local_helpdesk', (object) ['email' => $supportuser->email]);
+            $options['mail'] = get_string('email_to_xyz', 'local_ai_helpdesk', (object) ['email' => $supportuser->email]);
         }
 
-        // The targets that cannot forward to the 2nd level. local_helpdesk/main hides the checkbox for them.
+        // The targets that cannot forward to the 2nd level. local_ai_helpdesk/main hides the checkbox for them.
         $mform->addElement(
             'select',
             'forum_group',
-            get_string('to_group', 'local_helpdesk'),
+            get_string('to_group', 'local_ai_helpdesk'),
             $options,
             ['data-no2ndlevel' => json_encode($hideifs)]
         );
         $mform->setType('forum_group', PARAM_INT);
 
-        if (!empty($usesubjects = get_config('local_helpdesk', 'predefined_subjects'))) {
+        if (!empty($usesubjects = get_config('local_ai_helpdesk', 'predefined_subjects'))) {
             $options = ['' => ''];
             $options += explode(PHP_EOL, $usesubjects);
             $options = array_combine($options, $options);
             $mform->addElement(
                 'select',
                 'subject',
-                get_string('subject', 'local_helpdesk'),
+                get_string('subject', 'local_ai_helpdesk'),
                 $options,
                 ['style' => 'width: 100%;']
             );
             $mform->setType('subject', PARAM_TEXT);
-            $mform->addRule('subject', get_string('subject_missing', 'local_helpdesk'), 'required', null, 'server');
+            $mform->addRule('subject', get_string('subject_missing', 'local_ai_helpdesk'), 'required', null, 'server');
         } else {
             $mform->addElement(
                 'text',
                 'subject',
-                get_string('subject', 'local_helpdesk'),
+                get_string('subject', 'local_ai_helpdesk'),
                 ['style' => 'width: 100%;', 'type' => 'tel']
             );
             $mform->setType('subject', PARAM_TEXT);
-            $mform->addRule('subject', get_string('subject_missing', 'local_helpdesk'), 'required', null, 'server');
+            $mform->addRule('subject', get_string('subject_missing', 'local_ai_helpdesk'), 'required', null, 'server');
         }
 
         if (!$disablephonefield) {
             $mform->addElement(
                 'text',
                 'contactphone',
-                get_string('contactphone', 'local_helpdesk'),
+                get_string('contactphone', 'local_ai_helpdesk'),
                 ['style' => 'width: 100%;']
             );
         } else {
@@ -164,9 +164,9 @@ class issue_create_form extends moodleform {
         $mform->setType('contactphone', PARAM_TEXT);
 
         if ((isguestuser() || !isloggedin()) && $guestuserallowed) {
-            $mform->addElement('text', 'guestmail', get_string('guestmail', 'local_helpdesk'), ['style' => 'width: 100%;']);
+            $mform->addElement('text', 'guestmail', get_string('guestmail', 'local_ai_helpdesk'), ['style' => 'width: 100%;']);
             $mform->setType('guestmail', PARAM_EMAIL);
-            $mform->addRule('guestmail', get_string('mail_missing', 'local_helpdesk'), 'required', null, 'server');
+            $mform->addRule('guestmail', get_string('mail_missing', 'local_ai_helpdesk'), 'required', null, 'server');
         }
 
         // Accountmanager select.
@@ -176,21 +176,21 @@ class issue_create_form extends moodleform {
         $mform->addElement(
             'textarea',
             'description',
-            get_string('description', 'local_helpdesk'),
+            get_string('description', 'local_ai_helpdesk'),
             ['style' => 'width: 100%;', 'rows' => 10]
         );
         $mform->setType('description', PARAM_RAW);
-        $mform->addRule('description', get_string('description_missing', 'local_helpdesk'), 'required', null, 'server');
+        $mform->addRule('description', get_string('description_missing', 'local_ai_helpdesk'), 'required', null, 'server');
 
         $mform->addElement('checkbox', 'postto2ndlevel', '', get_string(
             'postto2ndlevel:description',
-            'local_helpdesk',
+            'local_ai_helpdesk',
             ['sitename' => $SITE->fullname]
         ));
         $mform->setType('postto2ndlevel', PARAM_BOOL);
         $mform->setDefault('postto2ndlevel', 0);
 
-        $mform->addElement('html', $OUTPUT->render_from_template('local_helpdesk/screenshot_upload', []));
+        $mform->addElement('html', $OUTPUT->render_from_template('local_ai_helpdesk/screenshot_upload', []));
     }
 
     /**
@@ -212,9 +212,9 @@ class issue_create_form extends moodleform {
      */
     public function return_priority_options(): array {
         return [
-            "" => get_string('prioritylvl:low', 'local_helpdesk'),
-            "!" => get_string('prioritylvl:mid', 'local_helpdesk'),
-            "!!" => get_string('prioritylvl:high', 'local_helpdesk'),
+            "" => get_string('prioritylvl:low', 'local_ai_helpdesk'),
+            "!" => get_string('prioritylvl:mid', 'local_ai_helpdesk'),
+            "!!" => get_string('prioritylvl:high', 'local_ai_helpdesk'),
         ];
     }
 }

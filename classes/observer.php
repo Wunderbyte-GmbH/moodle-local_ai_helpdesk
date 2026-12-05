@@ -17,26 +17,26 @@
 /**
  * Event observers of the Helpdesk plugin.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmangement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use cache_helper;
-use local_helpdesk\event\supportuser_added;
-use local_helpdesk\event\supportuser_changed;
-use local_helpdesk\event\supportuser_deleted;
-use local_helpdesk\task\send_mail;
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\issue\status;
+use local_ai_helpdesk\event\supportuser_added;
+use local_ai_helpdesk\event\supportuser_changed;
+use local_ai_helpdesk\event\supportuser_deleted;
+use local_ai_helpdesk\task\send_mail;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\status;
 
 /**
  * Event observers of the Helpdesk plugin.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -50,7 +50,7 @@ class observer {
     public static function supportuser_added(supportuser_added $event): void {
         // When a support user gets added, changed or deleted, we need to purge the navbar menu cache.
         // The navbar only shows issues if a user is a support user (or an admin).
-        cache_helper::purge_by_event('local_helpdesk_setbacksupportmenu');
+        cache_helper::purge_by_event('local_ai_helpdesk_setbacksupportmenu');
     }
 
     /**
@@ -62,7 +62,7 @@ class observer {
     public static function supportuser_changed(supportuser_changed $event): void {
         // When a support user gets added, changed or deleted, we need to purge the navbar menu cache.
         // The navbar only shows issues if a user is a support user (or an admin).
-        cache_helper::purge_by_event('local_helpdesk_setbacksupportmenu');
+        cache_helper::purge_by_event('local_ai_helpdesk_setbacksupportmenu');
     }
 
     /**
@@ -74,7 +74,7 @@ class observer {
     public static function supportuser_deleted(supportuser_deleted $event): void {
         // When a support user gets added, changed or deleted, we need to purge the navbar menu cache.
         // The navbar only shows issues if a user is a support user (or an admin).
-        cache_helper::purge_by_event('local_helpdesk_setbacksupportmenu');
+        cache_helper::purge_by_event('local_ai_helpdesk_setbacksupportmenu');
     }
 
     /**
@@ -92,7 +92,7 @@ class observer {
         $entry = (object)$event->get_data();
         if ($entry->eventname == '\mod_forum\event\discussion_deleted') {
             $discussionid = $entry->objectid;
-            \local_helpdesk\local\guest_ticket::delete($discussionid);
+            \local_ai_helpdesk\local\guest_ticket::delete($discussionid);
             issue_manager::delete($discussionid);
             return;
         } else {
@@ -106,7 +106,7 @@ class observer {
 
             $forum = $DB->get_record("forum", ["id" => $discussion->forum]);
             $course = $DB->get_record("course", ["id" => $forum->course]);
-            $issue = $DB->get_record('local_helpdesk_issues', ['discussionid' => $discussion->id]);
+            $issue = $DB->get_record('local_ai_helpdesk_issues', ['discussionid' => $discussion->id]);
             if (empty($issue->id)) {
                 return;
             }
@@ -149,23 +149,23 @@ class observer {
             $post->forumname = $forum->name;
             $post->discussionname = $discussion->name;
 
-            $post->issuelink = $CFG->wwwroot . '/local/helpdesk/issue.php?d=' . $discussion->id;
-            $post->replylink = $CFG->wwwroot . '/local/helpdesk/issue.php?d=' . $discussion->id . '&replyto=' . $post->id;
+            $post->issuelink = $CFG->wwwroot . '/local/ai_helpdesk/issue.php?d=' . $discussion->id;
+            $post->replylink = $CFG->wwwroot . '/local/ai_helpdesk/issue.php?d=' . $discussion->id . '&replyto=' . $post->id;
 
             // Get all subscribers.
-            $subscribers = $DB->get_records('local_helpdesk_subscr', ['discussionid' => $discussion->id]);
-            $guestmode = get_config('local_helpdesk', 'guestmodeenabled');
+            $subscribers = $DB->get_records('local_ai_helpdesk_subscr', ['discussionid' => $discussion->id]);
+            $guestmode = get_config('local_ai_helpdesk', 'guestmodeenabled');
 
             // Write to Guestuser.
-            $mail = $guestmode ? \local_helpdesk\local\guest_ticket::get_email($discussion->id) : null;
+            $mail = $guestmode ? \local_ai_helpdesk\local\guest_ticket::get_email($discussion->id) : null;
             if ($mail) {
                 $guestuser = new guest_supportuser();
                 $touser = $guestuser->get_support_guestuser();
                 $touser->email = $mail;
-                $post->furtherquestions = get_string('furtherquestions', 'local_helpdesk', ['sitename' => $CFG->wwwroot]);
+                $post->furtherquestions = get_string('furtherquestions', 'local_ai_helpdesk', ['sitename' => $CFG->wwwroot]);
 
-                $mailhtml = $OUTPUT->render_from_template('local_helpdesk/post_mailhtml_guest', $post);
-                $mailtext = $OUTPUT->render_from_template('local_helpdesk/post_mailtext_guest', $post);
+                $mailhtml = $OUTPUT->render_from_template('local_ai_helpdesk/post_mailhtml_guest', $post);
+                $mailtext = $OUTPUT->render_from_template('local_ai_helpdesk/post_mailtext_guest', $post);
                 $subject = $discussion->name;
                 // The guest address travels with the queued mail, see send_mail::queue().
                 send_mail::queue($touser, $author, $subject, $mailtext, $mailhtml);
@@ -184,8 +184,8 @@ class observer {
 
                 // Send notification.
                 $subject = $discussion->name;
-                $mailhtml = $OUTPUT->render_from_template('local_helpdesk/post_mailhtml', $post);
-                $mailtext = $OUTPUT->render_from_template('local_helpdesk/post_mailtext', $post);
+                $mailhtml = $OUTPUT->render_from_template('local_ai_helpdesk/post_mailhtml', $post);
+                $mailtext = $OUTPUT->render_from_template('local_ai_helpdesk/post_mailtext', $post);
 
                 // Queued, so that a slow mail server does not hold up the request that posted this.
                 send_mail::queue($touser, $author, $subject, $mailtext, $mailhtml);
@@ -207,6 +207,6 @@ class observer {
      * @return void
      */
     public static function user_deleted(\core\event\user_deleted $event): void {
-        \local_helpdesk\privacy\provider::delete_user_data($event->objectid);
+        \local_ai_helpdesk\privacy\provider::delete_user_data($event->objectid);
     }
 }

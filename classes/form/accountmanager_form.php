@@ -19,11 +19,12 @@
  * THIS IS A CLONE OF THE STANDARD FORM, THAT IS MODIFIED A LITTLE
  * FOR THIS PLUGIN.
  *
- * @package   local_helpdesk
+ * @package   local_ai_helpdesk
  * @copyright Thomas winkler
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-namespace local_helpdesk\form;
+
+namespace local_ai_helpdesk\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -35,7 +36,7 @@ use moodleform;
 /**
  * Class to add an accountmanger in helpdesk plugin.
  *
- * @package   local_helpdesk
+ * @package   local_ai_helpdesk
  * @copyright Thomas Winkler
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -47,28 +48,28 @@ class accountmanager_form extends moodleform {
      */
     public function definition(): void {
         $mform =& $this->_form;
-        $possiblemanagers = \local_helpdesk\accountmanager::get_all_category_managers_from_site();
+        $possiblemanagers = \local_ai_helpdesk\accountmanager::get_all_category_managers_from_site();
 
         $options = [
             'multiple' => true,
-            'noselectionstring' => get_string('none', 'local_helpdesk'),
+            'noselectionstring' => get_string('none', 'local_ai_helpdesk'),
         ];
         $mform->addElement(
             'autocomplete',
             'possiblemanagers',
-            get_string('possiblemanagers', 'local_helpdesk'),
+            get_string('possiblemanagers', 'local_ai_helpdesk'),
             $possiblemanagers,
             $options
         );
         $mform->setAdvanced('autocomplete', true);
 
-        $capstocheck = \local_helpdesk\accountmanager::get_capabiltities_to_check();
+        $capstocheck = \local_ai_helpdesk\accountmanager::get_capabiltities_to_check();
 
         $options = [
             'multiple' => true,
-            'noselectionstring' => get_string('none', 'local_helpdesk'),
+            'noselectionstring' => get_string('none', 'local_ai_helpdesk'),
         ];
-        $mform->addElement('autocomplete', 'capstocheck', get_string('capstocheck', 'local_helpdesk'), $capstocheck, $options);
+        $mform->addElement('autocomplete', 'capstocheck', get_string('capstocheck', 'local_ai_helpdesk'), $capstocheck, $options);
         $mform->setAdvanced('autocomplete', true);
 
         $this->add_action_buttons();
@@ -95,8 +96,8 @@ class accountmanager_form extends moodleform {
      * @return void
      */
     public function set_data($defaults): void {
-        $defaults->possiblemanagers = explode(',', get_config('local_helpdesk', 'accountmanagers'));
-        $defaults->capstocheck = explode(',', get_config('local_helpdesk', 'capstocheck'));
+        $defaults->possiblemanagers = explode(',', get_config('local_ai_helpdesk', 'accountmanagers'));
+        $defaults->capstocheck = explode(',', get_config('local_ai_helpdesk', 'capstocheck'));
         parent::set_data($defaults);
     }
 }

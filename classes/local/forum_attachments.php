@@ -17,17 +17,17 @@
 /**
  * Serves the attachments of support forum posts to the support team.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local;
+namespace local_ai_helpdesk\local;
 
 use context;
-use local_helpdesk\local\supporter\course_support;
-use local_helpdesk\local\supporter\platform_team;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\supporter\course_support;
+use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\registry;
 use stdClass;
 
 /**
@@ -36,7 +36,7 @@ use stdClass;
  * The platform team is not enrolled in the support courses, so the files of mod_forum would refuse
  * them. The issue page links the attachments here instead, which checks membership of the team.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

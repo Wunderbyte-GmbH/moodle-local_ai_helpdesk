@@ -15,9 +15,9 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/screenshot_upload
+    @template local_ai_helpdesk/screenshot_upload
 
-    The file input of the support form a screenshot is chosen with. local_helpdesk/main reads
+    The file input of the support form a screenshot is chosen with. local_ai_helpdesk/main reads
     the file and sends it along with the request.
 
     Context variables required for this template:
@@ -29,11 +29,11 @@
 }}
 <div class="form-group row fitem">
     <div class="col-md-3">
-        <label for="local_helpdesk_screenshot_input">{{#str}} screenshot, local_helpdesk {{/str}}</label>
+        <label for="local_ai_helpdesk_screenshot_input">{{#str}} screenshot, local_ai_helpdesk {{/str}}</label>
     </div>
     <div class="col-md-9" id="helpdesk_screenshot">
-        <input type="file" id="local_helpdesk_screenshot_input" accept="image/*" data-action="local_helpdesk-uploadscreenshot">
-        <div class="alert alert-danger hidden mt-2">{{#str}} screenshot:upload:failed, local_helpdesk {{/str}}</div>
-        <div class="alert alert-success hidden mt-2">{{#str}} screenshot:upload:successful, local_helpdesk {{/str}}</div>
+        <input type="file" id="local_ai_helpdesk_screenshot_input" accept="image/*" data-action="local_ai_helpdesk-uploadscreenshot">
+        <div class="alert alert-danger hidden mt-2">{{#str}} screenshot:upload:failed, local_ai_helpdesk {{/str}}</div>
+        <div class="alert alert-success hidden mt-2">{{#str}} screenshot:upload:successful, local_ai_helpdesk {{/str}}</div>
     </div>
 </div>

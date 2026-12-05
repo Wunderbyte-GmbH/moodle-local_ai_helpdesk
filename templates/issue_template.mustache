@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/issue_template
+    @template local_ai_helpdesk/issue_template
 
     The first post of a new issue, with what is known about where it came from.
 
@@ -37,10 +37,10 @@
 }}
 
 {{#webhost}}
-    <p>{{#str}} webhost, local_helpdesk {{/str}}: {{webhost}}</p>
+    <p>{{#str}} webhost, local_ai_helpdesk {{/str}}: {{webhost}}</p>
 {{/webhost}}
 {{#url}}
-    <p>{{#str}} weburl, local_helpdesk {{/str}}: <a href="{{url}}" target="_blank">{{url}}</a></p>
+    <p>{{#str}} weburl, local_ai_helpdesk {{/str}}: <a href="{{url}}" target="_blank">{{url}}</a></p>
 {{/url}}
 {{#contactphone}}
     <p><a href="tel:{{contactphone}}">{{contactphone}}</a></p>

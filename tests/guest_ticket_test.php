@@ -17,25 +17,25 @@
 /**
  * Tests for requests filed without logging in.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
-use local_helpdesk\local\request\central_forum;
+use local_ai_helpdesk\local\request\central_forum;
 
 /**
  * Tests for requests filed without logging in.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\external\create_issue
+ * @covers     \local_ai_helpdesk\external\create_issue
  */
 final class guest_ticket_test extends advanced_testcase {
     /**
@@ -46,15 +46,15 @@ final class guest_ticket_test extends advanced_testcase {
 
         $this->resetAfterTest(true);
         $this->setAdminUser();
-        set_config('guestmodeenabled', 1, 'local_helpdesk');
-        set_config('showresponsibles', 1, 'local_helpdesk');
-        set_config('spamprotectionthreshold', 60, 'local_helpdesk');
-        set_config('spamprotectionlimit', 100, 'local_helpdesk');
+        set_config('guestmodeenabled', 1, 'local_ai_helpdesk');
+        set_config('showresponsibles', 1, 'local_ai_helpdesk');
+        set_config('spamprotectionthreshold', 60, 'local_ai_helpdesk');
+        set_config('spamprotectionlimit', 100, 'local_ai_helpdesk');
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $forum = $generator->create_module('forum', ['course' => $course->id]);
-        $generator->get_plugin_generator('local_helpdesk')->create_supportforum(['forumid' => $forum->id, 'central' => 1]);
+        $generator->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $forum->id, 'central' => 1]);
 
         // Nobody is logged in. Opening the form is what lets the guest account into the support course.
         $this->setUser(null);
@@ -90,13 +90,13 @@ final class guest_ticket_test extends advanced_testcase {
 
         $this->resetAfterTest(true);
         $this->setAdminUser();
-        set_config('guestmodeenabled', 0, 'local_helpdesk');
-        set_config('spamprotectionthreshold', 60, 'local_helpdesk');
-        set_config('spamprotectionlimit', 100, 'local_helpdesk');
+        set_config('guestmodeenabled', 0, 'local_ai_helpdesk');
+        set_config('spamprotectionthreshold', 60, 'local_ai_helpdesk');
+        set_config('spamprotectionlimit', 100, 'local_ai_helpdesk');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $forum = $generator->create_module('forum', ['course' => $course->id]);
-        $generator->get_plugin_generator('local_helpdesk')->create_supportforum(['forumid' => $forum->id, 'central' => 1]);
+        $generator->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $forum->id, 'central' => 1]);
 
         $before = $DB->count_records('forum_discussions');
 

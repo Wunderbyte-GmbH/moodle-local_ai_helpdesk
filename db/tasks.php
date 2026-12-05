@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Scheduled task definitions for local_helpdesk.
+ * Scheduled task definitions for local_ai_helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2018 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -27,7 +27,7 @@ defined('MOODLE_INTERNAL') || die;
 
 $tasks = [
     [
-        'classname' => 'local_helpdesk\task\delete',
+        'classname' => 'local_ai_helpdesk\task\delete',
         'blocking' => 0,
         'minute' => '0',
         'hour' => '8',

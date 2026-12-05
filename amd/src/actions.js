@@ -19,19 +19,19 @@
  * This is all that is loaded with every page. The dialogues themselves are fetched when
  * somebody uses one of the buttons.
  *
- * @module     local_helpdesk/actions
+ * @module     local_ai_helpdesk/actions
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-const PREFIX = 'local_helpdesk-';
+const PREFIX = 'local_ai_helpdesk-';
 
 let initialised = false;
 
 /**
  * What each data-action does.
  *
- * @param {object} main the module local_helpdesk/main.
+ * @param {object} main the module local_ai_helpdesk/main.
  * @param {string} action the action, without the prefix.
  * @param {DOMStringMap} data the data attributes of the element.
  */
@@ -62,8 +62,8 @@ const run = (main, action, data) => {
  * @param {HTMLElement} target the button that was used.
  */
 const togglePrepage = (target) => {
-    const container = target.closest('[data-region="local_helpdesk-prepagecontainer"]') || document;
-    container.querySelectorAll('[data-region="local_helpdesk-prepage"], [data-region="local_helpdesk-form"]')
+    const container = target.closest('[data-region="local_ai_helpdesk-prepagecontainer"]') || document;
+    container.querySelectorAll('[data-region="local_ai_helpdesk-prepage"], [data-region="local_ai_helpdesk-form"]')
         .forEach((region) => region.classList.toggle('d-none'));
 };
 
@@ -94,7 +94,7 @@ const handle = async(e) => {
         target.form?.submit();
         return;
     }
-    const main = await import('local_helpdesk/main');
+    const main = await import('local_ai_helpdesk/main');
     run(main, action, target.dataset);
 };
 

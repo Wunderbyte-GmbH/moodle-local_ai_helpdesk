@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Database upgrade steps for local_helpdesk.
+ * Database upgrade steps for local_ai_helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -29,37 +29,6 @@
  * @param int $oldversion the version the site is upgrading from.
  * @return bool
  */
-function xmldb_local_helpdesk_upgrade(int $oldversion): bool {
-    global $DB;
-    $dbman = $DB->get_manager();
-
-    if ($oldversion < 2026091800) {
-        // The address of a guest moves out of the title of the discussion into a table of its own.
-        $table = new xmldb_table('local_helpdesk_guesttickets');
-        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
-        $table->add_field('discussionid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
-        $table->add_field('email', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, null);
-        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
-        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
-        $table->add_index('discussionid', XMLDB_INDEX_UNIQUE, ['discussionid']);
-        if (!$dbman->table_exists($table)) {
-            $dbman->create_table($table);
-        }
-        \local_helpdesk\local\guest_ticket::backfill_from_titles();
-
-        upgrade_plugin_savepoint(true, 2026091800, 'local', 'helpdesk');
-    }
-
-    if ($oldversion < 2026091900) {
-        // The forum meant as an archive was never used.
-        $table = new xmldb_table('local_helpdesk');
-        $field = new xmldb_field('archiveid');
-        if ($dbman->field_exists($table, $field)) {
-            $dbman->drop_field($table, $field);
-        }
-
-        upgrade_plugin_savepoint(true, 2026091900, 'local', 'helpdesk');
-    }
-
+function xmldb_local_ai_helpdesk_upgrade(int $oldversion): bool {
     return true;
 }

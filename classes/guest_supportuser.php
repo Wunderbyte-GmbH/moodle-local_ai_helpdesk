@@ -18,13 +18,13 @@
  * Create a dummy user who is going to post forum messages instead of the Moodle guest user.
  * This user is needed when site visitors who do not have a login yet are using the support button to submit a support request.
  *
- * @package     local_helpdesk
+ * @package     local_ai_helpdesk
  * @author      Davvid Bogner
  * @copyright   2022 Wunderbyte GmbH
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use stdClass;
 
@@ -74,7 +74,7 @@ class guest_supportuser {
      * @throws \dml_exception
      */
     protected function check_guestuser_config(): void {
-        $userid = get_config('local_helpdesk', 'guestuserid');
+        $userid = get_config('local_ai_helpdesk', 'guestuserid');
         if ($this->guestuser_exists() && (int) $this->user->id === (int) $userid) {
             return;
         }
@@ -100,7 +100,7 @@ class guest_supportuser {
             // The whole record, as it is for an account that exists already: names are built from it.
             $this->user = \core_user::get_user($userid, '*', MUST_EXIST);
         }
-        set_config('guestuserid', $this->user->id, 'local_helpdesk');
+        set_config('guestuserid', $this->user->id, 'local_ai_helpdesk');
     }
 
     /**

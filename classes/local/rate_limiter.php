@@ -17,12 +17,12 @@
 /**
  * Limit how many tickets can be filed from one place.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local;
+namespace local_ai_helpdesk\local;
 
 use moodle_exception;
 
@@ -32,7 +32,7 @@ use moodle_exception;
  * The count used to live in the session. Tickets can be filed without logging in, and whoever
  * does that on purpose just does not send the session cookie again.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -46,8 +46,8 @@ class rate_limiter {
     public static function register_ticket(): void {
         global $USER;
 
-        $seconds = (int) get_config('local_helpdesk', 'spamprotectionthreshold');
-        $limit = (int) get_config('local_helpdesk', 'spamprotectionlimit');
+        $seconds = (int) get_config('local_ai_helpdesk', 'spamprotectionthreshold');
+        $limit = (int) get_config('local_ai_helpdesk', 'spamprotectionlimit');
         if ($seconds <= 0 || $limit <= 0) {
             return;
         }
@@ -58,14 +58,14 @@ class rate_limiter {
             $key = 'ip' . sha1(getremoteaddr('unknown'));
         }
 
-        $cache = \cache::make('local_helpdesk', 'spamprotect');
+        $cache = \cache::make('local_ai_helpdesk', 'spamprotect');
         $since = time() - $seconds;
         $log = array_values(array_filter($cache->get($key) ?: [], function (int $time) use ($since): bool {
             return $time >= $since;
         }));
         if (count($log) >= $limit) {
             $cache->set($key, $log);
-            throw new moodle_exception('spamprotection:exception', 'local_helpdesk');
+            throw new moodle_exception('spamprotection:exception', 'local_ai_helpdesk');
         }
         $log[] = time();
         $cache->set($key, $log);

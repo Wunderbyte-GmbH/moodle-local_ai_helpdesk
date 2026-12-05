@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/chooseforum
+    @template local_ai_helpdesk/chooseforum
 
     The forums of a course, to pick which of them are support forums.
 
@@ -55,14 +55,14 @@
         ]
     }
 }}
-<div class="local_helpdesk chooseforum">
+<div class="local_ai_helpdesk chooseforum">
     <table class="generaltable w-100">
         <thead>
             <tr>
-                <td style="width: 250px">{{#str}} toggle, local_helpdesk {{/str}}</td>
-                <td style="width: 250px">{{#str}} toggle:central, local_helpdesk {{/str}}</td>
+                <td style="width: 250px">{{#str}} toggle, local_ai_helpdesk {{/str}}</td>
+                <td style="width: 250px">{{#str}} toggle:central, local_ai_helpdesk {{/str}}</td>
                 <td>{{#str}} name {{/str}}</td>
-                <td style="width: 150px">{{#str}} dedicatedsupporter, local_helpdesk {{/str}}</td>
+                <td style="width: 150px">{{#str}} dedicatedsupporter, local_ai_helpdesk {{/str}}</td>
             </tr>
         </thead>
         <tbody>
@@ -70,15 +70,15 @@
                 <tr>
                     <td>
                         {{^state}}
-                            <a href="{{wwwroot}}/local/helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;state=1&amp;sesskey={{sesskey}}"
+                            <a href="{{wwwroot}}/local/ai_helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;state=1&amp;sesskey={{sesskey}}"
                                 class="btn btn-block d-block w-100 btn-secondary">
-                                {{#str}} supportforum:enable, local_helpdesk {{/str}}
+                                {{#str}} supportforum:enable, local_ai_helpdesk {{/str}}
                             </a>
                         {{/state}}
                         {{#state}}
-                        <a href="{{wwwroot}}/local/helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;state=-1&amp;sesskey={{sesskey}}"
+                        <a href="{{wwwroot}}/local/ai_helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;state=-1&amp;sesskey={{sesskey}}"
                             class="btn btn-block d-block w-100 btn-primary">
-                            {{#str}} supportforum:disable, local_helpdesk {{/str}}
+                            {{#str}} supportforum:disable, local_ai_helpdesk {{/str}}
                         </a>
                         {{/state}}
                     </td>
@@ -88,15 +88,15 @@
                         {{/state}}
                         {{#state}}
                             {{^statecentral}}
-                                <a href="{{wwwroot}}/local/helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;central=1&amp;sesskey={{sesskey}}"
+                                <a href="{{wwwroot}}/local/ai_helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;central=1&amp;sesskey={{sesskey}}"
                                     class="btn btn-block d-block w-100 btn-primary">
-                                    {{#str}} supportforum:central:enable, local_helpdesk {{/str}}
+                                    {{#str}} supportforum:central:enable, local_ai_helpdesk {{/str}}
                                 </a>
                             {{/statecentral}}
                             {{#statecentral}}
-                                <a href="{{wwwroot}}/local/helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;central=-1&amp;sesskey={{sesskey}}"
+                                <a href="{{wwwroot}}/local/ai_helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;central=-1&amp;sesskey={{sesskey}}"
                                     class="btn btn-block d-block w-100 btn-primary">
-                                    {{#str}} supportforum:central:disable, local_helpdesk {{/str}}
+                                    {{#str}} supportforum:central:disable, local_ai_helpdesk {{/str}}
                                 </a>
                             {{/statecentral}}
                         {{/state}}
@@ -107,15 +107,15 @@
                             -
                         {{/state}}
                         {{#state}}
-                        <form method="post" action="{{wwwroot}}/local/helpdesk/chooseforum.php">
+                        <form method="post" action="{{wwwroot}}/local/ai_helpdesk/chooseforum.php">
                             <input type="hidden" name="courseid" value="{{course}}">
                             <input type="hidden" name="forumid" value="{{id}}">
                             <input type="hidden" name="sesskey" value="{{sesskey}}">
-                            <label class="visually-hidden sr-only" for="local_helpdesk_dedicatedsupporter_{{id}}">
-                                {{#str}} dedicatedsupporter, local_helpdesk {{/str}}
+                            <label class="visually-hidden sr-only" for="local_ai_helpdesk_dedicatedsupporter_{{id}}">
+                                {{#str}} dedicatedsupporter, local_ai_helpdesk {{/str}}
                             </label>
-                            <select name="dedicatedsupporter" id="local_helpdesk_dedicatedsupporter_{{id}}"
-                                class="form-select custom-select" data-action="local_helpdesk-autosubmit">
+                            <select name="dedicatedsupporter" id="local_ai_helpdesk_dedicatedsupporter_{{id}}"
+                                class="form-select custom-select" data-action="local_ai_helpdesk-autosubmit">
                                 <option value="-1">{{#str}} none {{/str}}</option>
                                 {{#supporters}}
                                 <option value="{{userid}}"{{#selected}} selected{{/selected}}>

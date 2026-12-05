@@ -17,24 +17,24 @@
 /**
  * Tests for the cleanup of issues that were closed long ago.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\task;
+namespace local_ai_helpdesk\task;
 
 use advanced_testcase;
 
 /**
  * Tests for the cleanup of issues that were closed long ago.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\task\delete
+ * @covers     \local_ai_helpdesk\task\delete
  */
 final class delete_test extends advanced_testcase {
     /**
@@ -45,10 +45,10 @@ final class delete_test extends advanced_testcase {
 
         $this->resetAfterTest(true);
         $this->setAdminUser();
-        set_config('deletethreshhold', WEEKSECS, 'local_helpdesk');
+        set_config('deletethreshhold', WEEKSECS, 'local_ai_helpdesk');
 
         $generator = $this->getDataGenerator();
-        $plugingenerator = $generator->get_plugin_generator('local_helpdesk');
+        $plugingenerator = $generator->get_plugin_generator('local_ai_helpdesk');
         $course = $generator->create_course();
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $plugingenerator->create_supportforum(['forumid' => $forum->id]);
@@ -64,9 +64,9 @@ final class delete_test extends advanced_testcase {
 
         (new delete())->execute();
 
-        $this->assertFalse($DB->record_exists('local_helpdesk_issues', ['id' => $old->id]));
+        $this->assertFalse($DB->record_exists('local_ai_helpdesk_issues', ['id' => $old->id]));
         $this->assertTrue($DB->record_exists('forum_discussions', ['id' => $old->discussionid]));
-        $this->assertTrue($DB->record_exists('local_helpdesk_issues', ['id' => $recent->id]));
-        $this->assertTrue($DB->record_exists('local_helpdesk_issues', ['id' => $open->id]));
+        $this->assertTrue($DB->record_exists('local_ai_helpdesk_issues', ['id' => $recent->id]));
+        $this->assertTrue($DB->record_exists('local_ai_helpdesk_issues', ['id' => $open->id]));
     }
 }

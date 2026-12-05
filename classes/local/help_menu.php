@@ -17,21 +17,21 @@
 /**
  * The help button in the navigation bar.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local;
+namespace local_ai_helpdesk\local;
 
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supporter\platform_team;
 use moodle_url;
 
 /**
  * The help button in the navigation bar.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,12 +43,12 @@ class help_menu {
      */
     public static function render_for_navbar(): string {
         global $PAGE;
-        $guestmode = get_config('local_helpdesk', 'guestmodeenabled');
+        $guestmode = get_config('local_ai_helpdesk', 'guestmodeenabled');
         if ((!isloggedin() || isguestuser()) && !$guestmode) {
             return '';
         }
         // The menu comes from a cache as markup, so its buttons are wired up here.
-        $PAGE->requires->js_call_amd('local_helpdesk/actions', 'init');
+        $PAGE->requires->js_call_amd('local_ai_helpdesk/actions', 'init');
         return self::get_html();
     }
 
@@ -58,13 +58,13 @@ class help_menu {
      */
     public static function get_html(): string {
         global $CFG, $OUTPUT;
-        $cache = \cache::make('local_helpdesk', 'supportmenu');
-        $cachekey = \local_helpdesk\local\supportmenu_cache::key();
+        $cache = \cache::make('local_ai_helpdesk', 'supportmenu');
+        $cachekey = \local_ai_helpdesk\local\supportmenu_cache::key();
         if (!empty($cache->get($cachekey))) {
             return $cache->get($cachekey);
         }
 
-        $extralinksfromconfig = get_config('local_helpdesk', 'extralinks');
+        $extralinksfromconfig = get_config('local_ai_helpdesk', 'extralinks');
         $extralinks = [];
         if (!empty($extralinksfromconfig)) {
             $extralinksfromconfig = explode("\n", $extralinksfromconfig);
@@ -94,11 +94,11 @@ class help_menu {
         // We only show the "issues" navbar button starting from Moodle 4.0.
         if ($CFG->version >= 2022041900 && platform_team::can_view_issues()) {
             $showissues = true;
-            $issuesurl = new moodle_url('/local/helpdesk/issues.php');
+            $issuesurl = new moodle_url('/local/ai_helpdesk/issues.php');
         }
 
         $nav = $OUTPUT->render_from_template(
-            'local_helpdesk/helpbutton',
+            'local_ai_helpdesk/helpbutton',
             [
             'extralinks' => $extralinks,
             'hasextralinks' => count($extralinks) > 0,

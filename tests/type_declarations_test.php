@@ -17,13 +17,13 @@
 /**
  * Tests that the code of the plugin declares its parameter and return types.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
 use ReflectionClass;
@@ -42,7 +42,7 @@ use ReflectionNamedType;
  * - a return type is a single type. "Nothing" is expressed by a nullable type (?stdClass), not by a union
  *   such as bool|stdClass.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -57,10 +57,10 @@ final class type_declarations_test extends advanced_testcase {
     public function test_types_are_declared(): void {
         global $CFG;
         require_once($CFG->libdir . '/formslib.php');
-        require_once($CFG->dirroot . '/local/helpdesk/lib.php');
-        require_once($CFG->dirroot . '/local/helpdesk/db/install.php');
-        require_once($CFG->dirroot . '/local/helpdesk/db/upgrade.php');
-        require_once($CFG->dirroot . '/local/helpdesk/db/uninstall.php');
+        require_once($CFG->dirroot . '/local/ai_helpdesk/lib.php');
+        require_once($CFG->dirroot . '/local/ai_helpdesk/db/install.php');
+        require_once($CFG->dirroot . '/local/ai_helpdesk/db/upgrade.php');
+        require_once($CFG->dirroot . '/local/ai_helpdesk/db/uninstall.php');
 
         $problems = [];
         $checked = 0;
@@ -78,7 +78,7 @@ final class type_declarations_test extends advanced_testcase {
             }
         }
         foreach (get_defined_functions()['user'] as $function) {
-            if (preg_match('/^(xmldb_)?local_helpdesk_/', $function)) {
+            if (preg_match('/^(xmldb_)?local_ai_helpdesk_/', $function)) {
                 $checked++;
                 $problems = array_merge($problems, $this->check(new \ReflectionFunction($function), $function . '()', null));
             }
@@ -147,7 +147,7 @@ final class type_declarations_test extends advanced_testcase {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
-            $classname = 'local_helpdesk\\' . str_replace('/', '\\', substr($file->getPathname(), strlen($root), -4));
+            $classname = 'local_ai_helpdesk\\' . str_replace('/', '\\', substr($file->getPathname(), strlen($root), -4));
             $this->assertTrue(
                 class_exists($classname) || interface_exists($classname) || trait_exists($classname),
                 "$classname cannot be loaded"

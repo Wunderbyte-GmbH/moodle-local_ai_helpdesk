@@ -17,14 +17,14 @@
 /**
  * Form a supporter uses to set a holiday mode.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2018 Digital Education Society (http://www.dibig.at)
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\form;
+namespace local_ai_helpdesk\form;
 
 defined('MOODLE_INTERNAL') || die;
 
@@ -35,7 +35,7 @@ require_once($CFG->libdir . "/formslib.php");
 /**
  * Form a supporter uses to set a holiday mode.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

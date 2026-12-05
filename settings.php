@@ -15,39 +15,40 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Administration settings for local_helpdesk.
+ * Administration settings for local_ai_helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2018 Digital Education Society (http://www.dibig.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die;
 
 if ($hassiteconfig) {
-    $settings = new admin_settingpage('local_helpdesk_settings', get_string('pluginname', 'local_helpdesk'));
+    $settings = new admin_settingpage('local_ai_helpdesk_settings', get_string('pluginname', 'local_ai_helpdesk'));
     $ADMIN->add('localplugins', $settings);
 
     $ADMIN->add('localplugins', new admin_externalpage(
-        'local_helpdesk_overview',
-        get_string('overview', 'local_helpdesk'),
-        new moodle_url('/local/helpdesk/overview.php'),
+        'local_ai_helpdesk_overview',
+        get_string('overview', 'local_ai_helpdesk'),
+        new moodle_url('/local/ai_helpdesk/overview.php'),
         'moodle/site:config'
     ));
 
     // Reached from the button below rather than from the tree, so it stays hidden there.
     $ADMIN->add('localplugins', new admin_externalpage(
-        'local_helpdesk_seedfirstlevel',
-        get_string('seedfirstlevel', 'local_helpdesk'),
-        new moodle_url('/local/helpdesk/seedfirstlevel.php'),
+        'local_ai_helpdesk_seedfirstlevel',
+        get_string('seedfirstlevel', 'local_ai_helpdesk'),
+        new moodle_url('/local/ai_helpdesk/seedfirstlevel.php'),
         'moodle/site:config',
         true
     ));
 
     // Reached from the button below as well; only offered where local_edusupport left its tables.
     $ADMIN->add('localplugins', new admin_externalpage(
-        'local_helpdesk_migrate',
-        get_string('migrate', 'local_helpdesk'),
-        new moodle_url('/local/helpdesk/migrate.php'),
+        'local_ai_helpdesk_migrate',
+        get_string('migrate', 'local_ai_helpdesk'),
+        new moodle_url('/local/ai_helpdesk/migrate.php'),
         'moodle/site:config',
         true
     ));
@@ -55,18 +56,18 @@ if ($hassiteconfig) {
     if ($ADMIN->fulltree) {
         $settings->add(
             new admin_setting_configtextarea(
-                'local_helpdesk/extralinks',
-                get_string('extralinks', 'local_helpdesk'),
-                get_string('extralinks:description', 'local_helpdesk'),
+                'local_ai_helpdesk/extralinks',
+                get_string('extralinks', 'local_ai_helpdesk'),
+                get_string('extralinks:description', 'local_ai_helpdesk'),
                 '',
                 PARAM_TEXT
             )
         );
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/trackhost',
-                get_string('trackhost', 'local_helpdesk'),
-                get_string('trackhost:description', 'local_helpdesk'),
+                'local_ai_helpdesk/trackhost',
+                get_string('trackhost', 'local_ai_helpdesk'),
+                get_string('trackhost:description', 'local_ai_helpdesk'),
                 1
             )
         );
@@ -74,8 +75,8 @@ if ($hassiteconfig) {
         // FAQ read.
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/faqread',
-                get_string('faqread', 'local_helpdesk'),
+                'local_ai_helpdesk/faqread',
+                get_string('faqread', 'local_ai_helpdesk'),
                 '',
                 1
             )
@@ -84,9 +85,9 @@ if ($hassiteconfig) {
         // FAQ Link.
         $settings->add(
             new admin_setting_configtext(
-                'local_helpdesk/faqlink',
-                get_string('faqlink', 'local_helpdesk'),
-                get_string('faqlink:description', 'local_helpdesk'),
+                'local_ai_helpdesk/faqlink',
+                get_string('faqlink', 'local_ai_helpdesk'),
+                get_string('faqlink:description', 'local_ai_helpdesk'),
                 ''
             )
         );
@@ -94,9 +95,9 @@ if ($hassiteconfig) {
         // Disable User Profile Links.
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/userlinks',
-                get_string('userlinks', 'local_helpdesk'),
-                get_string('userlinks:description', 'local_helpdesk'),
+                'local_ai_helpdesk/userlinks',
+                get_string('userlinks', 'local_ai_helpdesk'),
+                get_string('userlinks:description', 'local_ai_helpdesk'),
                 1
             )
         );
@@ -104,9 +105,9 @@ if ($hassiteconfig) {
         // Priority LVL.
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/prioritylvl',
-                get_string('prioritylvl', 'local_helpdesk'),
-                get_string('prioritylvl:description', 'local_helpdesk'),
+                'local_ai_helpdesk/prioritylvl',
+                get_string('prioritylvl', 'local_ai_helpdesk'),
+                get_string('prioritylvl:description', 'local_ai_helpdesk'),
                 1
             )
         );
@@ -114,9 +115,9 @@ if ($hassiteconfig) {
         // Disable Telephone Link.
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/phonefield',
-                get_string('phonefield', 'local_helpdesk'),
-                get_string('phonefield:description', 'local_helpdesk'),
+                'local_ai_helpdesk/phonefield',
+                get_string('phonefield', 'local_ai_helpdesk'),
+                get_string('phonefield:description', 'local_ai_helpdesk'),
                 1
             )
         );
@@ -124,27 +125,27 @@ if ($hassiteconfig) {
         // Delete threshhold.
         $settings->add(
             new admin_setting_configduration(
-                'local_helpdesk/deletethreshhold',
-                get_string('deletethreshhold', 'local_helpdesk'),
-                get_string('deletethreshhold:description', 'local_helpdesk'),
+                'local_ai_helpdesk/deletethreshhold',
+                get_string('deletethreshhold', 'local_ai_helpdesk'),
+                get_string('deletethreshhold:description', 'local_ai_helpdesk'),
                 4 * WEEKSECS
             )
         );
 
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/auto2ndlvl',
-                get_string('auto2ndlvl', 'local_helpdesk'),
-                get_string('auto2ndlvl:description', 'local_helpdesk'),
+                'local_ai_helpdesk/auto2ndlvl',
+                get_string('auto2ndlvl', 'local_ai_helpdesk'),
+                get_string('auto2ndlvl:description', 'local_ai_helpdesk'),
                 0
             )
         );
 
         $settings->add(
             new admin_setting_configtextarea(
-                'local_helpdesk/predefined_subjects',
-                get_string('predefined_subjects', 'local_helpdesk'),
-                get_string('predefined_subjects:description', 'local_helpdesk'),
+                'local_ai_helpdesk/predefined_subjects',
+                get_string('predefined_subjects', 'local_ai_helpdesk'),
+                get_string('predefined_subjects:description', 'local_ai_helpdesk'),
                 '',
                 PARAM_TEXT
             )
@@ -152,9 +153,9 @@ if ($hassiteconfig) {
 
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/predefined_subjects_prefix',
-                get_string('predefined_subjects_prefix', 'local_helpdesk'),
-                get_string('predefined_subjects_prefix:description', 'local_helpdesk'),
+                'local_ai_helpdesk/predefined_subjects_prefix',
+                get_string('predefined_subjects_prefix', 'local_ai_helpdesk'),
+                get_string('predefined_subjects_prefix:description', 'local_ai_helpdesk'),
                 0
             )
         );
@@ -162,18 +163,18 @@ if ($hassiteconfig) {
         // Prepage before form.
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/enableprepage',
-                get_string('enableprepage', 'local_helpdesk'),
-                get_string('enableprepage:description', 'local_helpdesk'),
+                'local_ai_helpdesk/enableprepage',
+                get_string('enableprepage', 'local_ai_helpdesk'),
+                get_string('enableprepage:description', 'local_ai_helpdesk'),
                 0
             )
         );
 
         $settings->add(
             new admin_setting_configtextarea(
-                'local_helpdesk/prepage',
-                get_string('prepage', 'local_helpdesk'),
-                get_string('prepage:description', 'local_helpdesk'),
+                'local_ai_helpdesk/prepage',
+                get_string('prepage', 'local_ai_helpdesk'),
+                get_string('prepage:description', 'local_ai_helpdesk'),
                 '',
                 PARAM_RAW
             )
@@ -182,53 +183,53 @@ if ($hassiteconfig) {
         // Prepage before form.
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/firstlvlgroupmode',
-                get_string('firstlvlgroupmode', 'local_helpdesk'),
-                get_string('firstlvlgroupmode:description', 'local_helpdesk'),
+                'local_ai_helpdesk/firstlvlgroupmode',
+                get_string('firstlvlgroupmode', 'local_ai_helpdesk'),
+                get_string('firstlvlgroupmode:description', 'local_ai_helpdesk'),
                 0
             )
         );
 
         $settings->add(
             new admin_setting_configtext(
-                'local_helpdesk/customfieldname',
-                get_string('customfieldname', 'local_helpdesk'),
-                get_string('customfieldname:description', 'local_helpdesk'),
+                'local_ai_helpdesk/customfieldname',
+                get_string('customfieldname', 'local_ai_helpdesk'),
+                get_string('customfieldname:description', 'local_ai_helpdesk'),
                 ''
             )
         );
 
         $settings->add(
             new admin_setting_configtext(
-                'local_helpdesk/rolename',
-                get_string('rolename', 'local_helpdesk'),
-                get_string('rolename:description', 'local_helpdesk'),
+                'local_ai_helpdesk/rolename',
+                get_string('rolename', 'local_ai_helpdesk'),
+                get_string('rolename:description', 'local_ai_helpdesk'),
                 ''
             )
         );
 
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/showresponsibles',
-                get_string('showresponsibles', 'local_helpdesk'),
-                get_string('showresponsibles:description', 'local_helpdesk'),
+                'local_ai_helpdesk/showresponsibles',
+                get_string('showresponsibles', 'local_ai_helpdesk'),
+                get_string('showresponsibles:description', 'local_ai_helpdesk'),
                 1
             )
         );
 
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/holidaymodeenabled',
-                get_string('holidaymodeenabled', 'local_helpdesk'),
-                get_string('holidaymodeenabled:description', 'local_helpdesk'),
+                'local_ai_helpdesk/holidaymodeenabled',
+                get_string('holidaymodeenabled', 'local_ai_helpdesk'),
+                get_string('holidaymodeenabled:description', 'local_ai_helpdesk'),
                 0
             )
         );
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/guestmodeenabled',
-                get_string('guestmodeenabled', 'local_helpdesk'),
-                get_string('guestmodeenabled:description', 'local_helpdesk'),
+                'local_ai_helpdesk/guestmodeenabled',
+                get_string('guestmodeenabled', 'local_ai_helpdesk'),
+                get_string('guestmodeenabled:description', 'local_ai_helpdesk'),
                 0
             )
         );
@@ -242,9 +243,9 @@ if ($hassiteconfig) {
 
         $settings->add(
             new admin_setting_configselect(
-                'local_helpdesk/spamprotectionthreshold',
-                get_string('spamprotection:threshold', 'local_helpdesk'),
-                get_string('spamprotection:threshold:description', 'local_helpdesk'),
+                'local_ai_helpdesk/spamprotectionthreshold',
+                get_string('spamprotection:threshold', 'local_ai_helpdesk'),
+                get_string('spamprotection:threshold:description', 'local_ai_helpdesk'),
                 600,
                 $options
             )
@@ -252,9 +253,9 @@ if ($hassiteconfig) {
 
         $settings->add(
             new admin_setting_configselect(
-                'local_helpdesk/spamprotectionlimit',
-                get_string('spamprotection:limit', 'local_helpdesk'),
-                get_string('spamprotection:limit:description', 'local_helpdesk'),
+                'local_ai_helpdesk/spamprotectionlimit',
+                get_string('spamprotection:limit', 'local_ai_helpdesk'),
+                get_string('spamprotection:limit:description', 'local_ai_helpdesk'),
                 5,
                 [ 1 => 1, 2 => 2, 5 => 5, 10 => 10, 20 => 20]
             )
@@ -262,62 +263,62 @@ if ($hassiteconfig) {
 
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/sendreminders',
-                get_string('cron:reminder:title', 'local_helpdesk'),
+                'local_ai_helpdesk/sendreminders',
+                get_string('cron:reminder:title', 'local_ai_helpdesk'),
                 '',
                 0
             )
         );
 
         $settings->add(new admin_setting_configduration(
-            'local_helpdesk/timebeforereminder',
-            get_string('timebeforereminder', 'local_helpdesk'),
+            'local_ai_helpdesk/timebeforereminder',
+            get_string('timebeforereminder', 'local_ai_helpdesk'),
             '',
             2,
             86400
         ));
 
-        $settings->add(new admin_setting_heading('local_helpdesk_messaging', get_string(
+        $settings->add(new admin_setting_heading('local_ai_helpdesk_messaging', get_string(
             'messagepreferences',
             'message'
         ), ''));
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/sendmsgonset2ndlvl',
-                get_string('sendmsgonset2ndlvl', 'local_helpdesk'),
-                get_string('sendmsgonset2ndlvl:description', 'local_helpdesk'),
+                'local_ai_helpdesk/sendmsgonset2ndlvl',
+                get_string('sendmsgonset2ndlvl', 'local_ai_helpdesk'),
+                get_string('sendmsgonset2ndlvl:description', 'local_ai_helpdesk'),
                 0
             )
         );
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/sendoriginalrequest',
-                get_string('sendoriginalrequest', 'local_helpdesk'),
-                get_string('sendoriginalrequest:description', 'local_helpdesk'),
+                'local_ai_helpdesk/sendoriginalrequest',
+                get_string('sendoriginalrequest', 'local_ai_helpdesk'),
+                get_string('sendoriginalrequest:description', 'local_ai_helpdesk'),
                 1
             )
         );
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/sendsupporterassignments',
-                get_string('sendsupporterassignments', 'local_helpdesk'),
-                get_string('sendsupporterassignments:description', 'local_helpdesk'),
+                'local_ai_helpdesk/sendsupporterassignments',
+                get_string('sendsupporterassignments', 'local_ai_helpdesk'),
+                get_string('sendsupporterassignments:description', 'local_ai_helpdesk'),
                 1
             )
         );
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/sendissueclosed',
-                get_string('sendissueclosed', 'local_helpdesk'),
-                get_string('sendissueclosed:description', 'local_helpdesk'),
+                'local_ai_helpdesk/sendissueclosed',
+                get_string('sendissueclosed', 'local_ai_helpdesk'),
+                get_string('sendissueclosed:description', 'local_ai_helpdesk'),
                 1
             )
         );
         $settings->add(
             new admin_setting_configcheckbox(
-                'local_helpdesk/sendrequestreceived',
-                get_string('sendrequestreceived', 'local_helpdesk'),
-                get_string('sendrequestreceived:description', 'local_helpdesk'),
+                'local_ai_helpdesk/sendrequestreceived',
+                get_string('sendrequestreceived', 'local_ai_helpdesk'),
+                get_string('sendrequestreceived:description', 'local_ai_helpdesk'),
                 1
             )
         );
@@ -328,24 +329,24 @@ if ($hassiteconfig) {
             (object) ['name' => 'seedfirstlevel', 'href' => 'seedfirstlevel.php'],
             (object) ['name' => 'overview', 'href' => 'overview.php'],
         ];
-        if (\local_helpdesk\local\migration\edusupport_migrator::source_exists()) {
+        if (\local_ai_helpdesk\local\migration\edusupport_migrator::source_exists()) {
             $actions[] = (object) ['name' => 'migrate', 'href' => 'migrate.php'];
         }
         $links = '';
         foreach ($actions as $action) {
             $links .= html_writer::link(
-                new moodle_url('/local/helpdesk/' . $action->href),
+                new moodle_url('/local/ai_helpdesk/' . $action->href),
                 html_writer::tag('i', '', ['class' => 'fa fa-users', 'aria-hidden' => 'true']) . ' ' .
-                    get_string($action->name, 'local_helpdesk'),
+                    get_string($action->name, 'local_ai_helpdesk'),
                 ['class' => 'btn btn-secondary mr-2 me-2 mb-3']
             );
         }
         $links = html_writer::div($links, 'grid-eq-3');
-        $settings->add(new admin_setting_heading('local_helpdesk_actions', get_string('settings'), $links));
+        $settings->add(new admin_setting_heading('local_ai_helpdesk_actions', get_string('settings'), $links));
 
         // The help menu is cached as it was rendered, and most of these settings show in it.
         foreach ($settings->settings as $setting) {
-            $setting->set_updatedcallback('local_helpdesk\\local\\supportmenu_cache::purge');
+            $setting->set_updatedcallback('local_ai_helpdesk\\local\\supportmenu_cache::purge');
         }
     }
 }

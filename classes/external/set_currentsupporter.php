@@ -17,24 +17,24 @@
 /**
  * Web service to hand an issue over to a supporter.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\external;
+namespace local_ai_helpdesk\external;
 
 use context_system;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_value;
-use local_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\issue_manager;
 
 /**
  * Web service to hand an issue over to a supporter.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -71,7 +71,7 @@ class set_currentsupporter extends external_api {
         // Report a refusal as an exception, so the caller gets the reason instead of a bare failure.
         $error = issue_manager::validate_supporter_assignment($params['discussionid'], $params['supporterid']);
         if ($error !== null) {
-            throw new \moodle_exception($error, 'local_helpdesk');
+            throw new \moodle_exception($error, 'local_ai_helpdesk');
         }
         issue_manager::set_current_supporter($params['discussionid'], $params['supporterid']);
         return 1;

@@ -17,25 +17,25 @@
 /**
  * Tests for the web service that delivers the support form.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\external;
+namespace local_ai_helpdesk\external;
 
 use advanced_testcase;
 
 /**
  * Tests for the web service that delivers the support form.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\external\create_form
- * @covers     \local_helpdesk\form\issue_create_form
+ * @covers     \local_ai_helpdesk\external\create_form
+ * @covers     \local_ai_helpdesk\form\issue_create_form
  */
 final class create_form_test extends advanced_testcase {
     /**
@@ -45,19 +45,19 @@ final class create_form_test extends advanced_testcase {
      */
     public function test_form_is_rendered(): void {
         $this->resetAfterTest(true);
-        set_config('faqread', 1, 'local_helpdesk');
+        set_config('faqread', 1, 'local_ai_helpdesk');
 
         $datagenerator = $this->getDataGenerator();
         $course = $datagenerator->create_course();
         $forum = $datagenerator->create_module('forum', ['course' => $course->id]);
-        $datagenerator->get_plugin_generator('local_helpdesk')->create_supportforum(['forumid' => $forum->id]);
+        $datagenerator->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $forum->id]);
         $user = $datagenerator->create_user();
         $datagenerator->enrol_user($user->id, $course->id, 'student');
         $this->setUser($user);
 
         $html = create_form::execute('https://example.com/course/view.php', '', 0);
 
-        $this->assertStringContainsString('id="local_helpdesk_create_form"', $html);
+        $this->assertStringContainsString('id="local_ai_helpdesk_create_form"', $html);
         $this->assertStringContainsString('name="faqread"', $html);
         $this->assertStringContainsString('name="subject"', $html);
     }

@@ -17,7 +17,7 @@
 /**
  * Show a single support issue and let the support team act on it.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -26,9 +26,9 @@
 require_once('../../config.php');
 require_once($CFG->dirroot . '/mod/forum/lib.php');
 
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\issue\status;
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\status;
+use local_ai_helpdesk\local\supporter\platform_team;
 
 // We fake a forum discussion here.
 // This code is mainly taken from /mod/forum/discuss.php.
@@ -45,7 +45,7 @@ $pin    = optional_param('pin', -1, PARAM_INT);          // If set, pin or unpin
 $edit   = optional_param('edit', 0, PARAM_INT);
 $delete   = optional_param('delete', 0, PARAM_INT);
 
-$url = new moodle_url('/local/helpdesk/issue.php', ['discussion' => $discussionid,
+$url = new moodle_url('/local/ai_helpdesk/issue.php', ['discussion' => $discussionid,
     'replyto' => $replyto, 'delete' => $delete]);
 if ($parent !== 0) {
     $url->param('parent', $parent);
@@ -60,23 +60,23 @@ $issue = issue_manager::get($discussionid, false);
 $discussion = $DB->get_record('forum_discussions', ['id' => $discussionid], '*', MUST_EXIST);
 $PAGE->set_title($discussion->name);
 $PAGE->set_heading($discussion->name);
-$issueslinkname = get_string('issues', 'local_helpdesk');
+$issueslinkname = get_string('issues', 'local_ai_helpdesk');
 
 if (!platform_team::can_view_issues()) {
     echo $OUTPUT->header();
     $cm = \get_coursemodule_from_instance('forum', $discussion->forum);
     $tocmurl = new moodle_url('/mod/forum/view.php', ['id' => $cm->id]);
-    echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-        'content' => get_string('missing_permission', 'local_helpdesk'),
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+        'content' => get_string('missing_permission', 'local_ai_helpdesk'),
         'type' => 'danger',
         'url' => $tocmurl->__toString(),
     ]);
 } else if (empty($issue->id)) {
     echo $OUTPUT->header();
-    $toissuesurl = new moodle_url('/local/helpdesk/issues.php', []);
+    $toissuesurl = new moodle_url('/local/ai_helpdesk/issues.php', []);
     $todiscussionurl = new moodle_url('/mod/forum/discuss.php', ['d' => $discussionid]);
-    echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-        'content' => get_string('no_such_issue', 'local_helpdesk', [
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+        'content' => get_string('no_such_issue', 'local_ai_helpdesk', [
             'todiscussionurl' => $todiscussionurl->__toString(),
             'toissuesurl' => $toissuesurl->__toString(),
         ]),
@@ -92,9 +92,9 @@ if (!platform_team::can_view_issues()) {
 
     $PAGE->set_title("$course->shortname: " . format_string($discussion->name));
     $PAGE->set_heading($course->fullname);
-    $PAGE->navbar->add($issueslinkname, new moodle_url('/local/helpdesk/issues.php'));
+    $PAGE->navbar->add($issueslinkname, new moodle_url('/local/ai_helpdesk/issues.php'));
     $PAGE->navbar->add($course->shortname, new moodle_url('/mod/forum/view.php', ['id' => $cm->id]));
-    $PAGE->navbar->add(get_string('issue', 'local_helpdesk') . ": {$discussion->name}", new moodle_url($url));
+    $PAGE->navbar->add(get_string('issue', 'local_ai_helpdesk') . ": {$discussion->name}", new moodle_url($url));
 
     $vaultfactory = \mod_forum\local\container::get_vault_factory();
     $discussionvault = $vaultfactory->get_discussion_vault();
@@ -118,8 +118,8 @@ if (!platform_team::can_view_issues()) {
     if (!empty($replyto)) {
         issue_manager::require_reply_target($discussionid, $replyto);
         $thresholdwarning = forum_check_throttling($forum->id, $cm);
-        $mformpost = new \local_helpdesk\form\post_form(
-            $CFG->wwwroot . '/local/helpdesk/issue.php?d=' .
+        $mformpost = new \local_ai_helpdesk\form\post_form(
+            $CFG->wwwroot . '/local/ai_helpdesk/issue.php?d=' .
             $discussionid . '&replyto=' . $replyto,
             [
                 'course' => $course,
@@ -163,7 +163,7 @@ if (!platform_team::can_view_issues()) {
             'mod_forum',
             'attachment',
             null,
-            \local_helpdesk\form\post_form::attachment_options($forum)
+            \local_ai_helpdesk\form\post_form::attachment_options($forum)
         );
         $draftideditor = file_get_submitted_draft_itemid('message');
         $currenttext = file_prepare_draft_area(
@@ -172,7 +172,7 @@ if (!platform_team::can_view_issues()) {
             'mod_forum',
             'post',
             $postid,
-            \local_helpdesk\form\post_form::editor_options($modcontext, $postid),
+            \local_ai_helpdesk\form\post_form::editor_options($modcontext, $postid),
             $post->message
         );
 
@@ -202,7 +202,7 @@ if (!platform_team::can_view_issues()) {
             + (isset($discussion->id) ? ['discussion' => $discussion->id] : [])
         );
         if ($mformpost->is_cancelled()) {
-            redirect('/local/helpdesk/issue.php?d=' . $discussion->id);
+            redirect('/local/ai_helpdesk/issue.php?d=' . $discussion->id);
         } else if ($fromform = $mformpost->get_data()) {
             $fromform->itemid        = $fromform->message['itemid'];
             $fromform->messageformat = $fromform->message['format'];
@@ -264,7 +264,7 @@ if (!platform_team::can_view_issues()) {
                     }
 
                     $message = get_string("postaddedsuccess", "forum", fullname($USER));
-                    $discussionurl = $CFG->wwwroot . '/local/helpdesk/issue.php?d=' . $discussionid;
+                    $discussionurl = $CFG->wwwroot . '/local/ai_helpdesk/issue.php?d=' . $discussionid;
 
                     redirect(
                         $discussionurl,
@@ -273,7 +273,7 @@ if (!platform_team::can_view_issues()) {
                         \core\output\notification::NOTIFY_SUCCESS
                     );
                 } else {
-                    $errordestination = $CFG->wwwroot . '/local/helpdesk/issue.php?d=' . $discussionid;
+                    $errordestination = $CFG->wwwroot . '/local/ai_helpdesk/issue.php?d=' . $discussionid;
                     throw new moodle_exception("couldnotadd", "forum", $errordestination);
                 }
             }
@@ -288,14 +288,14 @@ if (!platform_team::can_view_issues()) {
     // row at all any more if they left the team while the issue was still assigned to them.
     $user = empty($issue->currentsupporter) ? false : \core_user::get_user($issue->currentsupporter);
     if ($user && empty($user->deleted)) {
-        $supportlevel = $DB->get_field('local_helpdesk_supporters', 'supportlevel', [
+        $supportlevel = $DB->get_field('local_ai_helpdesk_supporters', 'supportlevel', [
             'courseid' => platform_team::COURSE_ID,
             'userid' => $user->id,
         ]);
 
         $options[] = [
             "title" => \fullname($user) . ' (' . (!empty($supportlevel) ? $supportlevel :
-                get_string('label:2ndlevel', 'local_helpdesk')) . ')',
+                get_string('label:2ndlevel', 'local_ai_helpdesk')) . ')',
             "class" => '',
             "href" => (new moodle_url('/user/profile.php', ['id' => $user->id]))->out(false),
         ];
@@ -306,23 +306,23 @@ if (!platform_team::can_view_issues()) {
         "class" => $status['class'],
     ];
     $options[] = [
-        "title" => get_string('issue_assign', 'local_helpdesk'),
+        "title" => get_string('issue_assign', 'local_ai_helpdesk'),
         "class" => 'btn-secondary',
         "icon" => 'i/assignroles',
         "href" => '#',
-        "action" => 'local_helpdesk-assign',
+        "action" => 'local_ai_helpdesk-assign',
     ];
     $options[] = [
-        "title" => get_string('issue_close', 'local_helpdesk'),
+        "title" => get_string('issue_close', 'local_ai_helpdesk'),
         "class" => 'btn-primary',
         "icon" => 't/approve',
         "href" => '#',
-        "action" => 'local_helpdesk-close',
+        "action" => 'local_ai_helpdesk-close',
     ];
     $changestatus = true;
     $id = $issue->id;
     echo $OUTPUT->render_from_template(
-        'local_helpdesk/issue_options',
+        'local_ai_helpdesk/issue_options',
         [
                 'options' => $options,
                 'changestatus' => $changestatus,
@@ -351,7 +351,7 @@ if (!platform_team::can_view_issues()) {
                 $vforum->get_course_module_record(),
                 $forumdatamapper->to_legacy_object($vforum)
             );
-            echo $OUTPUT->render_from_template('local_helpdesk/alert', [
+            echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
                 'content' => get_string('deletedpost', 'mod_forum'),
                 'type' => 'success',
             ]);
@@ -410,8 +410,8 @@ if (!platform_team::can_view_issues()) {
     $user = $DB->get_record('user', ['id' => $admins[0]]);
     echo $discussionrenderer->render($user, $vpost, $replies);
 
-    $PAGE->requires->js_call_amd("local_helpdesk/main", "injectReplyButtons", [$discussionid]);
-    $PAGE->requires->js_call_amd('local_helpdesk/actions', 'init');
+    $PAGE->requires->js_call_amd("local_ai_helpdesk/main", "injectReplyButtons", [$discussionid]);
+    $PAGE->requires->js_call_amd('local_ai_helpdesk/actions', 'init');
 
     // Now catch the output from the renderer and modify some parts.
     $out = ob_get_contents();
@@ -422,22 +422,22 @@ if (!platform_team::can_view_issues()) {
 
     $out = str_replace(
         $CFG->wwwroot . '/mod/forum/discuss.php',
-        $CFG->wwwroot . '/local/helpdesk/issue.php',
+        $CFG->wwwroot . '/local/ai_helpdesk/issue.php',
         $out
     );
     $out = str_replace(
         $CFG->wwwroot . '/mod/forum/post.php?reply=',
-        $CFG->wwwroot . '/local/helpdesk/issue.php?discussion=' . $discussionid . '&parent=',
+        $CFG->wwwroot . '/local/ai_helpdesk/issue.php?discussion=' . $discussionid . '&parent=',
         $out
     );
     $out = str_replace(
         $CFG->wwwroot . '/mod/forum/post.php?edit=',
-        $CFG->wwwroot . '/local/helpdesk/editpost.php?discussion=' . $discussionid . '&edit=',
+        $CFG->wwwroot . '/local/ai_helpdesk/editpost.php?discussion=' . $discussionid . '&edit=',
         $out
     );
     $out = str_replace(
         $CFG->wwwroot . '/mod/forum/post.php?delete=',
-        $CFG->wwwroot . '/local/helpdesk/issue.php?discussion=' . $discussionid . '&sesskey=' . sesskey() . '&delete=',
+        $CFG->wwwroot . '/local/ai_helpdesk/issue.php?discussion=' . $discussionid . '&sesskey=' . sesskey() . '&delete=',
         $out
     );
 

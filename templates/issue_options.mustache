@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-   @template local_helpdesk/issue_options
+   @template local_ai_helpdesk/issue_options
 
    The purpose of this template is to render action buttons for issues.
 
@@ -26,7 +26,7 @@
    * none
 
    Context variables required for this template:
-   * options List of buttons, each with title and optionally class, icon, href and action (a data-action of local_helpdesk/actions).
+   * options List of buttons, each with title and optionally class, icon, href and action (a data-action of local_ai_helpdesk/actions).
      An option without href is shown as a label instead of a button.
    * changestatus Whether to show the select to change the status.
    * discussionid The discussion the actions are about.
@@ -56,7 +56,7 @@
        "id": 42
    }
  }}
-<div class="local_helpdesk issue_options">
+<div class="local_ai_helpdesk issue_options">
     {{#options}}
         {{#href}}
             <a href="{{href}}"
@@ -78,16 +78,16 @@
         <div class="d-inline-block">
             <div class="input-group">
                 <div class="input-group-prepend">
-                    <label class="input-group-text" for="local_helpdesk_issue_state_select_{{id}}">{{#str}} changestatus, local_helpdesk {{/str}}</label>
+                    <label class="input-group-text" for="local_ai_helpdesk_issue_state_select_{{id}}">{{#str}} changestatus, local_ai_helpdesk {{/str}}</label>
                 </div>
-                {{> local_helpdesk/issue_state_select }}
+                {{> local_ai_helpdesk/issue_state_select }}
             </div>
         </div>
     {{/changestatus}}
 </div>
 {{#changestatus}}
     {{#js}}
-        require(['local_helpdesk/issues'], function(issues) {
+        require(['local_ai_helpdesk/issues'], function(issues) {
         issues.init();
         });
     {{/js}}

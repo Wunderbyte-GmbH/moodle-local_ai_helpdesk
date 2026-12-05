@@ -17,7 +17,7 @@
 /**
  * Forward a support issue to the second level, or revoke it again.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -27,7 +27,7 @@
 
 require_once('../../config.php');
 
-use local_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\issue_manager;
 require_once($CFG->libdir . '/adminlib.php');
 
 
@@ -40,17 +40,17 @@ $context = \context_course::instance($discussion->course);
 $PAGE->set_context($context);
 require_login($discussion->course);
 
-$PAGE->set_url(new moodle_url('/local/helpdesk/forward_2nd_level.php', ['d' => $d, 'revoke' => $revoke]));
+$PAGE->set_url(new moodle_url('/local/ai_helpdesk/forward_2nd_level.php', ['d' => $d, 'revoke' => $revoke]));
 
-$title = get_string(empty($revoke) ? 'issue_assign_nextlevel' : 'issue_revoke', 'local_helpdesk');
+$title = get_string(empty($revoke) ? 'issue_assign_nextlevel' : 'issue_revoke', 'local_ai_helpdesk');
 $PAGE->set_title($title);
 $PAGE->set_heading($title);
 
 $todiscussion = new moodle_url('/mod/forum/discuss.php', ['d' => $d]);
-if (!has_capability('local/helpdesk:canforward2ndlevel', $context)) {
+if (!has_capability('local/ai_helpdesk:canforward2ndlevel', $context)) {
     echo $OUTPUT->header();
-    echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-        'content' => get_string('missing_permission', 'local_helpdesk'),
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+        'content' => get_string('missing_permission', 'local_ai_helpdesk'),
         'type' => 'danger',
         'url' => $todiscussion->__toString(),
     ]);
@@ -61,8 +61,8 @@ if (!has_capability('local/helpdesk:canforward2ndlevel', $context)) {
             redirect($todiscussion);
         } else {
             echo $OUTPUT->header();
-            echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-                'content' => get_string('issue_assign_nextlevel:error', 'local_helpdesk'),
+            echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+                'content' => get_string('issue_assign_nextlevel:error', 'local_ai_helpdesk'),
                 'type' => 'danger',
                 'url' => $todiscussion->__toString(),
             ]);
@@ -72,8 +72,8 @@ if (!has_capability('local/helpdesk:canforward2ndlevel', $context)) {
             redirect($todiscussion);
         } else {
             echo $OUTPUT->header();
-            echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-                'content' => get_string('issue_revoke:error', 'local_helpdesk'),
+            echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+                'content' => get_string('issue_revoke:error', 'local_ai_helpdesk'),
                 'type' => 'danger',
                 'url' => $todiscussion->__toString(),
             ]);

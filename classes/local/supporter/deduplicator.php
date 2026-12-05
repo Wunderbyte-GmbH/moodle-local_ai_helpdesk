@@ -17,18 +17,18 @@
 /**
  * Brings the supporter table into a shape that tolerates a unique key on (courseid, userid).
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\supporter;
+namespace local_ai_helpdesk\local\supporter;
 
 /**
  * Brings the supporter table into a shape that tolerates a unique key on (courseid, userid).
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -49,13 +49,13 @@ class deduplicator {
         $transaction = $DB->start_delegated_transaction();
 
         // A courseid of 0 was never a course. It always meant the platform wide team.
-        $DB->set_field('local_helpdesk_supporters', 'courseid', platform_team::COURSE_ID, ['courseid' => 0]);
+        $DB->set_field('local_ai_helpdesk_supporters', 'courseid', platform_team::COURSE_ID, ['courseid' => 0]);
 
         $removed = 0;
 
         // Rows pointing at users or courses that no longer exist.
         $orphans = "SELECT s.id
-                      FROM {local_helpdesk_supporters} s
+                      FROM {local_ai_helpdesk_supporters} s
                  LEFT JOIN {user} u ON u.id = s.userid
                  LEFT JOIN {course} c ON c.id = s.courseid
                      WHERE u.id IS NULL
@@ -64,20 +64,20 @@ class deduplicator {
         $orphanids = array_keys($DB->get_records_sql($orphans, ['systemcourseid' => platform_team::COURSE_ID]));
         if (!empty($orphanids)) {
             [$insql, $inparams] = $DB->get_in_or_equal($orphanids, SQL_PARAMS_NAMED);
-            $DB->delete_records_select('local_helpdesk_supporters', "id $insql", $inparams);
+            $DB->delete_records_select('local_ai_helpdesk_supporters', "id $insql", $inparams);
             $removed += count($orphanids);
         }
 
         // Merge what is left, one group of (courseid, userid) at a time.
         $groups = $DB->get_records_sql(
             "SELECT MIN(id) AS lowestid, courseid, userid, COUNT(*) AS duplicates
-               FROM {local_helpdesk_supporters}
+               FROM {local_ai_helpdesk_supporters}
            GROUP BY courseid, userid
              HAVING COUNT(*) > 1"
         );
         foreach ($groups as $group) {
             $rows = $DB->get_records(
-                'local_helpdesk_supporters',
+                'local_ai_helpdesk_supporters',
                 ['courseid' => $group->courseid, 'userid' => $group->userid],
                 'id ASC'
             );
@@ -100,14 +100,14 @@ class deduplicator {
                 $autoassign = max($autoassign, (int) $row->autoassign);
             }
             if ((int) $winner->holidaymode !== $holidaymode) {
-                $DB->set_field('local_helpdesk_supporters', 'holidaymode', $holidaymode, ['id' => $winner->id]);
+                $DB->set_field('local_ai_helpdesk_supporters', 'holidaymode', $holidaymode, ['id' => $winner->id]);
             }
             if ((int) $winner->autoassign !== $autoassign) {
-                $DB->set_field('local_helpdesk_supporters', 'autoassign', $autoassign, ['id' => $winner->id]);
+                $DB->set_field('local_ai_helpdesk_supporters', 'autoassign', $autoassign, ['id' => $winner->id]);
             }
 
             $DB->delete_records_select(
-                'local_helpdesk_supporters',
+                'local_ai_helpdesk_supporters',
                 'courseid = :courseid AND userid = :userid AND id <> :winner',
                 ['courseid' => $group->courseid, 'userid' => $group->userid, 'winner' => $winner->id]
             );

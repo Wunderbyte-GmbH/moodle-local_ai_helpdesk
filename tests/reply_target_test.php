@@ -17,16 +17,16 @@
 /**
  * Tests that a reply on the issue page can only go into that issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
-use local_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\issue_manager;
 
 /**
  * Tests that a reply on the issue page can only go into that issue.
@@ -34,11 +34,11 @@ use local_helpdesk\local\issue\issue_manager;
  * issue.php takes the post replied to from its URL. Without the check, a supporter could
  * point the reply form at any discussion of the site and post there.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\local\issue\issue_manager::require_reply_target
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::require_reply_target
  */
 final class reply_target_test extends advanced_testcase {
     /** @var \stdClass the discussion of an issue. */
@@ -59,8 +59,8 @@ final class reply_target_test extends advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $supportforum = $generator->create_module('forum', ['course' => $course->id]);
-        $generator->get_plugin_generator('local_helpdesk')->create_supportforum(['forumid' => $supportforum->id]);
-        $issue = $generator->get_plugin_generator('local_helpdesk')->create_issue(['forumid' => $supportforum->id]);
+        $generator->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $supportforum->id]);
+        $issue = $generator->get_plugin_generator('local_ai_helpdesk')->create_issue(['forumid' => $supportforum->id]);
         $this->issuediscussion = $DB->get_record('forum_discussions', ['id' => $issue->discussionid], '*', MUST_EXIST);
 
         $othercourse = $generator->create_course();

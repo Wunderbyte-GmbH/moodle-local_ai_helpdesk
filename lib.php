@@ -17,15 +17,15 @@
 /**
  * Callbacks that Moodle core calls in lib.php. Each one hands over to a class of the plugin.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use local_helpdesk\local\forum_attachments;
-use local_helpdesk\local\help_menu;
-use local_helpdesk\local\navigation;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\forum_attachments;
+use local_ai_helpdesk\local\help_menu;
+use local_ai_helpdesk\local\navigation;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
  * Extend the global navigation.
@@ -33,7 +33,7 @@ use local_helpdesk\local\supportforum\registry;
  * @param navigation_node $navigation The navigation node to extend
  * @return void
  */
-function local_helpdesk_extend_navigation(navigation_node $navigation): void {
+function local_ai_helpdesk_extend_navigation(navigation_node $navigation): void {
     navigation::extend_global($navigation);
 }
 
@@ -45,7 +45,7 @@ function local_helpdesk_extend_navigation(navigation_node $navigation): void {
  * @param context $context The context object
  * @return void
  */
-function local_helpdesk_extend_navigation_course(navigation_node $parentnode, stdClass $course, context $context): void {
+function local_ai_helpdesk_extend_navigation_course(navigation_node $parentnode, stdClass $course, context $context): void {
     navigation::extend_course($parentnode, $course);
 }
 
@@ -61,7 +61,7 @@ function local_helpdesk_extend_navigation_course(navigation_node $parentnode, st
  * @param array $options additional options affecting the file serving
  * @return bool false if file not found, does not return if found - just send the file
  */
-function local_helpdesk_pluginfile(
+function local_ai_helpdesk_pluginfile(
     ?stdClass $course,
     ?stdClass $cm,
     context $context,
@@ -82,7 +82,7 @@ function local_helpdesk_pluginfile(
  * @param stdClass $category the course category.
  * @return void
  */
-function local_helpdesk_pre_course_category_delete(stdClass $category): void {
+function local_ai_helpdesk_pre_course_category_delete(stdClass $category): void {
     registry::disable_in_category($category->id);
 }
 
@@ -92,7 +92,7 @@ function local_helpdesk_pre_course_category_delete(stdClass $category): void {
  * @param stdClass $cm the course module.
  * @return void
  */
-function local_helpdesk_pre_course_module_delete(stdClass $cm): void {
+function local_ai_helpdesk_pre_course_module_delete(stdClass $cm): void {
     registry::disable_for_course_module($cm);
 }
 
@@ -102,6 +102,6 @@ function local_helpdesk_pre_course_module_delete(stdClass $cm): void {
  * @param renderer_base $renderer
  * @return string The HTML
  */
-function local_helpdesk_render_navbar_output(renderer_base $renderer): string {
+function local_ai_helpdesk_render_navbar_output(renderer_base $renderer): string {
     return help_menu::render_for_navbar();
 }

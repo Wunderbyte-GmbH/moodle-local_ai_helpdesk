@@ -17,13 +17,13 @@
 /**
  * Tests that the plugin defines no global function without its frankenstyle prefix.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use basic_testcase;
 
@@ -31,10 +31,10 @@ use basic_testcase;
  * Tests that the plugin defines no global function without its frankenstyle prefix.
  *
  * A global function named like one of another plugin or of core is a fatal error on every site
- * that has both, so every function outside a class has to start with local_helpdesk_ (or
- * xmldb_local_helpdesk_ for the install, upgrade and uninstall callbacks).
+ * that has both, so every function outside a class has to start with local_ai_helpdesk_ (or
+ * xmldb_local_ai_helpdesk_ for the install, upgrade and uninstall callbacks).
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -61,7 +61,7 @@ final class frankenstyle_test extends basic_testcase {
             $path = substr($file->getPathname(), strlen($root) + 1);
             foreach ($this->get_global_functions(file_get_contents($file->getPathname())) as $function) {
                 $checked++;
-                if (!preg_match('/^(xmldb_)?local_helpdesk_/', $function)) {
+                if (!preg_match('/^(xmldb_)?local_ai_helpdesk_/', $function)) {
                     $unprefixed[] = "$path: $function()";
                 }
             }

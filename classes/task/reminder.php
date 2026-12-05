@@ -17,20 +17,20 @@
 /**
  * Scheduled task that reminds supporters of issues waiting for them.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2018 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\task;
+namespace local_ai_helpdesk\task;
 
-use local_helpdesk\local\issue\status;
+use local_ai_helpdesk\local\issue\status;
 
 /**
  * Ad hoc task that reminds supporters of issues waiting for them.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -42,7 +42,7 @@ class reminder extends \core\task\adhoc_task {
      */
     public function get_name(): string {
         // Shown in admin screens.
-        return get_string('cron:reminder:title', 'local_helpdesk');
+        return get_string('cron:reminder:title', 'local_ai_helpdesk');
     }
 
     /**
@@ -54,11 +54,11 @@ class reminder extends \core\task\adhoc_task {
         global $DB;
 
         $taskdata = $this->get_custom_data();
-        if (!get_config('local_helpdesk', 'sendreminders') || empty($taskdata->issueid)) {
+        if (!get_config('local_ai_helpdesk', 'sendreminders') || empty($taskdata->issueid)) {
             return;
         }
 
-        $issue = $DB->get_record('local_helpdesk_issues', [
+        $issue = $DB->get_record('local_ai_helpdesk_issues', [
             'id' => $taskdata->issueid,
             'status' => status::AWAITING_SUPPORT_ACTION,
         ]);
@@ -92,7 +92,7 @@ class reminder extends \core\task\adhoc_task {
         if (!empty($supporter->id) && $supporter->id > 0 && count($reminders) > 0) {
             $subject = $this->get_name();
             $mailhtml = $OUTPUT->render_from_template(
-                'local_helpdesk/reminder_discussions',
+                'local_ai_helpdesk/reminder_discussions',
                 ['discussions' => $reminders, 'wwwroot' => $CFG->wwwroot]
             );
             $mailtext = html_to_text($mailhtml);

@@ -17,24 +17,24 @@
 /**
  * Web service to close an issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\external;
+namespace local_ai_helpdesk\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
 use context_system;
 use core_external\external_value;
-use local_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\issue_manager;
 
 /**
  * Web service to close an issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

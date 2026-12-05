@@ -17,17 +17,17 @@
 /**
  * The cache of the rendered help menu.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local;
+namespace local_ai_helpdesk\local;
 
 /**
  * The help menu is cached the way it was rendered for a person, in the language it was rendered in.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -48,6 +48,6 @@ class supportmenu_cache {
      * @return void
      */
     public static function purge(): void {
-        \cache_helper::purge_by_event('local_helpdesk_setbacksupportmenu');
+        \cache_helper::purge_by_event('local_ai_helpdesk_setbacksupportmenu');
     }
 }

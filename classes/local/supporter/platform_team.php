@@ -17,18 +17,18 @@
 /**
  * The platform support team: second and third level support of the whole site.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\supporter;
+namespace local_ai_helpdesk\local\supporter;
 
 /**
  * The platform support team: second and third level support of the whole site.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -78,7 +78,7 @@ class platform_team {
             $params['now'] = time();
         }
 
-        return $DB->get_records_select('local_helpdesk_supporters', implode(' AND ', $wheres), $params);
+        return $DB->get_records_select('local_ai_helpdesk_supporters', implode(' AND ', $wheres), $params);
     }
 
     /**
@@ -92,7 +92,7 @@ class platform_team {
 
         $userid = empty($userid) ? $USER->id : $userid;
 
-        return $DB->record_exists('local_helpdesk_supporters', [
+        return $DB->record_exists('local_ai_helpdesk_supporters', [
             'userid' => $userid,
             'courseid' => self::COURSE_ID,
         ]);

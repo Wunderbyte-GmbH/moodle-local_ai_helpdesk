@@ -17,7 +17,7 @@
 /**
  * Mark a forum of a course as a support forum.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -25,8 +25,8 @@
 
 require_once('../../config.php');
 
-use local_helpdesk\local\supporter\platform_team;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\registry;
 require_once($CFG->libdir . '/adminlib.php');
 
 $courseid = required_param('courseid', PARAM_INT);
@@ -37,11 +37,11 @@ $central = optional_param('central', 0, PARAM_INT);
 $context = context_course::instance($courseid);
 $PAGE->set_context($context);
 require_login($courseid);
-$PAGE->set_url(new moodle_url('/local/helpdesk/chooseforum.php', ['courseid' => $courseid]));
+$PAGE->set_url(new moodle_url('/local/ai_helpdesk/chooseforum.php', ['courseid' => $courseid]));
 
-$PAGE->requires->js_call_amd('local_helpdesk/actions', 'init');
+$PAGE->requires->js_call_amd('local_ai_helpdesk/actions', 'init');
 
-$title = get_string('supportforum:choose', 'local_helpdesk');
+$title = get_string('supportforum:choose', 'local_ai_helpdesk');
 $PAGE->set_title($title);
 $PAGE->set_heading($title);
 
@@ -57,14 +57,14 @@ if ($isadmin && !empty($forumid)) {
         if (registry::set_dedicated_supporter($forumid, $dedicatedsupporter)) {
             redirect(
                 $PAGE->url,
-                get_string('dedicatedsupporter:successfully_set', 'local_helpdesk'),
+                get_string('dedicatedsupporter:successfully_set', 'local_ai_helpdesk'),
                 null,
                 \core\output\notification::NOTIFY_SUCCESS
             );
         }
         redirect(
             $PAGE->url,
-            get_string('dedicatedsupporter:not_successfully_set', 'local_helpdesk'),
+            get_string('dedicatedsupporter:not_successfully_set', 'local_ai_helpdesk'),
             null,
             \core\output\notification::NOTIFY_ERROR
         );
@@ -94,15 +94,15 @@ echo $OUTPUT->header();
 
 if (!$isadmin) {
     $tocmurl = new moodle_url('/course/view.php', ['id' => $courseid]);
-    echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-        'content' => get_string('missing_permission', 'local_helpdesk'),
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+        'content' => get_string('missing_permission', 'local_ai_helpdesk'),
         'type' => 'danger',
         'url' => $tocmurl->__toString(),
     ]);
 } else {
     // A dedicated supporter takes escalated tickets, so only the platform team qualifies.
     $sql = "SELECT userid, supportlevel
-                FROM {local_helpdesk_supporters}
+                FROM {local_ai_helpdesk_supporters}
                 WHERE courseid = :courseid
                 ORDER BY supportlevel ASC";
     $supporters = array_values($DB->get_records_sql($sql, ['courseid' => platform_team::COURSE_ID]));
@@ -113,7 +113,7 @@ if (!$isadmin) {
         $supporter->lastname = $u->lastname;
         $supporter->email = $u->email;
         if (empty($supporter->supportlevel)) {
-            $supporter->supportlevel = get_string('label:2ndlevel', 'local_helpdesk');
+            $supporter->supportlevel = get_string('label:2ndlevel', 'local_ai_helpdesk');
         }
     }
 
@@ -124,10 +124,10 @@ if (!$isadmin) {
                 ORDER BY name ASC";
     $forums = array_values($DB->get_records_sql($sql, [$courseid]));
 
-    $centralforum = get_config('local_helpdesk', 'centralforum');
+    $centralforum = get_config('local_ai_helpdesk', 'centralforum');
 
     foreach ($forums as &$forum) {
-        $state = $DB->get_record('local_helpdesk', ['forumid' => $forum->id]);
+        $state = $DB->get_record('local_ai_helpdesk', ['forumid' => $forum->id]);
         $forum->state = (!empty($state->id));
         $forum->statecentral = (!empty($centralforum) && $centralforum == $forum->id);
         $forum->dedicatedsupporter = !empty($state->dedicatedsupporter) ? $state->dedicatedsupporter : 0;
@@ -140,7 +140,7 @@ if (!$isadmin) {
     }
 
     echo $OUTPUT->render_from_template(
-        'local_helpdesk/chooseforum',
+        'local_ai_helpdesk/chooseforum',
         ['forums' => $forums, 'wwwroot' => $CFG->wwwroot, 'sesskey' => sesskey()]
     );
 }

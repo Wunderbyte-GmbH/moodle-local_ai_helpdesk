@@ -17,28 +17,28 @@
 /**
  * Tests for the protection a support forum and its course get.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
 use context_course;
 use context_module;
 use stdClass;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
  * Tests for the protection a support forum and its course get.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\local\supportforum\registry::set_protection
+ * @covers     \local_ai_helpdesk\local\supportforum\registry::set_protection
  */
 final class supportforum_caps_test extends advanced_testcase {
     /** @var string[] each protected capability with where it is prohibited. */

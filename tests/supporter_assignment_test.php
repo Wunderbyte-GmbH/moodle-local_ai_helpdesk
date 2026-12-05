@@ -17,32 +17,32 @@
 /**
  * Tests for reacting to a support issue: assignment, subscription and priority.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
 use stdClass;
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\issue\subscriptions;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\subscriptions;
 
 /**
  * Tests for reacting to a support issue: assignment, subscription and priority.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\local\issue\issue_manager::set_current_supporter
- * @covers     \local_helpdesk\local\issue\issue_manager::set_priority
- * @covers     \local_helpdesk\local\issue\issue_manager::forward_to_second_level
- * @covers     \local_helpdesk\local\issue\subscriptions::add
- * @covers     \local_helpdesk\local\issue\subscriptions::remove
- * @covers     \local_helpdesk\local\issue\issue_manager::validate_supporter_assignment
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::set_current_supporter
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::set_priority
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::forward_to_second_level
+ * @covers     \local_ai_helpdesk\local\issue\subscriptions::add
+ * @covers     \local_ai_helpdesk\local\issue\subscriptions::remove
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::validate_supporter_assignment
  */
 final class supporter_assignment_test extends advanced_testcase {
     /** @var stdClass the course holding the support forum. */
@@ -57,7 +57,7 @@ final class supporter_assignment_test extends advanced_testcase {
     /** @var stdClass the user asking for support. */
     private $student;
 
-    /** @var \local_helpdesk_generator the plugin data generator. */
+    /** @var \local_ai_helpdesk_generator the plugin data generator. */
     private $generator;
 
     /**
@@ -69,12 +69,12 @@ final class supporter_assignment_test extends advanced_testcase {
         $this->preventResetByRollback();
         $this->redirectMessages();
 
-        set_config('sendmsgonset2ndlvl', 0, 'local_helpdesk');
-        set_config('sendsupporterassignments', 0, 'local_helpdesk');
+        set_config('sendmsgonset2ndlvl', 0, 'local_ai_helpdesk');
+        set_config('sendsupporterassignments', 0, 'local_ai_helpdesk');
 
         $this->setAdminUser();
         $datagenerator = $this->getDataGenerator();
-        $this->generator = $datagenerator->get_plugin_generator('local_helpdesk');
+        $this->generator = $datagenerator->get_plugin_generator('local_ai_helpdesk');
 
         $this->course = $datagenerator->create_course();
         $this->forum = $datagenerator->create_module('forum', ['course' => $this->course->id]);
@@ -114,9 +114,9 @@ final class supporter_assignment_test extends advanced_testcase {
 
         $this->assertEquals(
             $this->supporter->id,
-            $DB->get_field('local_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
+            $DB->get_field('local_ai_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
         );
-        $this->assertTrue($DB->record_exists('local_helpdesk_subscr', [
+        $this->assertTrue($DB->record_exists('local_ai_helpdesk_subscr', [
             'discussionid' => $issue->discussionid,
             'userid' => $this->supporter->id,
         ]));
@@ -137,9 +137,9 @@ final class supporter_assignment_test extends advanced_testcase {
 
         $this->assertEquals(
             0,
-            $DB->get_field('local_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
+            $DB->get_field('local_ai_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
         );
-        $this->assertFalse($DB->record_exists('local_helpdesk_subscr', [
+        $this->assertFalse($DB->record_exists('local_ai_helpdesk_subscr', [
             'discussionid' => $issue->discussionid,
             'userid' => $outsider->id,
         ]));
@@ -197,7 +197,7 @@ final class supporter_assignment_test extends advanced_testcase {
         foreach ($reasons as $reason) {
             foreach (['en', 'de'] as $language) {
                 $this->assertNotEmpty(
-                    get_string_manager()->get_string($reason, 'local_helpdesk', null, $language),
+                    get_string_manager()->get_string($reason, 'local_ai_helpdesk', null, $language),
                     "Missing {$language} string for {$reason}."
                 );
             }
@@ -216,13 +216,13 @@ final class supporter_assignment_test extends advanced_testcase {
         $this->assertTrue(issue_manager::set_priority($issue->discussionid, 3));
         $this->assertEquals(
             3,
-            $DB->get_field('local_helpdesk_issues', 'priority', ['discussionid' => $issue->discussionid])
+            $DB->get_field('local_ai_helpdesk_issues', 'priority', ['discussionid' => $issue->discussionid])
         );
 
         issue_manager::set_priority($issue->discussionid, 1);
         $this->assertEquals(
             1,
-            $DB->get_field('local_helpdesk_issues', 'priority', ['discussionid' => $issue->discussionid])
+            $DB->get_field('local_ai_helpdesk_issues', 'priority', ['discussionid' => $issue->discussionid])
         );
     }
 
@@ -238,14 +238,14 @@ final class supporter_assignment_test extends advanced_testcase {
         subscriptions::add($issue->discussionid, $this->supporter->id);
         subscriptions::add($issue->discussionid, $this->supporter->id);
 
-        $this->assertSame(1, $DB->count_records('local_helpdesk_subscr', [
+        $this->assertSame(1, $DB->count_records('local_ai_helpdesk_subscr', [
             'discussionid' => $issue->discussionid,
             'userid' => $this->supporter->id,
         ]));
 
         subscriptions::remove($issue->discussionid, $this->supporter->id);
 
-        $this->assertSame(0, $DB->count_records('local_helpdesk_subscr', [
+        $this->assertSame(0, $DB->count_records('local_ai_helpdesk_subscr', [
             'discussionid' => $issue->discussionid,
             'userid' => $this->supporter->id,
         ]));
@@ -264,9 +264,9 @@ final class supporter_assignment_test extends advanced_testcase {
 
         $this->assertEquals(
             $this->supporter->id,
-            $DB->get_field('local_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
+            $DB->get_field('local_ai_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
         );
-        $this->assertTrue($DB->record_exists('local_helpdesk_subscr', [
+        $this->assertTrue($DB->record_exists('local_ai_helpdesk_subscr', [
             'discussionid' => $issue->discussionid,
             'userid' => $this->supporter->id,
         ]));
@@ -278,7 +278,7 @@ final class supporter_assignment_test extends advanced_testcase {
     public function test_set_2nd_level_skips_a_supporter_on_holiday(): void {
         global $DB;
 
-        set_config('holidaymodeenabled', 1, 'local_helpdesk');
+        set_config('holidaymodeenabled', 1, 'local_ai_helpdesk');
 
         $away = $this->getDataGenerator()->create_user();
         $this->getDataGenerator()->enrol_user($away->id, $this->course->id, 'teacher');
@@ -291,7 +291,7 @@ final class supporter_assignment_test extends advanced_testcase {
 
         $this->assertEquals(
             $this->supporter->id,
-            $DB->get_field('local_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
+            $DB->get_field('local_ai_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
         );
     }
 
@@ -301,8 +301,8 @@ final class supporter_assignment_test extends advanced_testcase {
     public function test_set_2nd_level_falls_back_when_everyone_is_on_holiday(): void {
         global $DB;
 
-        set_config('holidaymodeenabled', 1, 'local_helpdesk');
-        $DB->set_field('local_helpdesk_supporters', 'holidaymode', time() + DAYSECS, [
+        set_config('holidaymodeenabled', 1, 'local_ai_helpdesk');
+        $DB->set_field('local_ai_helpdesk_supporters', 'holidaymode', time() + DAYSECS, [
             'userid' => $this->supporter->id,
         ]);
 
@@ -313,7 +313,7 @@ final class supporter_assignment_test extends advanced_testcase {
 
         $this->assertEquals(
             $this->supporter->id,
-            $DB->get_field('local_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
+            $DB->get_field('local_ai_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
         );
     }
 }

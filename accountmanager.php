@@ -17,17 +17,17 @@
 /**
  * Assign the account manager a user turns to for support.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2022 Thomas Winkler
  * @author     Thomas Winkler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 require_once('../../config.php');
 
-use local_helpdesk\form\accountmanager_form;
+use local_ai_helpdesk\form\accountmanager_form;
 use moodle_url;
 use stdClass;
 
@@ -35,7 +35,7 @@ $context = \context_system::instance();
 
 // Set PAGE variables.
 $PAGE->set_context($context);
-$PAGE->set_url($CFG->wwwroot . '/local/helpdesk/accountmanager.php');
+$PAGE->set_url($CFG->wwwroot . '/local/ai_helpdesk/accountmanager.php');
 
 // Force the user to login/create an account to access this page.
 require_login();
@@ -43,8 +43,8 @@ require_login();
 $PAGE->set_pagelayout('admin');
 $accountmanager = new accountmanager();
 
-$title = get_string('accountmanagers', 'local_helpdesk');
-$heading = get_string('accountmanagers', 'local_helpdesk');
+$title = get_string('accountmanagers', 'local_ai_helpdesk');
+$heading = get_string('accountmanagers', 'local_ai_helpdesk');
 $PAGE->set_title($title);
 $PAGE->set_heading($heading);
 
@@ -57,17 +57,17 @@ $PAGE->navbar->add(get_string('plugins', 'core_admin'), $url);
 $url = new \moodle_url('/admin/category.php', ['category' => 'localplugins']);
 $PAGE->navbar->add(get_string('localplugins'), $url);
 
-$url = new \moodle_url('/admin/settings.php', ['section' => 'local_helpdesk_settings']);
-$PAGE->navbar->add(get_string('pluginname', 'local_helpdesk'), $url);
+$url = new \moodle_url('/admin/settings.php', ['section' => 'local_ai_helpdesk_settings']);
+$PAGE->navbar->add(get_string('pluginname', 'local_ai_helpdesk'), $url);
 
-$PAGE->navbar->add(get_string('supporters', 'local_helpdesk'), $PAGE->url);
+$PAGE->navbar->add(get_string('supporters', 'local_ai_helpdesk'), $PAGE->url);
 
 if (!is_siteadmin()) {
     // Nothing below may run for anybody else: the form writes site wide settings.
     $tourl = new moodle_url('/my', []);
     echo $OUTPUT->header();
-    echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-        'content' => get_string('missing_permission', 'local_helpdesk'),
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+        'content' => get_string('missing_permission', 'local_ai_helpdesk'),
         'type' => 'danger',
         'url' => $tourl->__toString(),
     ]);

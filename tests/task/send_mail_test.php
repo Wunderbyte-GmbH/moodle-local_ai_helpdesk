@@ -17,13 +17,13 @@
 /**
  * Tests for the ad hoc task that sends the mails of a support request.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\task;
+namespace local_ai_helpdesk\task;
 
 use advanced_testcase;
 use core_user;
@@ -33,11 +33,11 @@ use moodle_exception;
 /**
  * Tests for the ad hoc task that sends the mails of a support request.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\task\send_mail
+ * @covers     \local_ai_helpdesk\task\send_mail
  */
 final class send_mail_test extends advanced_testcase {
     /** @var \stdClass the user a mail is addressed to. */

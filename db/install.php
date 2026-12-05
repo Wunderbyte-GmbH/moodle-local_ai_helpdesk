@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Install time setup for local_helpdesk.
+ * Install time setup for local_ai_helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learning Management (https://www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -28,26 +28,26 @@
  *
  * @return void
  */
-function xmldb_local_helpdesk_install(): void {
+function xmldb_local_ai_helpdesk_install(): void {
     global $DB;
 
-    $role = $DB->get_record('role', ['shortname' => 'local_helpdesk']);
+    $role = $DB->get_record('role', ['shortname' => 'local_ai_helpdesk']);
     if (empty($role->id)) {
         $roleid = create_role(
-            get_string('supportteamrole:name', 'local_helpdesk'),
-            'local_helpdesk',
-            get_string('supportteamrole:description', 'local_helpdesk')
+            get_string('supportteamrole:name', 'local_ai_helpdesk'),
+            'local_ai_helpdesk',
+            get_string('supportteamrole:description', 'local_ai_helpdesk')
         );
         $role = $DB->get_record('role', ['id' => $roleid], '*', MUST_EXIST);
     }
 
-    set_config('supportteamrole', $role->id, 'local_helpdesk');
+    set_config('supportteamrole', $role->id, 'local_ai_helpdesk');
 
     // Skip the dummy guest user on test sites: it becomes part of the site snapshot and
     // pollutes user-table fixtures (e.g. record-count assertions in behat suites of other
     // plugins). It is created on demand by guest_supportuser wherever it is needed.
     if (!defined('BEHAT_SITE_RUNNING') && !defined('BEHAT_UTIL') && !defined('PHPUNIT_TEST')) {
-        $guestuser = new local_helpdesk\guest_supportuser();
+        $guestuser = new local_ai_helpdesk\guest_supportuser();
         $guestuser->create_guestuser_if_inextistant();
     }
 

@@ -17,13 +17,13 @@
 /**
  * accountmanager
  *
- * @package     local_helpdesk
+ * @package     local_ai_helpdesk
  * @author      Thomas Winkler
  * @copyright   2022 Wunderbyte GmbH
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 /**
  * Class accountmanager
@@ -53,8 +53,8 @@ class accountmanager {
     public function form_to_config_helpdesk_accountmanager(array $accountmanagers, array $capstocheck): void {
         $accountmanagerslist = implode(',', $accountmanagers);
         $capstocheck = implode(',', $capstocheck);
-        set_config('accountmanagers', $accountmanagerslist, 'local_helpdesk');
-        set_config('capstocheck', $capstocheck, 'local_helpdesk');
+        set_config('accountmanagers', $accountmanagerslist, 'local_ai_helpdesk');
+        set_config('capstocheck', $capstocheck, 'local_ai_helpdesk');
     }
 
     /**
@@ -107,7 +107,7 @@ class accountmanager {
      */
     public function can_choose_accountmanager(): bool {
         global $DB, $USER;
-        $capability = get_config('local_helpdesk', 'capstocheck');
+        $capability = get_config('local_ai_helpdesk', 'capstocheck');
         if (empty($capability)) {
             return false;
         }
@@ -137,7 +137,7 @@ class accountmanager {
      */
     public function prepare_accountmanager_for_form(\MoodleQuickForm $mform): void {
         global $CFG;
-        $accountmanagers = get_config('local_helpdesk', 'accountmanagers');
+        $accountmanagers = get_config('local_ai_helpdesk', 'accountmanagers');
         if (empty($accountmanagers) || isguestuser()) {
             return;
         }
@@ -146,13 +146,13 @@ class accountmanager {
         if (empty($users) || !$this->can_choose_accountmanager()) {
             return;
         }
-        $options = ['0' => get_string('none', 'local_helpdesk')];
+        $options = ['0' => get_string('none', 'local_ai_helpdesk')];
 
         foreach ($users as $user) {
             $options[$user->id] = $user->firstname . ' ' . $user->lastname;
         }
 
-        $mform->addElement('select', 'accountmanager', get_string('accountmanager', 'local_helpdesk'), $options);
+        $mform->addElement('select', 'accountmanager', get_string('accountmanager', 'local_ai_helpdesk'), $options);
         $mform->setDefault('accountmanager', 0);
     }
 
@@ -163,14 +163,14 @@ class accountmanager {
      * @return void
      */
     public static function delete_account_manager(int $userid): void {
-        if (!get_config('local_helpdesk', 'accountmanagers')) {
+        if (!get_config('local_ai_helpdesk', 'accountmanagers')) {
             return;
         }
-        $accountmanagers = explode(',', get_config('local_helpdesk', 'accountmanagers'));
+        $accountmanagers = explode(',', get_config('local_ai_helpdesk', 'accountmanagers'));
         if (in_array($userid, $accountmanagers)) {
             unset($accountmanagers[array_search($userid, $accountmanagers)]);
             $accountmanagerslist = implode(',', $accountmanagers);
-            set_config('accountmanagers', $accountmanagerslist, 'local_helpdesk');
+            set_config('accountmanagers', $accountmanagerslist, 'local_ai_helpdesk');
         }
     }
 }

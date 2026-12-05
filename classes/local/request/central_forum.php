@@ -17,22 +17,22 @@
 /**
  * Prepares a person for filing a request in the central support forum.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\request;
+namespace local_ai_helpdesk\local\request;
 
-use local_helpdesk\guest_supportuser;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\guest_supportuser;
+use local_ai_helpdesk\local\supportforum\registry;
 use stdClass;
 
 /**
  * Prepares a person for filing a request in the central support forum.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,14 +43,14 @@ class central_forum {
      */
     public static function prepare_for_request(): void {
         global $CFG, $DB, $USER;
-        $guestmode = get_config('local_helpdesk', 'guestmodeenabled');
+        $guestmode = get_config('local_ai_helpdesk', 'guestmodeenabled');
         if ($guestmode && (isguestuser() || !isloggedin())) {
             $guestuser = new guest_supportuser();
             $user = $guestuser->get_support_guestuser();
         } else {
             $user = $USER;
         }
-        $centralforum = get_config('local_helpdesk', 'centralforum');
+        $centralforum = get_config('local_ai_helpdesk', 'centralforum');
         if (!empty($centralforum) && registry::is_supportforum($centralforum)) {
             $forum = $DB->get_record('forum', ['id' => $centralforum]);
             $coursectx = \context_course::instance($forum->course);

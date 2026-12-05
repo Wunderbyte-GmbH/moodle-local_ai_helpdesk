@@ -17,20 +17,20 @@
 /**
  * Which members of the platform team follow an issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\issue;
+namespace local_ai_helpdesk\local\issue;
 
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supporter\platform_team;
 
 /**
  * Which members of the platform team follow an issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -55,14 +55,14 @@ class subscriptions {
         if (!$issue) {
             return false;
         }
-        $subscription = $DB->get_record('local_helpdesk_subscr', ['discussionid' => $discussionid, 'userid' => $userid]);
+        $subscription = $DB->get_record('local_ai_helpdesk_subscr', ['discussionid' => $discussionid, 'userid' => $userid]);
         if (empty($subscription->id)) {
             $subscription = (object) [
                 'issueid' => $issue->id,
                 'discussionid' => $discussionid,
                 'userid' => $userid,
             ];
-            $DB->insert_record('local_helpdesk_subscr', $subscription);
+            $DB->insert_record('local_ai_helpdesk_subscr', $subscription);
         }
         return true;
     }
@@ -79,6 +79,6 @@ class subscriptions {
         if (empty($userid)) {
             $userid = $USER->id;
         }
-        $DB->delete_records('local_helpdesk_subscr', ['discussionid' => $discussionid, 'userid' => $userid]);
+        $DB->delete_records('local_ai_helpdesk_subscr', ['discussionid' => $discussionid, 'userid' => $userid]);
     }
 }

@@ -17,12 +17,12 @@
 /**
  * Clean up what the plugin changed outside of its own tables.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
  * Take back the prohibitions that protect the support forums, the support team role and the guest ticket user.
@@ -31,22 +31,22 @@ use local_helpdesk\local\supportforum\registry;
  *
  * @return bool
  */
-function xmldb_local_helpdesk_uninstall(): bool {
+function xmldb_local_ai_helpdesk_uninstall(): bool {
     global $DB;
 
     // Without this nobody but an administrator could ever delete or hide these courses again.
-    foreach ($DB->get_records('local_helpdesk') as $supportforum) {
+    foreach ($DB->get_records('local_ai_helpdesk') as $supportforum) {
         registry::set_protection($supportforum->forumid, false);
     }
 
-    $roleid = (int) get_config('local_helpdesk', 'supportteamrole');
-    if ($roleid && $DB->record_exists('role', ['id' => $roleid, 'shortname' => 'local_helpdesk'])) {
+    $roleid = (int) get_config('local_ai_helpdesk', 'supportteamrole');
+    if ($roleid && $DB->record_exists('role', ['id' => $roleid, 'shortname' => 'local_ai_helpdesk'])) {
         // This takes the assignments in the support forums with it.
         delete_role($roleid);
     }
 
     $guest = $DB->get_record('user', [
-        'id' => (int) get_config('local_helpdesk', 'guestuserid'),
+        'id' => (int) get_config('local_ai_helpdesk', 'guestuserid'),
         'username' => 'helpdesk_guest_ticket',
         'deleted' => 0,
     ]);

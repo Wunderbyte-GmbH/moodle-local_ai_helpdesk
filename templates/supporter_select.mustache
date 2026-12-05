@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/supporter_select
+    @template local_ai_helpdesk/supporter_select
 
     The list a supporter picks who takes an issue from, grouped by support level.
 
@@ -43,8 +43,8 @@
         ]
     }
 }}
-<label class="visually-hidden sr-only" for="local_helpdesk_supporter_select">{{#str}} select, core {{/str}}</label>
-<select id="local_helpdesk_supporter_select" class="form-select custom-select" data-region="local_helpdesk-supporter">
+<label class="visually-hidden sr-only" for="local_ai_helpdesk_supporter_select">{{#str}} select, core {{/str}}</label>
+<select id="local_ai_helpdesk_supporter_select" class="form-select custom-select" data-region="local_ai_helpdesk-supporter">
     {{#groups}}
         <optgroup label="{{label}}">
             {{#supporters}}

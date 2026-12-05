@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/forward_button
+    @template local_ai_helpdesk/forward_button
 
     The button next to the title of a discussion that forwards it to the platform support team,
     or takes it back from there.
@@ -30,8 +30,8 @@
         "revoke": false
     }
 }}
-<a href="#" class="btn btn-secondary mx-2 text-nowrap" data-action="local_helpdesk-forward"
+<a href="#" class="btn btn-secondary mx-2 text-nowrap" data-action="local_ai_helpdesk-forward"
     data-discussionid="{{discussionid}}" data-revoke="{{#revoke}}1{{/revoke}}{{^revoke}}0{{/revoke}}">
-    {{#revoke}}{{#str}} issue_revoke, local_helpdesk {{/str}}{{/revoke}}
-    {{^revoke}}{{#str}} issue_assign_nextlevel, local_helpdesk {{/str}}{{/revoke}}
+    {{#revoke}}{{#str}} issue_revoke, local_ai_helpdesk {{/str}}{{/revoke}}
+    {{^revoke}}{{#str}} issue_assign_nextlevel, local_ai_helpdesk {{/str}}{{/revoke}}
 </a>

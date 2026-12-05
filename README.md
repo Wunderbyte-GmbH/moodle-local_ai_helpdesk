@@ -1,4 +1,4 @@
-# Helpdesk (local_helpdesk)
+# AI Helpdesk (local_ai_helpdesk)
 
 Helpdesk turns Moodle forums into a support desk with up to three support levels. People ask for
 help from any page with a help button in the navigation bar, optionally with a screenshot. The request
@@ -39,11 +39,11 @@ Helpdesk is free software. It needs no licence key, no subscription and no exter
 Install it like any other Moodle plugin:
 
 * **From the Moodle plugins directory:** *Site administration > Plugins > Install plugins*, search for
-  "Helpdesk", or download the ZIP file from https://moodle.org/plugins/local_helpdesk and upload it there.
-* **With git:** clone the repository into `local/helpdesk` of your Moodle installation:
+  "AI Helpdesk", or download the ZIP file from https://moodle.org/plugins/local_ai_helpdesk and upload it there.
+* **With git:** clone the repository into `local/ai_helpdesk` of your Moodle installation:
 
   ```
-  git clone https://github.com/Wunderbyte-GmbH/moodle-local_helpdesk.git local/helpdesk
+  git clone https://github.com/Wunderbyte-GmbH/moodle-local_ai_helpdesk.git local/ai_helpdesk
   ```
 
   Then open *Site administration > Notifications*, or run `php admin/cli/upgrade.php`.
@@ -91,7 +91,7 @@ support*, press *Assign first level support* and pick the people who answer the 
 
 ![First level support of a course](doc/coursesupporters.png)
 
-* Who may assign: everybody with the capability `local/helpdesk:assignsupporters` in the course, by default
+* Who may assign: everybody with the capability `local/ai_helpdesk:assignsupporters` in the course, by default
   managers and teachers.
 * Who can be assigned: people enrolled in the course who may start discussions in the forum and see hidden
   activities, which by default means the teaching staff of that course and not its students.
@@ -139,7 +139,7 @@ The address of the page is sent along automatically.
 ![The request form](doc/help-modal.png)
 
 People with access to no support forum send their request by e-mail to the support contact of the site
-instead. People with the capability `local/helpdesk:canforward2ndlevel` (by default teachers) can send a
+instead. People with the capability `local/ai_helpdesk:canforward2ndlevel` (by default teachers) can send a
 request to the platform team straight away.
 
 ### First level: answering in the course
@@ -173,8 +173,8 @@ first level and the person who asked. The first level can forward it again if ne
 
 | Capability | Default | Meaning |
 | --- | --- | --- |
-| `local/helpdesk:assignsupporters` | Manager, teacher | Assign the first level support of a course. |
-| `local/helpdesk:canforward2ndlevel` | Teacher | Forward a request to the platform team. |
+| `local/ai_helpdesk:assignsupporters` | Manager, teacher | Assign the first level support of a course. |
+| `local/ai_helpdesk:canforward2ndlevel` | Teacher | Forward a request to the platform team. |
 
 ## Privacy
 
@@ -187,12 +187,12 @@ forum posts and are handled by the privacy provider of the forum.
 Helpdesk works the same way as local_edusupport. To move an existing site over:
 
 1. Upgrade local_edusupport to version 2.8.0 or later.
-2. Install local_helpdesk next to it. Do not configure any support forum in Helpdesk yet: the migration keeps
+2. Install local_ai_helpdesk next to it. Do not configure any support forum in Helpdesk yet: the migration keeps
    the record ids and only runs while Helpdesk is empty.
 3. Open *Site administration > Plugins > Local plugins > Migrate from eduSupport*. The
    page first shows how many records will be taken over, nothing is changed before you confirm. On large sites
-   you can use the command line instead: `php local/helpdesk/cli/migrate_edusupport.php` (dry run) and
-   `php local/helpdesk/cli/migrate_edusupport.php --run`.
+   you can use the command line instead: `php local/ai_helpdesk/cli/migrate_edusupport.php` (dry run) and
+   `php local/ai_helpdesk/cli/migrate_edusupport.php --run`.
 4. Check the issues in Helpdesk, then uninstall local_edusupport.
 
 What is taken over: support forums, issues, supporters, subscriptions, all settings, waiting reminders and
@@ -206,7 +206,7 @@ sent keep their reference to local_edusupport.
 
 ## Support and development
 
-* Issues and feature requests: https://github.com/Wunderbyte-GmbH/moodle-local_helpdesk/issues
+* Issues and feature requests: https://github.com/Wunderbyte-GmbH/moodle-local_ai_helpdesk/issues
 * Maintained by [Wunderbyte GmbH](https://www.wunderbyte.at). Originally developed as local_edusupport by
   Digital Education Society and the Center for Learningmanagement.
 

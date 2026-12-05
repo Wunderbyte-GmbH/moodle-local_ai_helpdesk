@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/prepageenabled
+    @template local_ai_helpdesk/prepageenabled
 
     A page shown before the support form, with buttons to switch between the two.
 
@@ -29,13 +29,13 @@
         "form": "<form method=\"post\" action=\"#\"><p>The support form</p></form>"
     }
 }}
-<div data-region="local_helpdesk-prepagecontainer">
-    <div id="helpdesk-prepage" data-region="local_helpdesk-prepage">
+<div data-region="local_ai_helpdesk-prepagecontainer">
+    <div id="helpdesk-prepage" data-region="local_ai_helpdesk-prepage">
         {{{prepage}}}
-        <a href="#" role="button" class="btn btn-primary mt-2" data-action="local_helpdesk-toggleprepage">{{#str}} continue {{/str}}</a>
+        <a href="#" role="button" class="btn btn-primary mt-2" data-action="local_ai_helpdesk-toggleprepage">{{#str}} continue {{/str}}</a>
     </div>
-    <div id="helpdesk-form" class="d-none" data-region="local_helpdesk-form">
+    <div id="helpdesk-form" class="d-none" data-region="local_ai_helpdesk-form">
         {{{form}}}
-        <a href="#" role="button" class="btn btn-secondary" data-action="local_helpdesk-toggleprepage">{{#str}} back {{/str}}</a>
+        <a href="#" role="button" class="btn btn-secondary" data-action="local_ai_helpdesk-toggleprepage">{{#str}} back {{/str}}</a>
     </div>
 </div>

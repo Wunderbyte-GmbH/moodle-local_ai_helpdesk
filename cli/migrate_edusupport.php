@@ -17,12 +17,12 @@
 /**
  * Take over the data of a local_edusupport installation from the command line.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use local_helpdesk\local\migration\edusupport_migrator;
+use local_ai_helpdesk\local\migration\edusupport_migrator;
 
 define('CLI_SCRIPT', true);
 
@@ -36,7 +36,7 @@ if ($unrecognized) {
 }
 
 if ($options['help']) {
-    cli_writeln("Take over the data of local_edusupport into local_helpdesk.
+    cli_writeln("Take over the data of local_edusupport into local_ai_helpdesk.
 
 Without --run only the number of records that would be migrated is shown.
 
@@ -45,23 +45,23 @@ Options:
 -h, --help      Print out this help.
 
 Example:
-\$ sudo -u www-data /usr/bin/php local/helpdesk/cli/migrate_edusupport.php --run");
+\$ sudo -u www-data /usr/bin/php local/ai_helpdesk/cli/migrate_edusupport.php --run");
     exit(0);
 }
 
 foreach (edusupport_migrator::get_summary() as $identifier => $count) {
-    cli_writeln(str_pad($count, 10, ' ', STR_PAD_LEFT) . '  ' . get_string($identifier, 'local_helpdesk'));
+    cli_writeln(str_pad($count, 10, ' ', STR_PAD_LEFT) . '  ' . get_string($identifier, 'local_ai_helpdesk'));
 }
 
 if ($blocker = edusupport_migrator::get_blocker()) {
-    cli_error(get_string($blocker, 'local_helpdesk'));
+    cli_error(get_string($blocker, 'local_ai_helpdesk'));
 }
 
 if (!$options['run']) {
-    cli_writeln(get_string('migrate:clidryrun', 'local_helpdesk'));
+    cli_writeln(get_string('migrate:clidryrun', 'local_ai_helpdesk'));
     exit(0);
 }
 
 $migrated = edusupport_migrator::migrate();
-cli_writeln(get_string('migrate:done', 'local_helpdesk', array_sum($migrated)));
-cli_writeln(get_string('migrate:uninstallhint', 'local_helpdesk'));
+cli_writeln(get_string('migrate:done', 'local_ai_helpdesk', array_sum($migrated)));
+cli_writeln(get_string('migrate:uninstallhint', 'local_ai_helpdesk'));

@@ -17,13 +17,13 @@
 /**
  * Web service to file a support request.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\external;
+namespace local_ai_helpdesk\external;
 
 use completion_info;
 use context_module;
@@ -35,19 +35,19 @@ use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 use core_user;
-use local_helpdesk\guest_supportuser;
-use local_helpdesk\task\send_mail;
+use local_ai_helpdesk\guest_supportuser;
+use local_ai_helpdesk\task\send_mail;
 use moodle_exception;
 use moodle_url;
 use stdClass;
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\supporter\course_support;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\supporter\course_support;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
  * Web service to file a support request.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2019 Digital Education Society (http://www.dibig.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -107,11 +107,11 @@ class create_issue extends external_api {
         require_once($CFG->dirroot . '/mod/forum/lib.php');
 
         // Counted per person, or per address for somebody who is not logged in.
-        \local_helpdesk\local\rate_limiter::register_ticket();
+        \local_ai_helpdesk\local\rate_limiter::register_ticket();
 
-        $subjectprefixenabled = get_config('local_helpdesk', 'predefined_subjects_prefix');
+        $subjectprefixenabled = get_config('local_ai_helpdesk', 'predefined_subjects_prefix');
         $guestmodeenabled = false;
-        $guestmode = get_config('local_helpdesk', 'guestmodeenabled');
+        $guestmode = get_config('local_ai_helpdesk', 'guestmodeenabled');
         if ($guestmode && isset($guestmail) && (isguestuser() || !isloggedin())) {
             $guestuser = new guest_supportuser();
             $user = $guestuser->get_support_guestuser();
@@ -134,14 +134,14 @@ class create_issue extends external_api {
         ];
         // Whether the person filing the request gets to see who is going to look after it.
         // Somebody who is not logged in never does: the names would be there for everybody to collect.
-        $showresponsibles = !empty(get_config('local_helpdesk', 'showresponsibles')) && !$guestmodeenabled;
+        $showresponsibles = !empty(get_config('local_ai_helpdesk', 'showresponsibles')) && !$guestmodeenabled;
 
         // Anything can be sent in place of a screenshot, so have a look before anything is created.
         $screenshot = null;
         if (!empty($params['image'])) {
-            $screenshot = new \local_helpdesk\local\screenshot($params['image'], $params['screenshotname']);
+            $screenshot = new \local_ai_helpdesk\local\screenshot($params['image'], $params['screenshotname']);
         }
-        if (!empty(get_config('local_helpdesk', 'trackhost'))) {
+        if (!empty(get_config('local_ai_helpdesk', 'trackhost'))) {
             $params['webhost'] = gethostname();
         }
         $params['description'] = nl2br($params['description']);
@@ -168,7 +168,7 @@ class create_issue extends external_api {
             // The description is whatever HTML the caller sent, and the mail goes out under the
             // name of the site. Cleaned like any text a user wrote before it is shown.
             $messagehtml = format_text(
-                $OUTPUT->render_from_template("local_helpdesk/issue_template", $params),
+                $OUTPUT->render_from_template("local_ai_helpdesk/issue_template", $params),
                 FORMAT_HTML,
                 ['context' => context_system::instance()]
             );
@@ -241,8 +241,8 @@ class create_issue extends external_api {
 
                 // Create group for user id firstlvlgroupmode is active.
                 if (
-                    get_config('local_helpdesk', 'firstlvlgroupmode') &&
-                        get_config('local_helpdesk', 'customfieldname')
+                    get_config('local_ai_helpdesk', 'firstlvlgroupmode') &&
+                        get_config('local_ai_helpdesk', 'customfieldname')
                 ) {
                     require_once("$CFG->dirroot/group/lib.php");
                     $groupname = fullname($user) . ' (' . $user->id . '-coursesupport)';
@@ -300,7 +300,7 @@ class create_issue extends external_api {
                 $thresholdwarning = forum_check_throttling($forum, $cm);
                 forum_check_blocking_threshold($thresholdwarning);
 
-                $message = $OUTPUT->render_from_template("local_helpdesk/issue_template", $params);
+                $message = $OUTPUT->render_from_template("local_ai_helpdesk/issue_template", $params);
 
                 // Create the discussion.
                 $discussion = new stdClass();
@@ -320,7 +320,7 @@ class create_issue extends external_api {
                     $discussion->name = $discussion->subject;
                 }
                 if ($subjectprefixenabled) {
-                    $discussion->subject = get_string('subject_prefix', 'local_helpdesk') . " " . $discussion->subject;
+                    $discussion->subject = get_string('subject_prefix', 'local_ai_helpdesk') . " " . $discussion->subject;
                     $discussion->name = $discussion->subject;
                 }
 
@@ -340,7 +340,7 @@ class create_issue extends external_api {
 
                     if ($guestmodeenabled) {
                         // The title shows the address to the supporters; the answers go to this one.
-                        \local_helpdesk\local\guest_ticket::set_email($discussionid, $params['guestmail']);
+                        \local_ai_helpdesk\local\guest_ticket::set_email($discussionid, $params['guestmail']);
                     }
 
                     if ($screenshot) {
@@ -381,10 +381,10 @@ class create_issue extends external_api {
                     $a->wwwroot = $CFG->wwwroot;
                     $a->cmid = $cm->id;
                     $a->sitename = $SITE->fullname;
-                    $subject = get_string('issuereceived:subject', 'local_helpdesk');
-                    $mailhtml = get_string('issuereceived', 'local_helpdesk', $a);
+                    $subject = get_string('issuereceived:subject', 'local_ai_helpdesk');
+                    $mailhtml = get_string('issuereceived', 'local_ai_helpdesk', $a);
                     $mailtext = format_text($mailhtml, FORMAT_PLAIN);
-                    if (get_config('local_helpdesk', 'sendrequestreceived')) {
+                    if (get_config('local_ai_helpdesk', 'sendrequestreceived')) {
                         // Queued, so that a slow mail server does not hold up the answer to the browser.
                         send_mail::queue($user, $user, $subject, $mailtext, $mailhtml);
                     }
@@ -401,7 +401,7 @@ class create_issue extends external_api {
                     }
 
                     // Set the forum post as already mailed if the original request should not be sent to user.
-                    $sendemail = get_config('local_helpdesk', 'sendoriginalrequest');
+                    $sendemail = get_config('local_ai_helpdesk', 'sendoriginalrequest');
                     if (!$sendemail) {
                         $discussion = $DB->get_record('forum_discussions', ['id' => $discussionid]);
                         $DB->set_field('forum_posts', 'mailed', 1, ['id' => $discussion->firstpost]);
@@ -416,11 +416,11 @@ class create_issue extends external_api {
                         $keyvaluepair->key = 'accountmanager';
                         $keyvaluepair->value = $params['accountmanager'];
                     }
-                    if ($postto2ndlevel && get_config('local_helpdesk', 'firstlvlgroupmode')) {
+                    if ($postto2ndlevel && get_config('local_ai_helpdesk', 'firstlvlgroupmode')) {
                         issue_manager::forward_to_second_level($discussion->id, $keyvaluepair);
                     } else if ($canpostto2ndlevel && !empty($postto2ndlevel)) {
                         issue_manager::forward_to_second_level($discussion->id, $keyvaluepair);
-                    } else if (get_config('local_helpdesk', 'auto2ndlvl')) {
+                    } else if (get_config('local_ai_helpdesk', 'auto2ndlvl')) {
                         issue_manager::forward_to_second_level($discussion->id, $keyvaluepair);
                     } else if (empty(course_support::get_members($forum->course))) {
                         // Nobody supports this course, which is how a small organisation
@@ -432,7 +432,7 @@ class create_issue extends external_api {
                         // Post answer containing the reponsibles, unless that was turned off.
                         if ($showresponsibles) {
                             $responsibles = [];
-                            if (!get_config('local_helpdesk', 'firstlvlgroupmode')) {
+                            if (!get_config('local_ai_helpdesk', 'firstlvlgroupmode')) {
                                 foreach ($supporters as $supporter) {
                                     $responsibles[] = \html_writer::link(
                                         new \moodle_url('/user/profile.php', ['id' => $supporter->id]),
@@ -443,10 +443,10 @@ class create_issue extends external_api {
                             }
                             $forum = $DB->get_record('forum', ['id' => $discussion->forum]);
 
-                            $subject = get_string('issue_responsibles:subject', 'local_helpdesk');
+                            $subject = get_string('issue_responsibles:subject', 'local_ai_helpdesk');
                             $messagebody = get_string(
                                 'issue_responsibles:post',
-                                'local_helpdesk',
+                                'local_ai_helpdesk',
                                 [
                                     'responsibles' => implode(', ', $responsibles),
                                     'sitename' => $SITE->fullname,
@@ -460,14 +460,14 @@ class create_issue extends external_api {
                                 $messagebody,
                                 $subject,
                                 // Only send mail if setting is turned on!
-                                get_config('local_helpdesk', 'sendsupporterassignments')
+                                get_config('local_ai_helpdesk', 'sendsupporterassignments')
                             );
                         }
                         // In any case, we want to inform the supporters.
                         foreach ($supporters as $supporter) {
                             // In any case, send e-mail to the dedicated supporter.
-                            $issueurl = (new moodle_url('/local/helpdesk/issue.php?d=' . $discussion->id))->out(false);
-                            $posthtml = get_string('issue:assigned', 'local_helpdesk') . " " . $discussion->name . " $issueurl";
+                            $issueurl = (new moodle_url('/local/ai_helpdesk/issue.php?d=' . $discussion->id))->out(false);
+                            $posthtml = get_string('issue:assigned', 'local_ai_helpdesk') . " " . $discussion->name . " $issueurl";
                             $postsubject = $discussion->name;
                             $msg = new message();
                             $touser = $DB->get_record('user', ['id' => $supporter->id]);
@@ -480,9 +480,9 @@ class create_issue extends external_api {
                             $msg->smallmessage = $postsubject;
                             $msg->contexturl = $issueurl; // A relevant URL for the notification.
                             // Link title explaining where users get to for the contexturl.
-                            $msg->contexturlname = get_string('issue', 'local_helpdesk');
+                            $msg->contexturlname = get_string('issue', 'local_ai_helpdesk');
                             $msg->name = 'helpdesk_issue';
-                            $msg->component = 'local_helpdesk';
+                            $msg->component = 'local_ai_helpdesk';
                             $msg->notification = 1;
                             message_send($msg);
                         }

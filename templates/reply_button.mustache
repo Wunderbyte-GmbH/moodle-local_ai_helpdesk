@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_helpdesk/reply_button
+    @template local_ai_helpdesk/reply_button
 
     The reply link of a post on the issue page, which keeps the reply inside the helpdesk.
 
@@ -26,7 +26,7 @@
     Example context (json):
     {
         "postid": 34,
-        "url": "https://example.com/local/helpdesk/issue.php?discussion=12&replyto=34#mformforum"
+        "url": "https://example.com/local/ai_helpdesk/issue.php?discussion=12&replyto=34#mformforum"
     }
 }}
 <a href="{{url}}" class="btn btn-link reply-{{postid}}" data-region="post-action">{{#str}} reply, forum {{/str}}</a>

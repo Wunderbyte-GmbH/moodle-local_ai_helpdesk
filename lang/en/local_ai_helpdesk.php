@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * English strings for local_helpdesk.
+ * English strings for local_ai_helpdesk.
  *
- * @package   local_helpdesk
+ * @package   local_ai_helpdesk
  * @copyright 2018 Digital Education Society (http://www.dibig.at)
  * @author    Robert Schrenk
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -184,7 +184,7 @@ $string['overview'] = 'All support users';
 $string['overview:description'] = 'Everybody who supports something on this platform: first level is assigned per course, second level is the platform wide team.';
 $string['phonefield'] = 'disable phone field';
 $string['phonefield:description'] = 'Deactivate phone field in the form for creating issues';
-$string['pluginname'] = 'Helpdesk';
+$string['pluginname'] = 'AI Helpdesk';
 $string['possiblemanagers'] = 'Possible managers';
 $string['postmailinfolink'] = 'This is a copy of a message posted in {$a->coursename}.
 

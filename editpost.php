@@ -17,7 +17,7 @@
 /**
  * Edit a post belonging to a support issue.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -26,9 +26,9 @@
 require_once('../../config.php');
 require_once($CFG->dirroot . '/mod/forum/lib.php');
 
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\supporter\platform_team;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\registry;
 
 // We fake a forum discussion here.
 // This code is mainly taken from /mod/forum/discuss.php.
@@ -38,7 +38,7 @@ $discussionid = $discussion ?: $d;
 
 $edit   = required_param('edit', PARAM_INT);
 
-$url = new moodle_url('/local/helpdesk/editpost.php', ['discussion' => $discussionid, 'edit' => $edit]);
+$url = new moodle_url('/local/ai_helpdesk/editpost.php', ['discussion' => $discussionid, 'edit' => $edit]);
 $PAGE->set_url($url);
 
 $context = \context_system::instance();
@@ -60,8 +60,8 @@ $editable = platform_team::is_member()
 if (!$editable) {
     echo $OUTPUT->header();
     $tocmurl = new moodle_url('/course/view.php', ['id' => $discussion->course]);
-    echo $OUTPUT->render_from_template('local_helpdesk/alert', [
-        'content' => get_string('missing_permission', 'local_helpdesk'),
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/alert', [
+        'content' => get_string('missing_permission', 'local_ai_helpdesk'),
         'type' => 'danger',
         'url' => $tocmurl->__toString(),
     ]);
@@ -106,7 +106,7 @@ if (!$editable) {
     $post = $DB->get_record('forum_posts', ['id' => $edit]);
 
     $thresholdwarning = forum_check_throttling($vforum, $cm);
-    $mformpost = new \local_helpdesk\form\post_form($CFG->wwwroot . '/local/helpdesk/editpost.php?d=' .
+    $mformpost = new \local_ai_helpdesk\form\post_form($CFG->wwwroot . '/local/ai_helpdesk/editpost.php?d=' .
         $discussionid . '&edit=' . $edit, [
             'course' => $course,
             'cm' => $cm,
@@ -138,7 +138,7 @@ if (!$editable) {
         'mod_forum',
         'attachment',
         $post->id,
-        \local_helpdesk\form\post_form::attachment_options($forum)
+        \local_ai_helpdesk\form\post_form::attachment_options($forum)
     );
 
     $draftideditor = file_get_submitted_draft_itemid('message');
@@ -148,7 +148,7 @@ if (!$editable) {
         'mod_forum',
         'post',
         $post->id,
-        \local_helpdesk\form\post_form::editor_options($modcontext, $post->id),
+        \local_ai_helpdesk\form\post_form::editor_options($modcontext, $post->id),
         $post->message
     );
     $mformpost->set_data(
@@ -178,7 +178,7 @@ if (!$editable) {
         + (isset($discussion->id) ? ['discussion' => $discussion->id] : [])
     );
     if ($mformpost->is_cancelled()) {
-        redirect($CFG->wwwroot . '/local/helpdesk/issue.php?d=' . $discussion->id);
+        redirect($CFG->wwwroot . '/local/ai_helpdesk/issue.php?d=' . $discussion->id);
     } else if ($fromform = $mformpost->get_data()) {
         if (empty($SESSION->fromurl)) {
             $errordestination = $PAGE->url->__toString();
@@ -204,7 +204,7 @@ if (!$editable) {
             'mod_forum',
             'attachment',
             $post->id,
-            \local_helpdesk\form\post_form::editor_options($modcontext, $post->id)
+            \local_ai_helpdesk\form\post_form::editor_options($modcontext, $post->id)
         );
         file_save_draft_area_files(
             $fromform->attachments,
@@ -212,7 +212,7 @@ if (!$editable) {
             'mod_forum',
             'post',
             $post->id,
-            \local_helpdesk\form\post_form::editor_options($modcontext, $post->id)
+            \local_ai_helpdesk\form\post_form::editor_options($modcontext, $post->id)
         );
 
         forum_trigger_post_updated_event($post, $discussion, $modcontext, $forum);
@@ -224,7 +224,7 @@ if (!$editable) {
             $message = get_string("editedpostupdated", "forum", fullname($realuser));
         }
 
-        $discussionurl = $CFG->wwwroot . '/local/helpdesk/issue.php?d=' . $discussionid;
+        $discussionurl = $CFG->wwwroot . '/local/ai_helpdesk/issue.php?d=' . $discussionid;
 
         redirect(
             $discussionurl,

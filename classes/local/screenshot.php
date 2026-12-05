@@ -17,12 +17,12 @@
 /**
  * The screenshot that comes with a ticket.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local;
+namespace local_ai_helpdesk\local;
 
 use moodle_exception;
 
@@ -32,7 +32,7 @@ use moodle_exception;
  * The web service can be called without the form, and without logging in, so nothing the form
  * promises about the upload holds here.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -62,18 +62,18 @@ class screenshot {
         $maxbytes = min(self::MAXBYTES, get_max_upload_file_size($CFG->maxbytes ?? 0) ?: self::MAXBYTES);
         // Base64 needs four characters for three bytes, so this can be told before decoding.
         if (strlen($dataurl) > $maxbytes * 4 / 3 + 100) {
-            throw new moodle_exception('screenshot:toobig', 'local_helpdesk', '', display_size($maxbytes));
+            throw new moodle_exception('screenshot:toobig', 'local_ai_helpdesk', '', display_size($maxbytes));
         }
         if (!preg_match('#^data:image/[a-z0-9.+-]+;base64,#i', $dataurl, $matches)) {
-            throw new moodle_exception('screenshot:invalid', 'local_helpdesk');
+            throw new moodle_exception('screenshot:invalid', 'local_ai_helpdesk');
         }
         $content = base64_decode(substr($dataurl, strlen($matches[0])), true);
         $info = $content === false ? false : @getimagesizefromstring($content);
         if (!$info || !isset(self::TYPES[$info[2]])) {
-            throw new moodle_exception('screenshot:invalid', 'local_helpdesk');
+            throw new moodle_exception('screenshot:invalid', 'local_ai_helpdesk');
         }
         if (strlen($content) > $maxbytes) {
-            throw new moodle_exception('screenshot:toobig', 'local_helpdesk', '', display_size($maxbytes));
+            throw new moodle_exception('screenshot:toobig', 'local_ai_helpdesk', '', display_size($maxbytes));
         }
 
         $this->content = $content;
@@ -98,7 +98,7 @@ class screenshot {
      * @return string the path.
      */
     public function write_tempfile(bool $keep = false): string {
-        $dir = $keep ? make_temp_directory('local_helpdesk') : make_request_directory();
+        $dir = $keep ? make_temp_directory('local_ai_helpdesk') : make_request_directory();
         $path = $dir . '/' . random_string(32);
         file_put_contents($path, $this->content);
         return $path;

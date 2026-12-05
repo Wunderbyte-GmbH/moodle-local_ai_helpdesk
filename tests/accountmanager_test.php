@@ -17,24 +17,24 @@
 /**
  * Tests for the account managers.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
 
 /**
  * Tests for the account managers.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\accountmanager
+ * @covers     \local_ai_helpdesk\accountmanager
  */
 final class accountmanager_test extends advanced_testcase {
     /**
@@ -81,11 +81,11 @@ final class accountmanager_test extends advanced_testcase {
      */
     public function test_delete_account_manager(): void {
         $this->resetAfterTest(true);
-        set_config('accountmanagers', '3,14,15', 'local_helpdesk');
+        set_config('accountmanagers', '3,14,15', 'local_ai_helpdesk');
 
         accountmanager::delete_account_manager(14);
         accountmanager::delete_account_manager(92);
 
-        $this->assertSame('3,15', get_config('local_helpdesk', 'accountmanagers'));
+        $this->assertSame('3,15', get_config('local_ai_helpdesk', 'accountmanagers'));
     }
 }

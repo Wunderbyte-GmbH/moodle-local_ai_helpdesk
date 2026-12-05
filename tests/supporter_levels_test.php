@@ -17,48 +17,48 @@
 /**
  * Tests for the separation of first and second level support.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk;
+namespace local_ai_helpdesk;
 
 use advanced_testcase;
 use stdClass;
-use local_helpdesk\local\issue\issue_manager;
-use local_helpdesk\local\issue\subscriptions;
-use local_helpdesk\local\supporter\course_support;
-use local_helpdesk\local\supporter\platform_team;
-use local_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\issue\subscriptions;
+use local_ai_helpdesk\local\supporter\course_support;
+use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\registry;
 
 /**
  * Tests for the separation of first and second level support.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @category   test
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_helpdesk\local\supporter\course_support::get_members
- * @covers     \local_helpdesk\local\supporter\platform_team::get_members
- * @covers     \local_helpdesk\local\supporter\course_support::is_member
- * @covers     \local_helpdesk\local\supporter\platform_team::is_member
- * @covers     \local_helpdesk\local\supporter\course_support::get_assignable_users
- * @covers     \local_helpdesk\local\supporter\course_support::get_users_of_forum
- * @covers     \local_helpdesk\local\supporter\course_support::can_assign
- * @covers     \local_helpdesk\local\supporter\course_support::assign
- * @covers     \local_helpdesk\event\supportuser_deleted
- * @covers     \local_helpdesk\local\supportforum\registry::sync_roles
- * @covers     \local_helpdesk\local\issue\issue_manager::forward_to_second_level
- * @covers     \local_helpdesk\local\issue\subscriptions::add
- * @covers     \local_helpdesk\local\issue\issue_manager::validate_supporter_assignment
+ * @covers     \local_ai_helpdesk\local\supporter\course_support::get_members
+ * @covers     \local_ai_helpdesk\local\supporter\platform_team::get_members
+ * @covers     \local_ai_helpdesk\local\supporter\course_support::is_member
+ * @covers     \local_ai_helpdesk\local\supporter\platform_team::is_member
+ * @covers     \local_ai_helpdesk\local\supporter\course_support::get_assignable_users
+ * @covers     \local_ai_helpdesk\local\supporter\course_support::get_users_of_forum
+ * @covers     \local_ai_helpdesk\local\supporter\course_support::can_assign
+ * @covers     \local_ai_helpdesk\local\supporter\course_support::assign
+ * @covers     \local_ai_helpdesk\event\supportuser_deleted
+ * @covers     \local_ai_helpdesk\local\supportforum\registry::sync_roles
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::forward_to_second_level
+ * @covers     \local_ai_helpdesk\local\issue\subscriptions::add
+ * @covers     \local_ai_helpdesk\local\issue\issue_manager::validate_supporter_assignment
  */
 final class supporter_levels_test extends advanced_testcase {
     /** @var stdClass a course with a support forum. */
     private $course;
 
-    /** @var \local_helpdesk_generator the plugin data generator. */
+    /** @var \local_ai_helpdesk_generator the plugin data generator. */
     private $generator;
 
     /**
@@ -69,7 +69,7 @@ final class supporter_levels_test extends advanced_testcase {
         $this->resetAfterTest(true);
         $this->setAdminUser();
 
-        $this->generator = $this->getDataGenerator()->get_plugin_generator('local_helpdesk');
+        $this->generator = $this->getDataGenerator()->get_plugin_generator('local_ai_helpdesk');
         $this->course = $this->getDataGenerator()->create_course();
     }
 
@@ -289,7 +289,7 @@ final class supporter_levels_test extends advanced_testcase {
 
         subscriptions::add($issue->discussionid, $local->id);
 
-        $this->assertFalse($DB->record_exists('local_helpdesk_subscr', [
+        $this->assertFalse($DB->record_exists('local_ai_helpdesk_subscr', [
             'discussionid' => $issue->discussionid,
             'userid' => $local->id,
         ]));
@@ -315,7 +315,7 @@ final class supporter_levels_test extends advanced_testcase {
 
         $this->assertEquals(
             $platform->id,
-            $DB->get_field('local_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
+            $DB->get_field('local_ai_helpdesk_issues', 'currentsupporter', ['discussionid' => $issue->discussionid])
         );
     }
 
@@ -338,7 +338,7 @@ final class supporter_levels_test extends advanced_testcase {
 
         $cm = get_coursemodule_from_instance('forum', $forum->id);
         $context = \context_module::instance($cm->id);
-        $roleid = get_config('local_helpdesk', 'supportteamrole');
+        $roleid = get_config('local_ai_helpdesk', 'supportteamrole');
 
         foreach ([$platform->id, $local->id] as $userid) {
             $this->assertTrue(
@@ -463,7 +463,7 @@ final class supporter_levels_test extends advanced_testcase {
 
         $cm = get_coursemodule_from_instance('forum', $forum->id);
         $context = \context_module::instance($cm->id);
-        $roleid = get_config('local_helpdesk', 'supportteamrole');
+        $roleid = get_config('local_ai_helpdesk', 'supportteamrole');
         $conditions = ['roleid' => $roleid, 'userid' => $supporter->id, 'contextid' => $context->id];
 
         $this->assertTrue($DB->record_exists('role_assignments', $conditions));

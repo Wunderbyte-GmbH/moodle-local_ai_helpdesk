@@ -17,23 +17,23 @@
 /**
  * The forums that serve as support forums: registering them, their protection and their roles.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @author     Robert Schrenk
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local\supportforum;
+namespace local_ai_helpdesk\local\supportforum;
 
-use local_helpdesk\guest_supportuser;
-use local_helpdesk\local\supporter\course_support;
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\guest_supportuser;
+use local_ai_helpdesk\local\supporter\course_support;
+use local_ai_helpdesk\local\supporter\platform_team;
 use stdClass;
 
 /**
  * The forums that serve as support forums: registering them, their protection and their roles.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -47,7 +47,7 @@ class registry {
     public static function get_groups_for_user(int $forumid): array {
         // Store rating if we are permitted to.
         global $CFG, $DB, $USER;
-        $guestmode = get_config('local_helpdesk', 'guestmodeenabled');
+        $guestmode = get_config('local_ai_helpdesk', 'guestmodeenabled');
         if ((empty($USER->id) || isguestuser()) && !$guestmode) {
             return [];
         }
@@ -99,7 +99,7 @@ class registry {
      */
     public static function get_potential_targets(int $userid = 0): array {
         global $DB, $USER;
-        $guestmode = get_config('local_helpdesk', 'guestmodeenabled');
+        $guestmode = get_config('local_ai_helpdesk', 'guestmodeenabled');
         if (empty($userid)) {
             if ($guestmode && (isguestuser() || !isloggedin())) {
                 $guestuser = new guest_supportuser();
@@ -115,7 +115,7 @@ class registry {
         if (!empty($courseids)) {
             [$insql, $inparams] = $DB->get_in_or_equal($courseids);
             $sql = " SELECT f.id,f.name,f.course
-                        FROM {local_helpdesk} be, {forum} f, {course} c
+                        FROM {local_ai_helpdesk} be, {forum} f, {course} c
                         WHERE f.course=c.id
                             AND be.forumid=f.id
                             AND c.id $insql
@@ -136,7 +136,7 @@ class registry {
 
                 if ($cm->uservisible && has_capability('mod/forum:startdiscussion', $fctx, $userid)) {
                     $forum->name = $course->fullname . $delimiter . $forum->name;
-                    $forum->postto2ndlevel = has_capability('local/helpdesk:canforward2ndlevel', $coursecontext, $userid);
+                    $forum->postto2ndlevel = has_capability('local/ai_helpdesk:canforward2ndlevel', $coursecontext, $userid);
                     $forum->potentialgroups = self::get_groups_for_user($forum->id);
                     $forums[$forum->id] = $forum;
                 }
@@ -153,7 +153,7 @@ class registry {
      */
     public static function is_supportforum(int $forumid): bool {
         global $DB;
-        $chk = $DB->get_record('local_helpdesk', ['forumid' => $forumid]);
+        $chk = $DB->get_record('local_ai_helpdesk', ['forumid' => $forumid]);
         return !empty($chk->id);
     }
 
@@ -165,7 +165,7 @@ class registry {
      */
     public static function disable_in_course(int $courseid): void {
         global $DB;
-        foreach ($DB->get_fieldset('local_helpdesk', 'forumid', ['courseid' => $courseid]) as $forumid) {
+        foreach ($DB->get_fieldset('local_ai_helpdesk', 'forumid', ['courseid' => $courseid]) as $forumid) {
             self::disable($forumid);
         }
     }
@@ -207,10 +207,10 @@ class registry {
      */
     public static function disable(int $forumid): void {
         global $DB;
-        $DB->delete_records('local_helpdesk', ['forumid' => $forumid]);
+        $DB->delete_records('local_ai_helpdesk', ['forumid' => $forumid]);
         self::set_protection($forumid, false);
         self::sync_roles($forumid);
-        $centralforum = get_config('local_helpdesk', 'centralforum');
+        $centralforum = get_config('local_ai_helpdesk', 'centralforum');
         if ($forumid == $centralforum) {
             self::disable_central();
         }
@@ -225,7 +225,7 @@ class registry {
         if (!is_siteadmin()) {
             return;
         }
-        set_config('centralforum', 0, 'local_helpdesk');
+        set_config('centralforum', 0, 'local_ai_helpdesk');
     }
 
     /**
@@ -241,7 +241,7 @@ class registry {
             return null;
         }
 
-        $supportforum = $DB->get_record('local_helpdesk', ['forumid' => $forumid]);
+        $supportforum = $DB->get_record('local_ai_helpdesk', ['forumid' => $forumid]);
         if (empty($supportforum->id)) {
             $course = $DB->get_record('course', ['id' => $forum->course]);
             $supportforum = (object) [
@@ -250,7 +250,7 @@ class registry {
                 'forumid' => $forum->id,
                 'dedicatedsupporter' => 0,
             ];
-            $supportforum->id = $DB->insert_record('local_helpdesk', $supportforum);
+            $supportforum->id = $DB->insert_record('local_ai_helpdesk', $supportforum);
         }
 
         self::set_protection($forumid, true);
@@ -274,9 +274,9 @@ class registry {
             return false;
         }
 
-        $supportforum = $DB->get_record('local_helpdesk', ['forumid' => $forumid]);
+        $supportforum = $DB->get_record('local_ai_helpdesk', ['forumid' => $forumid]);
         if (!empty($supportforum->id)) {
-            set_config('centralforum', $forum->id, 'local_helpdesk');
+            set_config('centralforum', $forum->id, 'local_ai_helpdesk');
             return true;
         }
         return false;
@@ -344,7 +344,7 @@ class registry {
         global $DB;
         if (empty($forumid)) {
             // We have to re-sync all supportforums.
-            $forums = $DB->get_records('local_helpdesk', []);
+            $forums = $DB->get_records('local_ai_helpdesk', []);
             foreach ($forums as $forum) {
                 self::sync_roles($forum->forumid);
             }
@@ -358,7 +358,7 @@ class registry {
             $cm = \get_coursemodule_from_instance('forum', $forumid, $forum->course, false, MUST_EXIST);
             $ctx = \context_module::instance($cm->id);
 
-            $roleid = get_config('local_helpdesk', 'supportteamrole');
+            $roleid = get_config('local_ai_helpdesk', 'supportteamrole');
 
             // Get all users that currently have the supporter-role.
             $sql = "SELECT userid FROM {role_assignments} WHERE roleid=? AND contextid=?";
@@ -382,7 +382,7 @@ class registry {
             if ($issupportforum) {
                 // Assign all current supportteam users.
                 $sql = "SELECT les.*
-                        FROM {local_helpdesk_supporters} les
+                        FROM {local_ai_helpdesk_supporters} les
                         JOIN {user} u
                         ON u.id = les.userid
                         WHERE (les.courseid=? OR les.courseid=?)
@@ -409,12 +409,12 @@ class registry {
         }
         global $DB;
         if ($userid == -1) {
-            $DB->set_field('local_helpdesk', 'dedicatedsupporter', -1, ['forumid' => $forumid]);
+            $DB->set_field('local_ai_helpdesk', 'dedicatedsupporter', -1, ['forumid' => $forumid]);
         } else {
             if (!platform_team::is_member($userid)) {
                 return false;
             }
-            $DB->set_field('local_helpdesk', 'dedicatedsupporter', $userid, ['forumid' => $forumid]);
+            $DB->set_field('local_ai_helpdesk', 'dedicatedsupporter', $userid, ['forumid' => $forumid]);
         }
         return true;
     }

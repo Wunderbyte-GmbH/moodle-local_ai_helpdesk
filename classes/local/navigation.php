@@ -17,15 +17,15 @@
 /**
  * The navigation nodes of the helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_helpdesk\local;
+namespace local_ai_helpdesk\local;
 
-use local_helpdesk\local\supporter\course_support;
-use local_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supporter\course_support;
+use local_ai_helpdesk\local\supporter\platform_team;
 use moodle_url;
 use navigation_node;
 use pix_icon;
@@ -34,7 +34,7 @@ use stdClass;
 /**
  * The navigation nodes of the helpdesk.
  *
- * @package    local_helpdesk
+ * @package    local_ai_helpdesk
  * @copyright  2020 Center for Learningmanagement (www.lernmanagement.at)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -51,8 +51,8 @@ class navigation {
             return;
         }
         $nodehome = $navigation->get('home') ?: $navigation;
-        $label = get_string('issues', 'local_helpdesk');
-        $link = new moodle_url('/local/helpdesk/issues.php');
+        $label = get_string('issues', 'local_ai_helpdesk');
+        $link = new moodle_url('/local/ai_helpdesk/issues.php');
         $node = $nodehome->add($label, $link, navigation_node::NODETYPE_LEAF, $label, 'helpdeskissues', new pix_icon('docs', ''));
         $node->showinflatnavigation = true;
     }
@@ -71,11 +71,11 @@ class navigation {
     public static function extend_course(navigation_node $parentnode, stdClass $course): void {
         if (course_support::can_assign($course->id)) {
             $node = navigation_node::create(
-                get_string('coursesupporters', 'local_helpdesk'),
-                new moodle_url('/local/helpdesk/coursesupporters.php', ['courseid' => $course->id]),
+                get_string('coursesupporters', 'local_ai_helpdesk'),
+                new moodle_url('/local/ai_helpdesk/coursesupporters.php', ['courseid' => $course->id]),
                 navigation_node::TYPE_SETTING,
                 null,
-                'local_helpdesk_coursesupporters',
+                'local_ai_helpdesk_coursesupporters',
                 new pix_icon('i/users', '')
             );
             $node->set_force_into_more_menu(true);
@@ -84,11 +84,11 @@ class navigation {
 
         if (is_siteadmin()) {
             $node = navigation_node::create(
-                get_string('supportforum:choose', 'local_helpdesk'),
-                new moodle_url('/local/helpdesk/chooseforum.php', ['courseid' => $course->id]),
+                get_string('supportforum:choose', 'local_ai_helpdesk'),
+                new moodle_url('/local/ai_helpdesk/chooseforum.php', ['courseid' => $course->id]),
                 navigation_node::TYPE_SETTING,
                 null,
-                'local_helpdesk_chooseforum',
+                'local_ai_helpdesk_chooseforum',
                 new pix_icon('i/marker', '')
             );
             $node->set_force_into_more_menu(true);
