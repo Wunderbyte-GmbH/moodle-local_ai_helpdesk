@@ -10,8 +10,13 @@ jobs:
       # which runs on tags starting with "v".
       disable_release: true
 
-      # local_ai_helpdesk builds on core forums only and has no plugin dependencies,
-      # so no extra_plugin_runners are needed here.
+      # local_ai_helpdesk has no plugin dependencies. local_wizard is an optional engine
+      # for the AI assistant: install it so that its tests (wizard_engine_test and the
+      # wizard classes in type_declarations_test) run instead of being skipped.
+      # Its main branch is used: its only tag, v1.0.2, is older than 1.0.6, which the tests were written against.
+      extra_plugin_runners: |
+        moodle-plugin-ci add-plugin --branch main Wunderbyte-GmbH/moodle-local_wizard
+
       moodle_branches: "MOODLE_405_STABLE MOODLE_500_STABLE MOODLE_501_STABLE MOODLE_502_STABLE MOODLE_503_STABLE"
       min_php: '8.1'
       # main is the next major release (6.0dev), which the plugin does not claim to support yet.
