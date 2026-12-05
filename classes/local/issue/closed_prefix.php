@@ -72,6 +72,16 @@ class closed_prefix {
     }
 
     /**
+     * Whether a discussion name carries the closed-marker, the current one or one of an earlier version.
+     *
+     * @param string $name the discussion name.
+     * @return bool
+     */
+    public static function is_closed(string $name): bool {
+        return self::strip($name) !== $name;
+    }
+
+    /**
      * Rewrite discussion names that still carry the closed-marker of an earlier version.
      *
      * Only discussions that are registered as an issue are touched.

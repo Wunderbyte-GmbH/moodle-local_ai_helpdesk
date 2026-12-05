@@ -65,3 +65,11 @@ $observers[] = [
     'eventname' => '\core\event\user_deleted',
     'callback' => '\local_ai_helpdesk\observer::user_deleted',
 ];
+
+// The AI assistant answers new requests and follow-up questions in support forums.
+foreach (['\\mod_forum\\event\\discussion_created', '\\mod_forum\\event\\post_created'] as $event) {
+    $observers[] = [
+        'eventname' => $event,
+        'callback' => '\local_ai_helpdesk\local\ai\assistant::observe',
+    ];
+}

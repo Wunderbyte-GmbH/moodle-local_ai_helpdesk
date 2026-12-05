@@ -191,6 +191,46 @@ final class provider_test extends provider_testcase {
     }
 
     /**
+     * Replies of the AI assistant belong to the person who asked and to the reviewer; deleting the person who
+     * asked removes them, deleting the reviewer only the reference.
+     */
+    public function test_ai_replies(): void {
+        global $DB;
+
+        $asker = $this->getDataGenerator()->create_user();
+        $reply = [
+            'discussionid' => $this->issue->discussionid,
+            'postid' => 1,
+            'userid' => $asker->id,
+            'status' => \local_ai_helpdesk\local\ai\reply_status::POSTED,
+            'message' => 'Use the **Forgotten password** link.',
+            'reviewerid' => $this->colleague->id,
+            'timereviewed' => time(),
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ];
+        $DB->insert_record('local_ai_helpdesk_aireplies', $reply);
+        $this->assertCount(1, provider::get_contexts_for_userid($asker->id));
+
+        $this->export_all_data_for_user($asker->id, 'local_ai_helpdesk');
+        $writer = writer::with_context(context_user::instance($asker->id));
+        $replies = $writer->get_data([
+            get_string('pluginname', 'local_ai_helpdesk'),
+            get_string('privacy:export:aireplies', 'local_ai_helpdesk'),
+        ]);
+        $this->assertSame([$reply['message']], array_column($replies->entries, 'message'));
+
+        $context = context_user::instance($this->colleague->id);
+        provider::delete_data_for_user(new approved_contextlist($this->colleague, 'local_ai_helpdesk', [$context->id]));
+        $this->assertEquals(0, $DB->get_field('local_ai_helpdesk_aireplies', 'reviewerid', ['userid' => $asker->id]));
+
+        $context = context_user::instance($asker->id);
+        provider::delete_data_for_user(new approved_contextlist($asker, 'local_ai_helpdesk', [$context->id]));
+        $this->assertFalse($DB->record_exists('local_ai_helpdesk_aireplies', []));
+        $this->assertCount(0, provider::get_contexts_for_userid($asker->id));
+    }
+
+    /**
      * The three ways the privacy API asks for a deletion.
      *
      * @return array

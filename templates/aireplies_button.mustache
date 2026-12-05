@@ -1,0 +1,40 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+{{!
+    @template local_ai_helpdesk/aireplies_button
+
+    The button in the navigation bar to the replies of the AI assistant that wait for review.
+
+    Context variables required for this template:
+    * count How many replies wait.
+    * url The list of them.
+
+    Example context (json):
+    {
+        "count": 2,
+        "url": "https://example.com/local/ai_helpdesk/aireplies.php"
+    }
+}}
+<div class="popover-region popover-region-aireplies collapsed">
+    <a id="helpdesk-aireplies-toggle" class="nav-link position-relative icon-no-margin" href="{{url}}"
+        title="{{#str}} aireplies:count, local_ai_helpdesk, {{count}} {{/str}}">
+        <i class="fa fa-robot fa-fw" aria-hidden="true"></i>
+        <span class="sr-only visually-hidden">{{#str}} aireplies:count, local_ai_helpdesk, {{count}} {{/str}}</span>
+        <span class="badge rounded-pill bg-danger badge-danger count-container">{{count}}</span>
+    </a>
+</div>

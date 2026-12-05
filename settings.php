@@ -122,6 +122,45 @@ if ($hassiteconfig) {
             )
         );
 
+        // The AI assistant that answers requests.
+        $aiproviders = new moodle_url('/admin/settings.php', ['section' => 'aiprovider']);
+        $settings->add(new admin_setting_heading(
+            'local_ai_helpdesk_ai',
+            get_string('ai', 'local_ai_helpdesk'),
+            get_string('ai:description', 'local_ai_helpdesk', $aiproviders->out(false))
+        ));
+        $settings->add(
+            new admin_setting_configselect(
+                'local_ai_helpdesk/aimode',
+                get_string('aimode', 'local_ai_helpdesk'),
+                get_string('aimode:description', 'local_ai_helpdesk'),
+                \local_ai_helpdesk\local\ai\assistant::MODE_OFF,
+                [
+                    \local_ai_helpdesk\local\ai\assistant::MODE_OFF => get_string('aimode:off', 'local_ai_helpdesk'),
+                    \local_ai_helpdesk\local\ai\assistant::MODE_REVIEW => get_string('aimode:review', 'local_ai_helpdesk'),
+                    \local_ai_helpdesk\local\ai\assistant::MODE_AUTO => get_string('aimode:auto', 'local_ai_helpdesk'),
+                ]
+            )
+        );
+        $settings->add(
+            new admin_setting_configtext(
+                'local_ai_helpdesk/aimaxreplies',
+                get_string('aimaxreplies', 'local_ai_helpdesk'),
+                get_string('aimaxreplies:description', 'local_ai_helpdesk'),
+                \local_ai_helpdesk\local\ai\assistant::DEFAULT_MAX_REPLIES,
+                PARAM_INT
+            )
+        );
+        $settings->add(
+            new admin_setting_configtextarea(
+                'local_ai_helpdesk/aiinstructions',
+                get_string('aiinstructions', 'local_ai_helpdesk'),
+                get_string('aiinstructions:description', 'local_ai_helpdesk'),
+                '',
+                PARAM_TEXT
+            )
+        );
+
         // Disable User Profile Links.
         $settings->add(
             new admin_setting_configcheckbox(

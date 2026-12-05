@@ -116,6 +116,24 @@ class provider implements
             'privacy:metadata:helpdesk:guesttickets'
         );
 
+        $collection->add_database_table(
+            'local_ai_helpdesk_aireplies',
+            [
+                'discussionid' => 'privacy:metadata:helpdesk:discussionid',
+                'postid' => 'privacy:metadata:aireplies:postid',
+                'userid' => 'privacy:metadata:aireplies:userid',
+                'message' => 'privacy:metadata:aireplies:message',
+                'status' => 'privacy:metadata:aireplies:status',
+                'reviewerid' => 'privacy:metadata:aireplies:reviewerid',
+                'timereviewed' => 'privacy:metadata:aireplies:timereviewed',
+                'timecreated' => 'privacy:metadata:helpdesk:timecreated',
+            ],
+            'privacy:metadata:aireplies'
+        );
+
+        // The AI assistant sends the text of a request to the AI subsystem, which passes it to the AI provider.
+        $collection->add_subsystem_link('core_ai', [], 'privacy:metadata:coreai');
+
         return $collection;
     }
 
@@ -135,7 +153,12 @@ class provider implements
                 'currentsupporter = :supporter OR accountmanager = :manager',
                 ['supporter' => $userid, 'manager' => $userid]
             )
-            || $DB->record_exists('local_ai_helpdesk', ['dedicatedsupporter' => $userid]);
+            || $DB->record_exists('local_ai_helpdesk', ['dedicatedsupporter' => $userid])
+            || $DB->record_exists_select(
+                'local_ai_helpdesk_aireplies',
+                'userid = :asker OR reviewerid = :reviewer',
+                ['asker' => $userid, 'reviewer' => $userid]
+            );
     }
 
     /**
@@ -238,6 +261,28 @@ class provider implements
         }
         $rows->close();
         self::export_entries($context, 'privacy:export:dedicated', $forums);
+
+        $replies = [];
+        $rows = $DB->get_recordset_select(
+            'local_ai_helpdesk_aireplies',
+            'userid = :asker OR reviewerid = :reviewer',
+            ['asker' => $userid, 'reviewer' => $userid],
+            'id'
+        );
+        foreach ($rows as $row) {
+            $replies[] = [
+                'discussionid' => $row->discussionid,
+                'postid' => $row->postid,
+                'toyou' => transform::yesno($row->userid == $userid),
+                'reviewedbyyou' => transform::yesno($row->reviewerid == $userid),
+                'message' => $row->message,
+                'status' => $row->status,
+                'timecreated' => transform::datetime($row->timecreated),
+                'timereviewed' => empty($row->timereviewed) ? null : transform::datetime($row->timereviewed),
+            ];
+        }
+        $rows->close();
+        self::export_entries($context, 'privacy:export:aireplies', $replies);
     }
 
     /**
@@ -331,6 +376,9 @@ class provider implements
         $DB->set_field('local_ai_helpdesk_issues', 'currentsupporter', 0, ['currentsupporter' => $userid]);
         $DB->set_field('local_ai_helpdesk_issues', 'accountmanager', 0, ['accountmanager' => $userid]);
         $DB->set_field('local_ai_helpdesk', 'dedicatedsupporter', 0, ['dedicatedsupporter' => $userid]);
+        // What the assistant wrote to the person goes; posted replies stay in the forum like every reply to a post.
+        $DB->delete_records('local_ai_helpdesk_aireplies', ['userid' => $userid]);
+        $DB->set_field('local_ai_helpdesk_aireplies', 'reviewerid', 0, ['reviewerid' => $userid]);
         accountmanager::delete_account_manager($userid);
     }
 }

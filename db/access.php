@@ -46,4 +46,14 @@ $capabilities = [
             'editingteacher' => CAP_ALLOW,
         ],
     ],
+    // Who may post or discard a reply the AI assistant wrote to a request in a support forum, besides
+    // the first level support of the course and the platform team, see assistant::can_review().
+    'local/ai_helpdesk:reviewaireplies' => [
+        'riskbitmask' => RISK_SPAM,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_MODULE,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+    ],
 ];

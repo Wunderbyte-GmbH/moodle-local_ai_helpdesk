@@ -43,6 +43,9 @@ use stdClass;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class issue_manager {
+    /** @var bool true while the helpdesk triggers the event of a post it writes itself, see create_post(). */
+    public static bool $automaticpost = false;
+
     /**
      * Close an issue.
      *
@@ -102,6 +105,9 @@ class issue_manager {
      */
     public static function delete(int $discussionid): void {
         global $DB;
+
+        // The replies of the AI assistant belong to the discussion, whether it became an issue or not.
+        $DB->delete_records('local_ai_helpdesk_aireplies', ['discussionid' => $discussionid]);
 
         $issue = $DB->get_record('local_ai_helpdesk_issues', ['discussionid' => $discussionid]);
         if (!empty($issue->id)) {
@@ -193,7 +199,77 @@ class issue_manager {
 
         $event = post_created::create($eventparams);
         $event->add_record_snapshot('forum_posts', $post);
+        // The AI assistant does not answer the posts the helpdesk writes itself, see assistant::observe().
+        self::$automaticpost = true;
+        try {
+            $event->trigger();
+        } finally {
+            self::$automaticpost = false;
+        }
+    }
+
+    /**
+     * Reply to a post of a discussion in the name of a user, as mod_forum does when a reply is written.
+     *
+     * forum_add_new_post() posts as the current user and takes the text from a draft area of a form, so it
+     * cannot be used for a reply of the AI assistant.
+     *
+     * @param int $discussionid
+     * @param int $parentid the post replied to, it has to belong to the discussion.
+     * @param int $userid the author.
+     * @param string $html the message.
+     * @param string $subject
+     * @return int the id of the new post.
+     */
+    public static function add_reply(int $discussionid, int $parentid, int $userid, string $html, string $subject): int {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/forum/lib.php');
+
+        $discussion = $DB->get_record('forum_discussions', ['id' => $discussionid], '*', MUST_EXIST);
+        $parent = $DB->get_record('forum_posts', ['id' => $parentid, 'discussion' => $discussionid], '*', MUST_EXIST);
+        $forum = $DB->get_record('forum', ['id' => $discussion->forum], '*', MUST_EXIST);
+        $cm = get_coursemodule_from_instance('forum', $forum->id, $forum->course, false, MUST_EXIST);
+        $context = \context_module::instance($cm->id);
+
+        $now = time();
+        $post = (object) [
+            'discussion' => $discussion->id,
+            'parent' => $parent->id,
+            'userid' => $userid,
+            'created' => $now,
+            'modified' => $now,
+            'mailed' => FORUM_MAILED_PENDING,
+            'subject' => \core_text::substr($subject, 0, 255),
+            'message' => $html,
+            'messageformat' => FORMAT_HTML,
+            'messagetrust' => 0,
+            'attachment' => '',
+            'totalscore' => 0,
+            'mailnow' => 0,
+            'privatereplyto' => 0,
+        ];
+        \mod_forum\local\entities\post::add_message_counts($post);
+        $post = $DB->get_record('forum_posts', ['id' => $DB->insert_record('forum_posts', $post)], '*', MUST_EXIST);
+
+        $DB->update_record('forum_discussions', (object) [
+            'id' => $discussion->id,
+            'timemodified' => $now,
+            'usermodified' => $userid,
+        ]);
+
+        $event = post_created::create([
+            'context' => $context,
+            'objectid' => $post->id,
+            'other' => [
+                'discussionid' => $discussion->id,
+                'forumid' => $forum->id,
+                'forumtype' => $forum->type,
+            ],
+        ]);
+        $event->add_record_snapshot('forum_posts', $post);
+        $event->add_record_snapshot('forum_discussions', $discussion);
         $event->trigger();
+        return (int) $post->id;
     }
 
     /**

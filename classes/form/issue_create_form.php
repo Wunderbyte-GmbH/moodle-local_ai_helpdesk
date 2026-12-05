@@ -33,6 +33,7 @@ global $CFG;
 require_once($CFG->libdir . "/formslib.php");
 
 use local_ai_helpdesk\accountmanager;
+use local_ai_helpdesk\local\ai\assistant;
 use local_ai_helpdesk\local\knowledge\search_service;
 use local_ai_helpdesk\local\supportforum\registry;
 use moodleform;
@@ -195,6 +196,15 @@ class issue_create_form extends moodleform {
         $mform->setDefault('postto2ndlevel', 0);
 
         $mform->addElement('html', $OUTPUT->render_from_template('local_ai_helpdesk/screenshot_upload', []));
+
+        if (assistant::is_enabled()) {
+            // People are told before they send a request that an AI may answer it.
+            $mform->addElement('html', \html_writer::div(
+                get_string('aireply:formnotice', 'local_ai_helpdesk'),
+                'alert alert-info small',
+                ['data-region' => 'local_ai_helpdesk-ainotice']
+            ));
+        }
     }
 
     /**

@@ -1,0 +1,68 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+{{!
+    @template local_ai_helpdesk/aireplies
+
+    The replies of the AI assistant that wait for review.
+
+    Context variables required for this template:
+    * hasrows Whether there is anything to review.
+    * rows Each with subject, course (formatted for output), time, confident and url.
+
+    Example context (json):
+    {
+        "hasrows": true,
+        "rows": [
+            {
+                "subject": "Cannot log in",
+                "course": "Support",
+                "time": "5/12/26, 10:15",
+                "confident": true,
+                "url": "https://example.com/local/ai_helpdesk/aireply.php?id=1"
+            }
+        ]
+    }
+}}
+{{#hasrows}}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th scope="col">{{#str}} subject, local_ai_helpdesk {{/str}}</th>
+            <th scope="col">{{#str}} course {{/str}}</th>
+            <th scope="col">{{#str}} aireply:written, local_ai_helpdesk {{/str}}</th>
+            <th scope="col"><span class="sr-only visually-hidden">{{#str}} actions {{/str}}</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#rows}}
+        <tr>
+            <td>
+                {{{subject}}}
+                {{^confident}}<span class="badge bg-warning text-dark badge-warning">{{#str}} aireply:unsure, local_ai_helpdesk {{/str}}</span>{{/confident}}
+            </td>
+            <td>{{{course}}}</td>
+            <td>{{time}}</td>
+            <td><a class="btn btn-primary btn-sm" href="{{url}}">{{#str}} aireply:review, local_ai_helpdesk {{/str}}</a></td>
+        </tr>
+        {{/rows}}
+    </tbody>
+</table>
+{{/hasrows}}
+{{^hasrows}}
+<div class="alert alert-info">{{#str}} aireplies:none, local_ai_helpdesk {{/str}}</div>
+{{/hasrows}}

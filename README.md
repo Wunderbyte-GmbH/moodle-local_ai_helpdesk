@@ -25,9 +25,12 @@ Existing sites can migrate all their data, see [Migrating from local_edusupport]
 * Optional: requests without logging in (answered by e-mail), predefined subjects, a page shown before the
   form, account managers, reminders, automatic deletion of old closed issues, spam protection.
 * Suggestions from knowledge base courses and the Moodle documentation while the subject of a request is typed.
+* Optional AI assistant: an account of its own answers requests with the AI provider of the site. A supporter
+  checks, changes and posts its replies, or, in automatic mode, replies the AI is sure about are posted at once.
 * Privacy API, events, report builder report of all supporters, English and German language packs.
 
-Helpdesk is free software. It needs no licence key, no subscription and no external service.
+Helpdesk is free software. It needs no licence key and no subscription. Only the optional AI assistant uses
+an external service: the AI provider configured in Moodle.
 
 ## Requirements
 
@@ -140,6 +143,27 @@ or a glossary. The suggestions come from:
 
 *Suggest knowledge while typing* switches the suggestions off.
 
+### 6. AI assistant
+
+The AI assistant answers requests in the support forums under an account of its own, *AI Assistant*, which is
+created when it writes its first reply and cannot log in. It writes with the action *Generate text* of the AI
+subsystem of Moodle, so first set up an AI provider (*Site administration > General > AI > AI providers*) and
+enable the action there. Then choose in the section *AI assistant* of the Helpdesk settings:
+
+* **AI assistant:** *Off*; *Write replies, a supporter reviews and posts them*; or *Post replies the AI is
+  sure about right away, the others after review*.
+* **Replies per discussion:** how often the assistant answers in one discussion (default 3).
+* **Instructions for the AI assistant:** added to the built-in instructions, for example on the tone of the
+  replies or topics to leave to the support team.
+
+The assistant answers a new request and every follow-up question of the person who asked. It stays out of
+a discussion as soon as somebody else, for example the support team, has written in it, after the number of
+replies per discussion, and in closed issues. It is given the subject, the conversation of the discussion
+(without private replies), the knowledge found in the knowledge base courses with the permissions of the
+person who asked, the enabled activities of the site and the link to the Moodle documentation. It is told
+not to invent facts and to say honestly when it cannot answer. Replies are written in the background by an
+ad hoc task, so cron has to run.
+
 ## Using Helpdesk
 
 ### Filing a request
@@ -170,6 +194,16 @@ issue back with the same button.
 
 ![Forwarding a discussion to the platform team](doc/issue-forward.png)
 
+### Reviewing the replies of the AI assistant
+
+A reply that waits for review is sent as a notification to the first level support of the course, or to the
+supporter of a forwarded issue, or, if there is neither, to the platform team. They also find a robot button
+with the number of waiting replies in the navigation bar. The review page shows the conversation, the
+knowledge the AI was given and its reply in Markdown, marked if the AI is not sure about it. *Post reply*
+publishes it, changed or not, in the name of the AI assistant with the note *checked by* and the name of the
+reviewer; *Discard* drops it. A reply that was not used, because the person asked again or the support team
+answered first, can no longer be posted. Replies posted in automatic mode carry the note that an AI wrote them.
+
 ### Platform team: the issue list
 
 Members of the platform team find *Issues* in the navigation bar. The list groups the forwarded issues into
@@ -194,12 +228,19 @@ first level and the person who asked. The first level can forward it again if ne
 | --- | --- | --- |
 | `local/ai_helpdesk:assignsupporters` | Manager, teacher | Assign the first level support of a course. |
 | `local/ai_helpdesk:canforward2ndlevel` | Teacher | Forward a request to the platform team. |
+| `local/ai_helpdesk:reviewaireplies` | Manager | Post or discard replies of the AI assistant in a support forum. The first level support of the course and the platform team may always. |
 
 ## Privacy
 
 Helpdesk implements the Moodle Privacy API. It stores who supports what, subscriptions to issues and, for
 requests filed without logging in, the e-mail address given with the request. The requests themselves are
 forum posts and are handled by the privacy provider of the forum.
+
+The replies of the AI assistant are stored with the person who asked and the supporter who reviewed them, and
+are exported and deleted with them. To write a reply, the subject and text of the request, the conversation of
+its discussion and the knowledge found for it are sent to the AI subsystem of Moodle, which passes them on to
+the AI provider; names and other details of the people are not sent. The support form tells people that an AI
+may answer while the assistant is on.
 
 The knowledge suggestions store nothing. What is typed as subject is searched on the site only; the links to
 the Moodle documentation carry the subject and are opened by the person's browser when clicked.

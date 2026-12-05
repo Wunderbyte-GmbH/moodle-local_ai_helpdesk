@@ -208,6 +208,12 @@ class registry {
     public static function disable(int $forumid): void {
         global $DB;
         $DB->delete_records('local_ai_helpdesk', ['forumid' => $forumid]);
+        // The replies of the AI assistant in the forum go with it; a course or forum being deleted ends up here, too.
+        $DB->delete_records_select(
+            'local_ai_helpdesk_aireplies',
+            'discussionid IN (SELECT id FROM {forum_discussions} WHERE forum = :forumid)',
+            ['forumid' => $forumid]
+        );
         self::set_protection($forumid, false);
         self::sync_roles($forumid);
         $centralforum = get_config('local_ai_helpdesk', 'centralforum');

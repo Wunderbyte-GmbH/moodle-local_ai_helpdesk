@@ -49,7 +49,26 @@ class help_menu {
         }
         // The menu comes from a cache as markup, so its buttons are wired up here.
         $PAGE->requires->js_call_amd('local_ai_helpdesk/actions', 'init');
-        return self::get_html();
+        return self::get_html() . self::get_aireplies_html();
+    }
+
+    /**
+     * The button to the replies of the AI assistant that wait for the review of the current user.
+     *
+     * Not part of the cached menu, because the number changes with every reply.
+     *
+     * @return string HTML, empty if nothing waits.
+     */
+    public static function get_aireplies_html(): string {
+        global $OUTPUT;
+        $count = \local_ai_helpdesk\local\ai\assistant::count_pending_for_current_user();
+        if (!$count) {
+            return '';
+        }
+        return $OUTPUT->render_from_template('local_ai_helpdesk/aireplies_button', [
+            'count' => $count,
+            'url' => (new moodle_url('/local/ai_helpdesk/aireplies.php'))->out(false),
+        ]);
     }
 
     /**

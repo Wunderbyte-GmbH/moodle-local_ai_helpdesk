@@ -55,5 +55,15 @@ function xmldb_local_ai_helpdesk_uninstall(): bool {
         delete_user($guest);
     }
 
+    $assistant = $DB->get_record('user', [
+        'id' => (int) get_config('local_ai_helpdesk', 'aiagentuserid'),
+        'username' => \local_ai_helpdesk\local\ai\agent_user::USERNAME,
+        'deleted' => 0,
+    ]);
+    if ($assistant) {
+        // The replies it posted stay in the forums, as they do for any deleted user.
+        delete_user($assistant);
+    }
+
     return true;
 }
