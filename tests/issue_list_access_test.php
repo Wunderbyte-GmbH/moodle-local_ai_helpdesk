@@ -128,4 +128,30 @@ final class issue_list_access_test extends advanced_testcase {
             );
         }
     }
+
+    /**
+     * The menu leads the platform team to the reports, unless custom reports are switched off.
+     *
+     * @covers \local_ai_helpdesk\local\help_menu::get_html
+     */
+    public function test_the_menu_offers_the_reports_to_the_platform_team(): void {
+        $generator = $this->getDataGenerator();
+        $supporter = $generator->create_user();
+        $generator->get_plugin_generator('local_ai_helpdesk')->create_supporter(['userid' => $supporter->id]);
+        $outsider = $generator->create_user();
+        $reports = '/reportbuilder/index.php';
+
+        $offered = function (\stdClass $user) use ($reports): bool {
+            $this->setUser($user);
+            \cache_helper::purge_by_event('local_ai_helpdesk_setbacksupportmenu');
+            return strpos(help_menu::get_html(), $reports) !== false;
+        };
+
+        $this->assertTrue($offered($supporter));
+        $this->assertTrue($offered(get_admin()));
+        $this->assertFalse($offered($outsider));
+
+        set_config('enablecustomreports', 0);
+        $this->assertFalse($offered($supporter));
+    }
 }

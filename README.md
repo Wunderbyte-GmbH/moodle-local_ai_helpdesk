@@ -261,7 +261,8 @@ builder > Custom reports > New report*):
 Every report can be grouped and aggregated (for example the average time to the first answer per course or per
 month), filtered, scheduled by e-mail and downloaded as CSV, Excel, ODS, JSON, HTML or PDF. Who may see a report
 is set by its audience; the data is that of the whole site, so give access only to people who may read all
-support requests.
+support requests. The help menu in the navigation bar has an entry *Reports* for the platform team, which leads
+to the list of custom reports.
 
 The first answer is the first reply of somebody other than the person who asked; the notes the helpdesk posts
 itself, for example when an issue is assigned or closed, do not count. For requests filed before version

@@ -20,14 +20,15 @@
     The support button in the navigation bar, with its menu of extra links.
 
     Context variables required for this template:
-    * hasextralinks Whether there are extra links, which turn the button into a menu.
+    * hasmenu Whether there are extra links or the reports, which turn the button into a menu.
     * extralinks The extra links: id, name, url, faicon and target.
+    * reportsurl The address of the custom reports, if the menu offers them.
     * showissues Whether to show the button leading to the issue list.
     * issuesurl The address of the issue list.
 
     Example context (json):
     {
-        "hasextralinks": true,
+        "hasmenu": true,
         "extralinks": [
             {
                 "id": 0,
@@ -37,11 +38,12 @@
                 "target": "_blank"
             }
         ],
+        "reportsurl": "https://example.com/reportbuilder/index.php",
         "showissues": true,
         "issuesurl": "https://example.com/local/ai_helpdesk/issues.php"
     }
 }}
-{{#hasextralinks}}
+{{#hasmenu}}
     <div class="popover-region popover-region-helpdesk collapsed">
         <a class="nav-link popover-region-toggle position-relative icon-no-margin" id="drop-down-{{uniqid}}"
         data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
@@ -73,10 +75,18 @@
                     </span>
                 </a>
         {{/extralinks}}
+            {{#reportsurl}}
+                <a href="{{reportsurl}}" class="dropdown-item menu-action" role="menuitem" data-title="{{#str}} reports, local_ai_helpdesk {{/str}}" aria-labelledby="actionmenuaction-{{uniqid}}-reports">
+                    <i class="icon fa fa-table" aria-hidden="true"></i>
+                    <span class="menu-action-text" id="actionmenuaction-{{uniqid}}-reports">
+                        {{#str}} reports, local_ai_helpdesk {{/str}}
+                    </span>
+                </a>
+            {{/reportsurl}}
         </div>
     </div>
-{{/hasextralinks}}
-{{^hasextralinks}}
+{{/hasmenu}}
+{{^hasmenu}}
     <div class="popover-region popover-region-helpdesk collapsed">
         <a href="#" class="nav-link popover-region-toggle position-relative icon-no-margin"
             title="{{#str}} tooltiptext, local_ai_helpdesk {{/str}}"
@@ -86,7 +96,7 @@
             <span class="tooltiptext">{{#str}} tooltiptext, local_ai_helpdesk {{/str}}</span>
         </a>
     </div>
-{{/hasextralinks}}
+{{/hasmenu}}
 
 {{#showissues}}
     <div class="popover-region popover-region-issues collapsed">

@@ -346,6 +346,7 @@ $string['report:timefirstreply'] = 'Erste Antwort';
 $string['report:timeforwarded'] = 'An das Plattform-Supportteam weitergeleitet';
 $string['report:timereviewed'] = 'Geprüft';
 $string['report:writtenby'] = 'Geschrieben von';
+$string['reports'] = 'Berichte';
 $string['rolename'] = 'Rollenname';
 $string['rolename:description'] = 'Rollenname für den 1st Level Support (z.B. teacher statt editingtecher oder eine eigens erstellte Rolle)';
 $string['scope'] = 'Betreut';

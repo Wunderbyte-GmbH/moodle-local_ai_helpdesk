@@ -54,3 +54,10 @@ Feature: Reports of the support requests
     And I should see "The printer prints blank." in the "reportbuilder-table" "table"
     And I should see "Person who asked" in the "reportbuilder-table" "table"
     And "Download table data as" "select" should exist
+
+  @javascript
+  Scenario: The helpdesk menu leads the platform team to the reports
+    Given I log in as "supporter1"
+    When I click on "AI Helpdesk" "link" in the ".popover-region-helpdesk" "css_element"
+    Then "Reports" "link" should exist in the ".popover-region-helpdesk" "css_element"
+    And "//div[contains(@class, 'popover-region-helpdesk')]//a[contains(@href, '/reportbuilder/index.php')]" "xpath_element" should exist

@@ -353,6 +353,7 @@ $string['report:timefirstreply'] = 'First answer';
 $string['report:timeforwarded'] = 'Forwarded to the platform team';
 $string['report:timereviewed'] = 'Reviewed';
 $string['report:writtenby'] = 'Written by';
+$string['reports'] = 'Reports';
 $string['rolename'] = 'rolename';
 $string['rolename:description'] = 'rolename for the supporters (e.g. teacher instead of editingtecher or customrole)';
 $string['scope'] = 'Supports';

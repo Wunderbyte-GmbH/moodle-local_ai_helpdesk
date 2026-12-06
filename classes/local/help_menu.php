@@ -116,11 +116,19 @@ class help_menu {
             $issuesurl = new moodle_url('/local/ai_helpdesk/issues.php');
         }
 
+        // The reports on the helpdesk are custom reports, shared through their audiences, so the menu
+        // leads the platform team to the list of custom reports wherever Moodle lets them open it.
+        $reportsurl = null;
+        if ($showissues && \core_reportbuilder\permission::can_view_reports_list()) {
+            $reportsurl = (new moodle_url('/reportbuilder/index.php'))->out(false);
+        }
+
         $nav = $OUTPUT->render_from_template(
             'local_ai_helpdesk/helpbutton',
             [
             'extralinks' => $extralinks,
-            'hasextralinks' => count($extralinks) > 0,
+            'hasmenu' => count($extralinks) > 0 || $reportsurl !== null,
+            'reportsurl' => $reportsurl,
             'showissues' => $showissues,
             'issuesurl' => $issuesurl,
             ]
