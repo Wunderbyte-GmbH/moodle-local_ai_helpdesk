@@ -100,7 +100,9 @@ final class observer_test extends advanced_testcase {
         $staying = $this->getDataGenerator()->create_user();
         set_config('accountmanagers', $leaving->id . ',' . $staying->id, 'local_ai_helpdesk');
 
-        $DB->insert_record('local_ai_helpdesk_supporters', (object) [
+        // Both ids are set: the id the table would hand out may be the leaving user's id itself.
+        $DB->import_record('local_ai_helpdesk_supporters', (object) [
+            'id' => $leaving->id + 1000,
             'courseid' => platform_team::COURSE_ID,
             'userid' => $leaving->id,
             'supportlevel' => '',
