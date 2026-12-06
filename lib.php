@@ -105,3 +105,12 @@ function local_ai_helpdesk_pre_course_module_delete(stdClass $cm): void {
 function local_ai_helpdesk_render_navbar_output(renderer_base $renderer): string {
     return help_menu::render_for_navbar();
 }
+
+/**
+ * The checks of the helpdesk in the system status report.
+ *
+ * @return \core\check\check[]
+ */
+function local_ai_helpdesk_status_checks(): array {
+    return [new \local_ai_helpdesk\check\setup()];
+}

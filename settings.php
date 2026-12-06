@@ -54,6 +54,26 @@ if ($hassiteconfig) {
     ));
 
     if ($ADMIN->fulltree) {
+        // What is missing for requests to reach somebody, first thing on the page.
+        $findings = \local_ai_helpdesk\local\setup\setup_status::get_findings();
+        $settings->add(new admin_setting_heading(
+            'local_ai_helpdesk_setup',
+            get_string('setup:title', 'local_ai_helpdesk'),
+            $findings ? \local_ai_helpdesk\local\setup\setup_status::render($findings)
+                : html_writer::div(get_string('setup:ok', 'local_ai_helpdesk'), 'alert alert-success')
+        ));
+
+        // Requests of people who reach no support forum are sent by e-mail.
+        $settings->add(
+            new admin_setting_configtext(
+                'local_ai_helpdesk/requestemail',
+                get_string('requestemail', 'local_ai_helpdesk'),
+                get_string('requestemail:description', 'local_ai_helpdesk', s(\core_user::get_support_user()->email)),
+                '',
+                PARAM_EMAIL
+            )
+        );
+
         $settings->add(
             new admin_setting_configtextarea(
                 'local_ai_helpdesk/extralinks',

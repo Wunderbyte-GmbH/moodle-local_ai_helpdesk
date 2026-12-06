@@ -61,6 +61,14 @@ support forums.
 
 All settings are in *Site administration > Plugins > Local plugins > AI Helpdesk*.
 
+Until there is a support forum, every request is sent by e-mail to the *E-mail address for requests*, or to the
+support contact of the site if that setting is empty, and nothing shows in the issue list. As long as that is
+the case, site administrators see a warning on the pages of the site administration. The section *Setup* at
+the top of the settings page lists what is missing for requests to reach somebody: a support forum, a central
+support forum in *Separate groups* mode, members of the platform team, first level support of the support
+courses, an AI provider for the AI assistant. The same check is part of *Site administration > Reports >
+System status*.
+
 ### 1. Choose the platform support team (2nd and 3rd level)
 
 *Site administration > Plugins > Local plugins > AI Helpdesk > Supporters*
@@ -119,6 +127,7 @@ those people once. It shows what it would do before it changes anything.
 
 | Setting | What it does |
 | --- | --- |
+| E-mail address for requests | Where requests of people who reach no support forum are sent. Empty: the support contact of the site. |
 | Extra links | Turns the help button into a menu with additional links, one per line: `name\|url\|icon\|target`. |
 | FAQ link, confirm FAQ | Asks people to confirm that they have read the FAQ before they file a request. |
 | Page before the support form | Shows a text, for example the most frequent questions, before the form. |
@@ -202,8 +211,8 @@ documentation that may already answer the question (see *Knowledge suggestions* 
 
 ![The request form](doc/help-modal.png)
 
-People with access to no support forum send their request by e-mail to the support contact of the site
-instead. People with the capability `local/ai_helpdesk:canforward2ndlevel` (by default teachers) can send a
+People with access to no support forum send their request by e-mail to the *E-mail address for requests*
+(by default the support contact of the site) instead; the form says so before it is sent. People with the capability `local/ai_helpdesk:canforward2ndlevel` (by default teachers) can send a
 request to the platform team straight away.
 
 ### First level: answering in the course

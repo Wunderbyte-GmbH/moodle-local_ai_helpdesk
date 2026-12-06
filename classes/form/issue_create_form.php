@@ -114,9 +114,11 @@ class issue_create_form extends moodleform {
                 }
             }
         }
-        if (count($potentialtargets) == 0) {
-            $supportuser = \core_user::get_support_user();
-            $options['mail'] = get_string('email_to_xyz', 'local_ai_helpdesk', (object) ['email' => $supportuser->email]);
+        $bymail = count($potentialtargets) == 0;
+        if ($bymail) {
+            $options['mail'] = get_string('email_to_xyz', 'local_ai_helpdesk', (object) [
+                'email' => \local_ai_helpdesk\local\request\mail_fallback::get_address(),
+            ]);
         }
 
         // The targets that cannot forward to the 2nd level. local_ai_helpdesk/main hides the checkbox for them.
@@ -128,6 +130,18 @@ class issue_create_form extends moodleform {
             ['data-no2ndlevel' => json_encode($hideifs)]
         );
         $mform->setType('forum_group', PARAM_INT);
+
+        if ($bymail) {
+            // Said before it is sent, so nobody looks for the request in a forum afterwards.
+            $notice = get_string('requestbymail', 'local_ai_helpdesk');
+            if (is_siteadmin() && !\local_ai_helpdesk\local\setup\setup_status::is_set_up()) {
+                $notice .= ' ' . \html_writer::link(
+                    new \moodle_url('/admin/settings.php', ['section' => 'local_ai_helpdesk_settings']),
+                    get_string('setup:notsetup:admin', 'local_ai_helpdesk')
+                );
+            }
+            $mform->addElement('static', 'requestbymail', '', \html_writer::div($notice, 'alert alert-info mb-0'));
+        }
 
         // The subject searches the knowledge base while it is typed, see local_ai_helpdesk/knowledge.
         $knowledgeattributes = (new search_service())->is_enabled() ? ['data-knowledge' => 1] : [];

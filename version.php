@@ -26,7 +26,7 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-$plugin->version = 2026120600;
+$plugin->version = 2026120601;
 $plugin->requires = 2024100700; // Requires Moodle 4.5.
 $plugin->component = 'local_ai_helpdesk';
 $plugin->release = '1.0.0';

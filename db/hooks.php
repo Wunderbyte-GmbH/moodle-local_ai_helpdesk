@@ -31,6 +31,10 @@ $callbacks = [
         'callback' => [\local_ai_helpdesk\hook_callbacks::class, 'before_standard_head_html_generation'],
     ],
     [
+        'hook' => \core\hook\output\before_http_headers::class,
+        'callback' => [\local_ai_helpdesk\hook_callbacks::class, 'before_http_headers'],
+    ],
+    [
         'hook' => \core_course\hook\before_course_deleted::class,
         'callback' => [\local_ai_helpdesk\hook_callbacks::class, 'before_course_deleted'],
     ],

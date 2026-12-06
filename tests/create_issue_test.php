@@ -306,6 +306,31 @@ final class create_issue_test extends advanced_testcase {
     }
 
     /**
+     * The request goes to the address of the setting, and to the support user's while that is empty.
+     *
+     * @covers \local_ai_helpdesk\local\request\mail_fallback
+     * @return void
+     */
+    public function test_the_mail_goes_to_the_address_for_requests(): void {
+        global $CFG;
+        $CFG->supportemail = 'contact@example.com';
+        \core_user::reset_internal_users();
+        $this->setUser($this->student);
+
+        $sink = $this->redirectEmails();
+        $this->create_issue('Drucker geht nicht', 'mail');
+        $this->runAdhocTasks(send_mail::class);
+        $this->assertSame('contact@example.com', $sink->get_messages()[0]->to);
+        $sink->clear();
+
+        set_config('requestemail', 'helpdesk@example.com', 'local_ai_helpdesk');
+        $this->create_issue('Drucker geht wieder nicht', 'mail');
+        $this->runAdhocTasks(send_mail::class);
+        $this->assertSame('helpdesk@example.com', $sink->get_messages()[0]->to);
+        $sink->close();
+    }
+
+    /**
      * The mail to the support address carries the description cleaned, not as it was sent.
      *
      * The web service takes any HTML, and the mail goes out under the name of the site.

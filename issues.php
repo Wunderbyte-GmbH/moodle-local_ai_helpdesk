@@ -27,6 +27,8 @@ require_once('../../config.php');
 
 use local_ai_helpdesk\local\issue\issue_manager;
 use local_ai_helpdesk\local\issue\subscriptions;
+use local_ai_helpdesk\local\setup\finding;
+use local_ai_helpdesk\local\setup\setup_status;
 use local_ai_helpdesk\local\supporter\platform_team;
 
 $context = \context_system::instance();
@@ -131,6 +133,10 @@ if (!$issupportteam) {
         'url' => new moodle_url('/my'),
     ]);
 } else {
+    if (is_siteadmin()) {
+        // Whatever keeps requests from reaching the platform team, where the platform team looks for them.
+        echo setup_status::render(setup_status::filter(setup_status::get_findings(), [finding::ERROR, finding::WARNING]));
+    }
     // Holiday mode was already handled before any output was sent, this only renders it.
     if (!empty($supporter->id) && !empty($holidaymodeform)) {
         $supporter->holidayform = $holidaymodeform->render();

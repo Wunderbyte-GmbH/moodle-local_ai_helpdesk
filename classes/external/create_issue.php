@@ -34,7 +34,6 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
-use core_user;
 use local_ai_helpdesk\guest_supportuser;
 use local_ai_helpdesk\task\send_mail;
 use moodle_exception;
@@ -174,7 +173,7 @@ class create_issue extends external_api {
             );
             $messagetext = html_to_text($messagehtml);
 
-            $supportuser = core_user::get_support_user();
+            $supportuser = \local_ai_helpdesk\local\request\mail_fallback::get_recipient();
             $recipients = [$supportuser];
             if ($showresponsibles) {
                 $reply['responsibles'][] = [
