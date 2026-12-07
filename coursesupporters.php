@@ -24,6 +24,8 @@
 
 require_once('../../config.php');
 
+use local_ai_helpdesk\output\support_levels;
+
 $courseid = required_param('courseid', PARAM_INT);
 
 $course = get_course($courseid);
@@ -45,6 +47,7 @@ $output = $PAGE->get_renderer('core');
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('coursesupporters', 'local_ai_helpdesk'));
 echo html_writer::tag('p', get_string('coursesupporters:description', 'local_ai_helpdesk'));
+echo $OUTPUT->render(new support_levels([support_levels::FIRSTLEVEL]));
 
 echo $OUTPUT->render_from_template(
     'local_ai_helpdesk/course_supporters',

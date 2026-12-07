@@ -27,6 +27,7 @@ require_once('../../config.php');
 
 use local_ai_helpdesk\local\supporter\platform_team;
 use local_ai_helpdesk\local\supportforum\registry;
+use local_ai_helpdesk\output\support_levels;
 require_once($CFG->libdir . '/adminlib.php');
 
 $courseid = required_param('courseid', PARAM_INT);
@@ -100,6 +101,13 @@ if (!$isadmin) {
         'url' => $tocmurl->__toString(),
     ]);
 } else {
+    echo html_writer::tag('p', get_string('supportforum:choose:description', 'local_ai_helpdesk'));
+    echo $OUTPUT->render(new support_levels([support_levels::REQUEST]));
+    echo html_writer::tag('p', html_writer::link(
+        new moodle_url('/local/ai_helpdesk/coursesupporters.php', ['courseid' => $courseid]),
+        get_string('supportforum:choose:firstlevel', 'local_ai_helpdesk')
+    ));
+
     // A dedicated supporter takes escalated tickets, so only the platform team qualifies.
     $sql = "SELECT userid, supportlevel
                 FROM {local_ai_helpdesk_supporters}

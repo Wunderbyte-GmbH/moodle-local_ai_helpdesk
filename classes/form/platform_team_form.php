@@ -57,9 +57,13 @@ class platform_team_form extends \moodleform {
         $mform->addHelpButton('userids', 'platformteam:add', 'local_ai_helpdesk');
         $mform->addRule('userids', null, 'required', null, 'client');
 
-        $mform->addElement('text', 'supportlevel', get_string('supportlevel', 'local_ai_helpdesk'), ['size' => 30]);
+        // The free text label is stored as supportlevel, but it names an area: whoever has one is 3rd level support.
+        $mform->addElement('text', 'supportlevel', get_string('platformteam:area', 'local_ai_helpdesk'), [
+            'size' => 30,
+            'placeholder' => get_string('platformteam:areaplaceholder', 'local_ai_helpdesk'),
+        ]);
         $mform->setType('supportlevel', PARAM_TEXT);
-        $mform->addHelpButton('supportlevel', 'supportlevel', 'local_ai_helpdesk');
+        $mform->addHelpButton('supportlevel', 'platformteam:area', 'local_ai_helpdesk');
 
         $mform->addElement('advcheckbox', 'autoassign', get_string('autoassign', 'local_ai_helpdesk'));
         $mform->setDefault('autoassign', 1);

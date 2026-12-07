@@ -28,6 +28,7 @@ namespace local_ai_helpdesk;
 use core\output\notification;
 use local_ai_helpdesk\form\platform_team_form;
 use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\output\support_levels;
 use moodle_url;
 
 require_once('../../config.php');
@@ -101,12 +102,15 @@ foreach ($DB->get_records_sql($sql, ['courseid' => platform_team::COURSE_ID]) as
         'fullname' => fullname($row),
         'profileurl' => (new moodle_url('/user/profile.php', ['id' => $row->userid]))->out(false),
         'supportlevel' => $row->supportlevel,
+        'level' => get_string('platformteam:level:' . ($row->supportlevel === '' ? 'second' : 'third'), 'local_ai_helpdesk'),
+        'lookslikelevel' => platform_team::looks_like_level($row->supportlevel),
         'autoassign' => !empty($row->autoassign),
     ];
 }
 
 echo $OUTPUT->header();
 echo \html_writer::tag('p', get_string('platformteam:description', 'local_ai_helpdesk'));
+echo $OUTPUT->render(new support_levels([support_levels::SECONDLEVEL, support_levels::THIRDLEVEL]));
 echo $OUTPUT->render_from_template('local_ai_helpdesk/choosesupporters', [
     'supporters' => $supporters,
     'hassupporters' => !empty($supporters),

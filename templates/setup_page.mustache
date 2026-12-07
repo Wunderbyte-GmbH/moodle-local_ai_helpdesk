@@ -23,6 +23,7 @@
     * complete Whether every step that is needed is done.
     * progress, percent How many of the needed steps are done, as text and in percent.
     * actionurl, sesskey Where the buttons of the steps post to.
+    * levels The diagram of the support levels, see local_ai_helpdesk/support_levels; false with e-mail only.
     * steps The steps: key, number, title, status, statustext, badgeclass, done, skipped, a flag is<key> and the data of the step under <key>.
 
     Example context (json):
@@ -32,6 +33,12 @@
         "percent": 25,
         "actionurl": "https://example.com/local/ai_helpdesk/setup.php",
         "sesskey": "abc",
+        "levels": {"open": true, "note": "", "levels": [
+            {"key": "request", "name": "Request", "title": "Somebody asks for help", "text": "With the help button.",
+                "unused": false, "highlight": false, "hasarrow": false, "arrow": ""},
+            {"key": "secondlevel", "name": "2nd level", "title": "Platform team", "text": "Members without an area.",
+                "unused": false, "highlight": false, "hasarrow": true, "arrow": "forwards"}
+        ]},
         "steps": [
             {
                 "key": "model", "number": 1, "title": "How requests reach the support team", "statustext": "Done",
@@ -71,6 +78,8 @@
             </div>
         </div>
     {{/complete}}
+
+    {{#levels}}{{> local_ai_helpdesk/support_levels }}{{/levels}}
 
     <ol class="list-unstyled local_ai_helpdesk-setup-steps">
         {{#steps}}
@@ -175,8 +184,30 @@
                             {{^notneeded}}
                                 <p>{{#str}} setup:firstlevel:description, local_ai_helpdesk {{/str}}</p>
                                 {{#nocourseforums}}<p class="text-muted">{{#str}} setup:firstlevel:noforums, local_ai_helpdesk {{/str}}</p>{{/nocourseforums}}
-                                {{{findings}}}
-                                <p class="mb-0"><a href="{{seedurl}}">{{#str}} seedfirstlevel, local_ai_helpdesk {{/str}}</a></p>
+                                {{^nocourseforums}}
+                                    <table class="table table-sm mb-2" data-region="setup-firstlevel">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">{{#str}} setup:forum:course, local_ai_helpdesk {{/str}}</th>
+                                                <th scope="col">{{#str}} setup:firstlevel:supporters, local_ai_helpdesk {{/str}}</th>
+                                                <th scope="col"><span class="sr-only visually-hidden">{{#str}} action {{/str}}</span></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {{#courses}}
+                                                <tr>
+                                                    <td><a href="{{courseurl}}">{{name}}</a></td>
+                                                    <td>
+                                                        {{#hassupporters}}{{supporters}}{{/hassupporters}}
+                                                        {{^hassupporters}}<span class="text-muted">{{#str}} setup:firstlevel:nobody, local_ai_helpdesk {{/str}}</span>{{/hassupporters}}
+                                                    </td>
+                                                    <td class="text-end text-right"><a href="{{assignurl}}" class="btn btn-sm btn-secondary">{{#str}} setup:firstlevel:assign, local_ai_helpdesk {{/str}}</a></td>
+                                                </tr>
+                                            {{/courses}}
+                                        </tbody>
+                                    </table>
+                                {{/nocourseforums}}
+                                <p class="small mb-0"><a href="{{seedurl}}">{{#str}} seedfirstlevel, local_ai_helpdesk {{/str}}</a></p>
                             {{/notneeded}}
                         {{/firstlevel}}{{/isfirstlevel}}
 

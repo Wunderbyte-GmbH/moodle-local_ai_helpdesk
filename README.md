@@ -61,6 +61,36 @@ support forums.
 
 All settings are in *Site administration > Plugins > Local plugins > AI Helpdesk*.
 
+### How support works
+
+```mermaid
+flowchart LR
+    R["Request<br/>help button on any page"] --> F["Support forum<br/>of the course"]
+    F --> L1["1st level<br/>support of the course"]
+    L1 -- forwards --> L2["2nd level<br/>platform team, no area"]
+    L2 -- assigns --> L3["3rd level<br/>platform team with an area"]
+    C["Central support forum<br/>everybody else"] --> L2
+```
+
+1. **Request.** Somebody uses the help button. The request becomes a discussion in a support forum, in a group
+   that only the person and the support can see.
+2. **1st level: the support of a course.** People assigned by name in each support course, usually its
+   teachers, answer in the forum. What they cannot solve they forward to the platform team. A course without
+   first level support forwards every request at once, and so does the central support forum, which takes the
+   requests of everybody who has no support forum of their own. With one central forum for everybody there is no
+   first level at all.
+3. **2nd level: the platform team.** Members of the platform team without an area. A forwarded request is
+   assigned to the dedicated supporter of its forum, or else to a member who is *Assignable automatically*, and
+   shows in the issue list of the team.
+4. **3rd level: specialists.** Members of the platform team with an area, such as "Technical" or "Pedagogy". The
+   2nd level assigns them the issues of their area. Untick *Assignable automatically* for them unless they should
+   get forwarded requests as well.
+
+The area is not the level of a person: "1st level" as an area makes somebody 3rd level support for an area
+called "1st level". The platform team page, the setup and *System status* point out areas that read like a
+level. The setup, the forums of a course, the first level support of a course and the platform team page show
+this as a diagram, with the level that is set up there marked.
+
 ### Setup
 
 *Site administration > Plugins > Local plugins > Set up AI Helpdesk* (or *Start the setup* at the top of the
@@ -96,11 +126,11 @@ The sections below describe each part in detail.
 ![Choose the platform support team](doc/choosesupporters.png)
 
 Search the members of the platform support team by name or e-mail address in *Add to the platform team*;
-several people can be added at once. Leave the support level empty for the 2nd level. Anything you enter as
-support level makes the person 3rd level support with that label, for example "Technical" or "Pedagogy", so
-that the 2nd level knows to whom to forward special issues. Untick *Assignable automatically* for people who
-should not be picked when an issue is forwarded. The label and *Assignable automatically* can be changed in
-the list of members later.
+several people can be added at once. Leave *Area (3rd level only)* empty for the 2nd level. An area makes the
+person 3rd level support for it, for example "Technical" or "Pedagogy", so that the 2nd level knows to whom to
+assign special issues; the list of members shows the level of everybody. Do not enter a level as area: first
+level support is assigned in the courses. Untick *Assignable automatically* for people who should not be picked
+when an issue is forwarded. The area and *Assignable automatically* can be changed in the list of members later.
 
 ### 2. Choose the support forums
 

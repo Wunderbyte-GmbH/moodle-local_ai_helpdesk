@@ -169,6 +169,28 @@ final class setup_status_test extends \advanced_testcase {
     }
 
     /**
+     * Members whose area reads like a level are named, other areas are fine.
+     *
+     * @return void
+     */
+    public function test_an_area_that_reads_like_a_level(): void {
+        $forum = $this->create_forum();
+        $helpdesk = $this->getDataGenerator()->get_plugin_generator('local_ai_helpdesk');
+        $helpdesk->create_supportforum(['forumid' => $forum->id, 'central' => 1]);
+        $specialist = $this->getDataGenerator()->create_user(['firstname' => 'Tom', 'lastname' => 'Tech']);
+        $helpdesk->create_supporter(['userid' => $specialist->id, 'supportlevel' => 'Technical']);
+        $this->assertArrayNotHasKey('platformteamarea', $this->findings());
+
+        $misread = $this->getDataGenerator()->create_user(['firstname' => 'Fiona', 'lastname' => 'First']);
+        $helpdesk->create_supporter(['userid' => $misread->id, 'supportlevel' => '1st Level']);
+        $finding = $this->findings()['platformteamarea'];
+        $this->assertSame(finding::WARNING, $finding->level);
+        $this->assertStringContainsString('Fiona First ("1st Level")', $finding->message);
+        $this->assertStringNotContainsString('Tom Tech', $finding->message);
+        $this->assertArrayNotHasKey('platformteam', $this->findings());
+    }
+
+    /**
      * Support courses without first level support are named, the central forum is not.
      *
      * @return void

@@ -148,4 +148,37 @@ final class platform_team_test extends \advanced_testcase {
             $this->assertArrayHasKey('userids', $errors);
         }
     }
+
+    /**
+     * Areas people enter when they take the area for the level of a person.
+     *
+     * @return array
+     */
+    public static function area_provider(): array {
+        return [
+            'empty' => ['', false],
+            'an area' => ['Technical', false],
+            'a german area' => ['Pädagogik', false],
+            'a word with level in it' => ['Moodle Level-up', false],
+            'ordinal' => ['1st Level', true],
+            'written out' => ['Second-level support', true],
+            'number after' => ['Level 2', true],
+            'with a dot' => ['1. Level', true],
+            'german' => ['Erste Ebene', true],
+            'german ordinal' => ['Zweiter Level', true],
+            'glued' => ['Supportlevel 3', true],
+        ];
+    }
+
+    /**
+     * An area that reads like a support level is recognised.
+     *
+     * @dataProvider area_provider
+     * @param string $area
+     * @param bool $expected
+     * @return void
+     */
+    public function test_looks_like_level(string $area, bool $expected): void {
+        $this->assertSame($expected, platform_team::looks_like_level($area));
+    }
 }

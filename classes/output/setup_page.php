@@ -30,6 +30,7 @@ use local_ai_helpdesk\local\setup\finding;
 use local_ai_helpdesk\local\setup\setup_status;
 use local_ai_helpdesk\local\setup\setup_steps;
 use local_ai_helpdesk\local\setup\support_model;
+use local_ai_helpdesk\local\supporter\course_support;
 use local_ai_helpdesk\local\supporter\platform_team;
 use moodle_url;
 use moodleform;
@@ -101,8 +102,12 @@ class setup_page implements renderable, templatable {
         }
         $needed = array_filter($statuses, fn(string $status): bool => in_array($status, [setup_steps::DONE, setup_steps::TODO]));
         $done = count(array_keys($needed, setup_steps::DONE, true));
+        $complete = setup_steps::is_complete($statuses);
         return [
-            'complete' => setup_steps::is_complete($statuses),
+            'complete' => $complete,
+            // E-mail only needs no levels; otherwise the diagram explains them, folded once everything is set up.
+            'levels' => support_model::get() === support_model::MAIL ? false
+                : (new support_levels([], !$complete))->export_for_template($output),
             'progress' => get_string('setup:progress', 'local_ai_helpdesk', (object) ['done' => $done, 'total' => count($needed)]),
             'percent' => $needed ? (int) round(100 * $done / count($needed)) : 100,
             'steps' => $steps,
@@ -196,12 +201,16 @@ class setup_page implements renderable, templatable {
         if (support_model::get() === support_model::MAIL) {
             return ['mail' => true];
         }
-        $userids = array_column(platform_team::get_members(), 'userid');
+        $areas = array_column(platform_team::get_members(), 'supportlevel', 'userid');
         $names = [];
-        if ($userids) {
-            [$insql, $params] = $DB->get_in_or_equal($userids);
+        if ($areas) {
+            [$insql, $params] = $DB->get_in_or_equal(array_keys($areas));
             foreach ($DB->get_records_select('user', "id $insql AND deleted = 0", $params, 'lastname, firstname') as $user) {
-                $names[] = fullname($user);
+                $area = $areas[$user->id];
+                $names[] = $area === '' ? fullname($user) : get_string('setup:team:memberarea', 'local_ai_helpdesk', (object) [
+                    'name' => fullname($user),
+                    'area' => $area,
+                ]);
             }
         } else {
             // Somebody has to take the requests, and the person setting the helpdesk up is the first to ask.
@@ -210,7 +219,7 @@ class setup_page implements renderable, templatable {
         return [
             'members' => implode(', ', $names),
             'hasmembers' => (bool) $names,
-            'findings' => setup_status::render($this->get_findings(['platformteam'])),
+            'findings' => setup_status::render($this->get_findings(['platformteam', 'platformteamarea'])),
             'teamform' => $this->teamform->render(),
             'manageurl' => (new moodle_url('/local/ai_helpdesk/choosesupporters.php'))->out(false),
         ];
@@ -225,9 +234,36 @@ class setup_page implements renderable, templatable {
         if (support_model::get() !== support_model::COURSES) {
             return ['notneeded' => true];
         }
+        global $DB;
+        $courses = [];
+        foreach (setup_steps::get_course_supportforums() as $supportforum) {
+            $courseid = (int) $supportforum->courseid;
+            if (isset($courses[$courseid])) {
+                continue;
+            }
+            $course = $DB->get_record('course', ['id' => $courseid], 'id, fullname');
+            if (!$course) {
+                continue;
+            }
+            $context = \context_course::instance($courseid);
+            $names = [];
+            foreach (course_support::get_members($courseid) as $member) {
+                $user = \core_user::get_user($member->userid);
+                if ($user && !$user->deleted) {
+                    $names[] = fullname($user);
+                }
+            }
+            $courses[$courseid] = [
+                'name' => format_string($course->fullname, true, ['context' => $context]),
+                'courseurl' => (new moodle_url('/course/view.php', ['id' => $courseid]))->out(false),
+                'supporters' => implode(', ', $names),
+                'hassupporters' => (bool) $names,
+                'assignurl' => (new moodle_url('/local/ai_helpdesk/coursesupporters.php', ['courseid' => $courseid]))->out(false),
+            ];
+        }
         return [
-            'nocourseforums' => !setup_steps::get_course_supportforums(),
-            'findings' => setup_status::render($this->get_findings(['firstlevel'])),
+            'nocourseforums' => !$courses,
+            'courses' => array_values($courses),
             'seedurl' => (new moodle_url('/local/ai_helpdesk/seedfirstlevel.php'))->out(false),
         ];
     }

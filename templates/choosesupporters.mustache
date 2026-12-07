@@ -23,7 +23,8 @@
     * actionurl - where the forms of the rows are sent
     * sesskey - the session key
     * hassupporters - whether the team has members
-    * supporters - the members: id (of the row), fullname, profileurl, supportlevel, autoassign
+    * supporters - the members: id (of the row), fullname, profileurl, supportlevel (the area), level (2nd or 3rd level),
+      lookslikelevel (the area reads like a level), autoassign
 
     Example context (json):
     {
@@ -35,7 +36,9 @@
                 "id": 1,
                 "fullname": "Sam Support",
                 "profileurl": "https://example.com/user/profile.php?id=5",
-                "supportlevel": "2nd level support",
+                "supportlevel": "1st level",
+                "level": "3rd level",
+                "lookslikelevel": true,
                 "autoassign": true
             }
         ]
@@ -57,7 +60,8 @@
             <thead>
                 <tr>
                     <th scope="col">{{#str}} name {{/str}}</th>
-                    <th scope="col">{{#str}} supportlevel, local_ai_helpdesk {{/str}}</th>
+                    <th scope="col">{{#str}} level, local_ai_helpdesk {{/str}}</th>
+                    <th scope="col">{{#str}} platformteam:area, local_ai_helpdesk {{/str}}</th>
                     <th scope="col">{{#str}} autoassign, local_ai_helpdesk {{/str}}</th>
                     <th scope="col">{{#str}} action {{/str}}</th>
                 </tr>
@@ -66,9 +70,13 @@
                 {{#supporters}}
                     <tr>
                         <td><a href="{{profileurl}}">{{fullname}}</a></td>
+                        <td><span class="badge bg-secondary badge-secondary">{{level}}</span></td>
                         <td>
-                            <label class="sr-only visually-hidden" for="local_ai_helpdesk_supportlevel_{{id}}">{{#str}} platformteam:supportlevelof, local_ai_helpdesk, {{fullname}} {{/str}}</label>
-                            <input type="text" class="form-control" name="supportlevel" id="local_ai_helpdesk_supportlevel_{{id}}" value="{{supportlevel}}" form="local_ai_helpdesk_supporter_{{id}}">
+                            <label class="sr-only visually-hidden" for="local_ai_helpdesk_supportlevel_{{id}}">{{#str}} platformteam:areaof, local_ai_helpdesk, {{fullname}} {{/str}}</label>
+                            <input type="text" class="form-control{{#lookslikelevel}} is-invalid{{/lookslikelevel}}" name="supportlevel" id="local_ai_helpdesk_supportlevel_{{id}}" value="{{supportlevel}}" placeholder="{{#str}} platformteam:areaplaceholder, local_ai_helpdesk {{/str}}" form="local_ai_helpdesk_supporter_{{id}}"{{#lookslikelevel}} aria-describedby="local_ai_helpdesk_supportlevel_{{id}}_warning"{{/lookslikelevel}}>
+                            {{#lookslikelevel}}
+                                <div class="invalid-feedback d-block" id="local_ai_helpdesk_supportlevel_{{id}}_warning">{{#str}} platformteam:arealookslikelevel, local_ai_helpdesk {{/str}}</div>
+                            {{/lookslikelevel}}
                         </td>
                         <td>
                             <input type="checkbox" name="autoassign" value="1" id="local_ai_helpdesk_autoassign_{{id}}" {{#autoassign}}checked{{/autoassign}} form="local_ai_helpdesk_supporter_{{id}}">

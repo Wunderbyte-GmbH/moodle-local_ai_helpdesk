@@ -87,6 +87,21 @@ class platform_team {
     }
 
     /**
+     * Whether the area of a member reads like the name of a support level.
+     *
+     * The area makes somebody 3rd level support for that area. People who take it for the level of the person
+     * enter "1st level" or "2nd level", which puts the person in the wrong level without anybody noticing.
+     *
+     * @param string $area the free text label of a member.
+     * @return bool
+     */
+    public static function looks_like_level(string $area): bool {
+        $ordinal = '(?:[123]\\.?|1st|2nd|3rd|first|second|third|erste[nrs]?|zweite[nrs]?|dritte[nrs]?)';
+        $level = '(?:level|stufe|ebene|line)';
+        return (bool) preg_match("/\\b{$ordinal}[\\s-]*{$level}|{$level}[\\s-]*[123]\\b/iu", $area);
+    }
+
+    /**
      * Check whether a user belongs to the platform wide support team.
      *
      * @param int $userid check a particular user, or the current one.

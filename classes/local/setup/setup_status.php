@@ -165,13 +165,40 @@ class setup_status {
     private static function check_platform_team(): array {
         $link = [['url' => new moodle_url('/local/ai_helpdesk/choosesupporters.php'),
             'text' => get_string('supporters', 'local_ai_helpdesk')]];
-        if (!platform_team::get_members()) {
+        $members = platform_team::get_members();
+        if (!$members) {
             return [new finding('platformteam', finding::WARNING, get_string('setup:noplatformteam', 'local_ai_helpdesk'), $link)];
         }
-        if (!platform_team::get_members(true)) {
-            return [new finding('platformteam', finding::INFO, get_string('setup:noassignable', 'local_ai_helpdesk'), $link)];
+        $findings = [];
+        $misread = array_filter($members, fn(\stdClass $member): bool => platform_team::looks_like_level($member->supportlevel));
+        if ($misread) {
+            $findings[] = new finding('platformteamarea', finding::WARNING, get_string(
+                'setup:arealookslikelevel',
+                'local_ai_helpdesk',
+                self::list_members($misread)
+            ), $link);
         }
-        return [];
+        if (!platform_team::get_members(true)) {
+            $findings[] = new finding('platformteam', finding::INFO, get_string('setup:noassignable', 'local_ai_helpdesk'), $link);
+        }
+        return $findings;
+    }
+
+    /**
+     * Name members of the team with their area.
+     *
+     * @param \stdClass[] $members rows of local_ai_helpdesk_supporters.
+     * @return string for example: Sam Support ("1st level"), Tina Teacher ("Level 2")
+     */
+    private static function list_members(array $members): string {
+        $names = [];
+        foreach ($members as $member) {
+            $user = \core_user::get_user($member->userid);
+            if ($user && !$user->deleted) {
+                $names[] = fullname($user) . ' ("' . $member->supportlevel . '")';
+            }
+        }
+        return implode(', ', $names);
     }
 
     /**
