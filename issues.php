@@ -25,11 +25,13 @@
 
 require_once('../../config.php');
 
+use core_reportbuilder\system_report_factory;
 use local_ai_helpdesk\local\issue\issue_manager;
 use local_ai_helpdesk\local\issue\subscriptions;
 use local_ai_helpdesk\local\setup\finding;
 use local_ai_helpdesk\local\setup\setup_status;
 use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\reportbuilder\local\systemreports\issues;
 
 $context = \context_system::instance();
 $PAGE->set_context($context);
@@ -41,6 +43,10 @@ $PAGE->set_title($title);
 $PAGE->set_heading($title);
 
 $issupportteam = platform_team::can_view_issues();
+$tab = optional_param('tab', '', PARAM_ALPHA);
+if (!in_array($tab, issues::get_tabs(), true)) {
+    $tab = '';
+}
 
 // Handle all actions before any output is sent, so we can redirect afterwards (post/redirect/get).
 // Without the redirect a reload or the back button would trigger the same action again, which for
@@ -86,7 +92,12 @@ if ($issupportteam) {
             issue_manager::set_priority($prio, $lvl);
         }
 
-        redirect($PAGE->url);
+        // Back to where the action was chosen: the issue page, or the tab of the list.
+        $returnto = optional_param('returnto', 0, PARAM_INT);
+        if ($returnto && $isissue($returnto)) {
+            redirect(new moodle_url('/local/ai_helpdesk/issue.php', ['d' => $returnto]));
+        }
+        redirect(new moodle_url($PAGE->url, $tab ? ['tab' => $tab] : []));
     }
 
     // Holiday mode is handled here as well, so its form can redirect just like every other action.
@@ -153,8 +164,35 @@ if (!$issupportteam) {
         $supporter->sesskey = sesskey();
         echo $OUTPUT->render_from_template('local_ai_helpdesk/holidaymode', $supporter);
     }
-    $issuelist = new \local_ai_helpdesk\output\issue_list($USER->id);
-    echo $OUTPUT->render_from_template('local_ai_helpdesk/issues', $issuelist->export_for_template($OUTPUT));
+    // Each tab with the number of its issues; the first visit opens the own issues, if there are any.
+    $counts = [];
+    foreach (issues::get_tabs() as $key) {
+        [$where, $params] = issues::get_tab_condition($key, 'i', (int) $USER->id);
+        $counts[$key] = $DB->count_records_sql(
+            "SELECT COUNT(1)
+               FROM {local_ai_helpdesk_issues} i
+               JOIN {forum_discussions} d ON d.id = i.discussionid
+              WHERE $where",
+            $params
+        );
+    }
+    if ($tab === '') {
+        $tab = $counts[issues::TAB_MINE] ? issues::TAB_MINE : issues::TAB_OPEN;
+    }
+    $tabs = [];
+    foreach ($counts as $key => $count) {
+        $tabs[] = [
+            'key' => $key,
+            'name' => get_string('issues:tab:' . $key, 'local_ai_helpdesk'),
+            'count' => $count,
+            'url' => (new moodle_url($PAGE->url, ['tab' => $key]))->out(false),
+            'active' => $key === $tab,
+        ];
+    }
+    echo $OUTPUT->render_from_template('local_ai_helpdesk/issues_tabs', ['tabs' => $tabs]);
+
+    $report = system_report_factory::create(issues::class, $context, '', '', 0, ['tab' => $tab]);
+    echo $report->output();
 }
 
 echo $OUTPUT->footer();

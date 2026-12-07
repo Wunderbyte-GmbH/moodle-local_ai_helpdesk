@@ -85,19 +85,24 @@
     }
 }
 
-/* The issue page shows a forum discussion, with the actions of the helpdesk above it. */
-.local_ai_helpdesk.issue_options {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
+/* The issue page shows a forum discussion, with the facts and actions of the helpdesk above it. */
+.local_ai_helpdesk-issue-summary .d-flex {
     gap: 0.5rem;
-    margin-bottom: 1rem;
 }
 
-.local_ai_helpdesk.issue_options .badge {
-    margin: 0;
+.local_ai_helpdesk-issue-summary [data-region="issue-badges"] .badge {
     font-size: 0.9rem;
+}
+
+.local_ai_helpdesk-issue-summary .local_ai_helpdesk-issue-status {
+    max-width: 22rem;
+}
+
+.local_ai_helpdesk-issue-summary .local_ai_helpdesk-issue-status select {
+    font-size: 1rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    height: auto;
 }
 
 #page-local-ai_helpdesk-issue [data-content="forum-discussion"] .movediscussionoption,
@@ -164,7 +169,7 @@
 }
 
 .local_ai_helpdesk-levels-arrow {
-    flex: 0 0 4.5rem;
+    flex: 0 0 3.75rem;
     display: flex;
     flex-direction: column;
     align-items: center;

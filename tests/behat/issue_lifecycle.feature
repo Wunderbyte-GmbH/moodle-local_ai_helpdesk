@@ -34,20 +34,31 @@ Feature: Handling a support issue from creation to closing
     When I visit "/local/ai_helpdesk/issues.php"
     Then I should see "Printer is broken"
 
-  Scenario: Closing an issue from the issue list marks it as closed
+  Scenario: Closing an issue from the issue list moves it to the closed issues
     Given I log in as "supporter1"
     And I visit "/local/ai_helpdesk/issues.php"
-    When I click on "Close issue" "link"
+    When I press "Close issue" action in the "Printer is broken" report row
+    Then I should see "There are no open issues."
+    When I click on "Closed" "link" in the "[data-region='issues-tabs']" "css_element"
     Then I should see "🔒 Printer is broken"
 
   Scenario: A closed issue can be reopened from the issue list
     Given I log in as "supporter1"
     And I visit "/local/ai_helpdesk/issues.php"
-    And I click on "Close issue" "link"
-    And I should see "🔒 Printer is broken"
-    When I click on "Reopen issue" "link"
+    And I press "Close issue" action in the "Printer is broken" report row
+    And I click on "Closed" "link" in the "[data-region='issues-tabs']" "css_element"
+    When I press "Reopen issue" action in the "Printer is broken" report row
+    Then I should see "There are no closed issues."
+    When I click on "All open" "link" in the "[data-region='issues-tabs']" "css_element"
     Then I should see "Printer is broken"
     And I should not see "🔒 Printer is broken"
+
+  Scenario: Taking over an issue puts it among the own issues
+    Given I log in as "supporter1"
+    And I visit "/local/ai_helpdesk/issues.php"
+    When I press "Assign to me" action in the "Printer is broken" report row
+    And I click on "My issues" "link" in the "[data-region='issues-tabs']" "css_element"
+    Then I should see "Sam Support" in the "Printer is broken" "table_row"
 
   Scenario: A site administrator is let into the issue list the navigation offers them
     # The button and the page used to disagree: an admin who had not also been added to the
@@ -74,7 +85,24 @@ Feature: Handling a support issue from creation to closing
     When I visit "/local/ai_helpdesk/issues.php"
     And I click on "Printer is broken" "link"
     And I click on "Close issue" "link"
-    Then I should see "🔒 Printer is broken"
+    And I click on "Closed" "link" in the "[data-region='issues-tabs']" "css_element"
+    And I click on "🔒 Printer is broken" "link"
+    Then I should see "Closed" in the "[data-region='issue-summary']" "css_element"
+    When I click on "Reopen issue" "link"
+    Then I should see "Close issue" in the "[data-region='issue-summary']" "css_element"
+
+  @javascript @accessibility
+  Scenario: The issue page shows the facts of the issue and lets the supporter watch it
+    Given I log in as "supporter1"
+    And I visit "/local/ai_helpdesk/issues.php"
+    And the "[data-region='issues-tabs']" "css_element" should meet accessibility standards with "wcag143" extra tests
+    When I click on "Printer is broken" "link"
+    Then the "[data-region='issue-summary']" "css_element" should meet accessibility standards with "wcag143" extra tests
+    Then I should see "Sally Student" in the "[data-region='issue-summary']" "css_element"
+    And I should see "Platform support team" in the "[data-region='issue-summary']" "css_element"
+    And I should see "Support area" in the "[data-region='issue-summary']" "css_element"
+    When I click on "Watch" "link" in the "[data-region='issue-summary']" "css_element"
+    Then I should see "Stop watching" in the "[data-region='issue-summary']" "css_element"
 
   @javascript
   Scenario: A user files a support request through the support form
@@ -88,14 +116,20 @@ Feature: Handling a support issue from creation to closing
     Then I should see "Success"
 
   @javascript
-  Scenario: The state filter hides the issues that do not match
+  Scenario: The status filter hides the issues that do not match
     Given I log in as "supporter1"
     And I visit "/local/ai_helpdesk/issues.php"
-    And I should see "Printer is broken"
-    When I set the field "Closed" to "1"
+    And I should see "Printer is broken" in the "reportbuilder-table" "table"
+    When I click on "Filters" "button"
+    And I set the following fields in the "Status" "core_reportbuilder > Filter" to these values:
+      | Status operator | Is equal to |
+      | Status value    | Ongoing     |
+    And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
     Then I should not see "Printer is broken"
-    When I set the field "Closed" to ""
-    Then I should see "Printer is broken"
+    When I set the following fields in the "Status" "core_reportbuilder > Filter" to these values:
+      | Status value | Not yet started |
+    And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
+    Then I should see "Printer is broken" in the "reportbuilder-table" "table"
 
   @javascript
   Scenario: A supporter changes the status of an issue from the issue page
@@ -105,13 +139,8 @@ Feature: Handling a support issue from creation to closing
     When I set the field "Change status" to "Ongoing"
     And I wait until the page is ready
     And I visit "/local/ai_helpdesk/issues.php"
-    # The state filter is the oracle here: the issue must have left "Not yet started"
-    # and arrived at "Ongoing". Asserting on the label alone would pass either way.
-    And I set the field "Not yet started" to "1"
-    Then I should not see "Printer is broken"
-    When I set the field "Not yet started" to ""
-    And I set the field "Ongoing" to "1"
-    Then I should see "Printer is broken"
+    Then I should see "Ongoing" in the "Printer is broken" "table_row"
+    And I should not see "Not yet started" in the "Printer is broken" "table_row"
 
   Scenario: An administrator picks the support forum of a course
     Given the following "activities" exist:

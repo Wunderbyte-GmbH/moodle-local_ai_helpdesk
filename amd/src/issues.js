@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Filtering and status handling on the issue overview.
+ * Changing the status of an issue on the issue page.
  *
  * @module     local_ai_helpdesk/issues
  * @copyright  Wunderbyte GmbH <info@wunderbyte.at>
@@ -24,21 +24,12 @@
 import Ajax from 'core/ajax';
 import Notification from 'core/notification';
 
-const alltr = Array.from(document.querySelectorAll('tr.issue'));
-const checked = {};
-
 /**
- * Wire up the state filter and the status selects.
+ * Wire up the status selects.
  *
  * @returns {void}
  */
 export const init = () => {
-    const allCheckboxes = document.querySelectorAll('#issuefilter input[type=checkbox]');
-
-    getChecked('statefilter');
-    Array.prototype.forEach.call(allCheckboxes, function(el) {
-        el.addEventListener('change', toggleCheckbox);
-    });
     document.querySelectorAll('.changeStatusSelect').forEach(function(status) {
         status.addEventListener('change', function() {
             setStatus(status.value, status.dataset.issueid);
@@ -65,42 +56,4 @@ export const setStatus = (status, issueid) => {
         },
         fail: Notification.exception,
     }]);
-};
-
-/**
- * Remember which boxes of a filter are ticked and apply the filter.
- *
- * @param {Event} e the change event of the checkbox.
- * @returns {void}
- */
-export const toggleCheckbox = (e) => {
-    getChecked(e.target.name);
-    setVisibility();
-};
-
-/**
- * Remember which boxes of a filter are ticked.
- *
- * @param {string} name the name of the checkbox group.
- * @returns {void}
- */
-export const getChecked = (name) => {
-    checked[name] = Array.from(document.querySelectorAll('input[name=' + name + ']:checked'))
-        .map(function(el) {
-            return el.value;
-        });
-};
-
-/**
- * Show only the issues matching the current filter.
- *
- * @returns {void}
- */
-export const setVisibility = () => {
-    alltr.forEach(function(el) {
-        const statefilter = checked.statefilter.length
-            ? Array.from(el.classList).filter(value => checked.statefilter.includes(value)).length
-            : true;
-        el.style.display = statefilter ? 'table-row' : 'none';
-    });
 };

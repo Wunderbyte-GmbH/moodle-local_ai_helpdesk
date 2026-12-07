@@ -29,6 +29,7 @@ require_once($CFG->dirroot . '/mod/forum/lib.php');
 use local_ai_helpdesk\local\issue\issue_manager;
 use local_ai_helpdesk\local\issue\status;
 use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\output\issue_summary;
 
 // We fake a forum discussion here.
 // This code is mainly taken from /mod/forum/discuss.php.
@@ -91,7 +92,7 @@ if (!platform_team::can_view_issues()) {
     $modcontext = \context_module::instance($cm->id);
 
     $PAGE->set_title("$course->shortname: " . format_string($discussion->name));
-    $PAGE->set_heading($course->fullname);
+    $PAGE->set_heading(format_string($discussion->name, true, ['context' => $coursecontext]));
     $PAGE->navbar->add($issueslinkname, new moodle_url('/local/ai_helpdesk/issues.php'));
     $PAGE->navbar->add($course->shortname, new moodle_url('/mod/forum/view.php', ['id' => $cm->id]));
     $PAGE->navbar->add(get_string('issue', 'local_ai_helpdesk') . ": {$discussion->name}", new moodle_url($url));
@@ -277,53 +278,7 @@ if (!platform_team::can_view_issues()) {
 
     echo $OUTPUT->header();
 
-    $options = [];
-
-    // The person is looked up directly: they may have a first and a second level row, or no
-    // row at all any more if they left the team while the issue was still assigned to them.
-    $user = empty($issue->currentsupporter) ? false : \core_user::get_user($issue->currentsupporter);
-    if ($user && empty($user->deleted)) {
-        $supportlevel = $DB->get_field('local_ai_helpdesk_supporters', 'supportlevel', [
-            'courseid' => platform_team::COURSE_ID,
-            'userid' => $user->id,
-        ]);
-
-        $options[] = [
-            "title" => \fullname($user) . ' (' . (!empty($supportlevel) ? $supportlevel :
-                get_string('label:2ndlevel', 'local_ai_helpdesk')) . ')',
-            "class" => '',
-            "href" => (new moodle_url('/user/profile.php', ['id' => $user->id]))->out(false),
-        ];
-    }
-    $status = status::to_template($issue->status);
-    $options[] = [
-        "title" => $status['status'],
-        "class" => $status['class'],
-    ];
-    $options[] = [
-        "title" => get_string('issue_assign', 'local_ai_helpdesk'),
-        "class" => 'btn-secondary',
-        "icon" => 'i/assignroles',
-        "href" => '#',
-        "action" => 'local_ai_helpdesk-assign',
-    ];
-    $options[] = [
-        "title" => get_string('issue_close', 'local_ai_helpdesk'),
-        "class" => 'btn-primary',
-        "icon" => 't/approve',
-        "href" => '#',
-        "action" => 'local_ai_helpdesk-close',
-    ];
-    $changestatus = true;
-    $id = $issue->id;
-    echo $OUTPUT->render_from_template(
-        'local_ai_helpdesk/issue_options',
-        [
-                'options' => $options,
-                'changestatus' => $changestatus,
-                'discussionid' => $discussionid,
-                'id' => $id]
-    );
+    echo $OUTPUT->render(new issue_summary($issue, $discussion, $course, $cm));
 
     // We capture the output, as we need to modify links to attachments!
     ob_start();

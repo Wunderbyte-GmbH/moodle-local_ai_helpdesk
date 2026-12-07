@@ -96,6 +96,8 @@ this as a diagram, with the level that is set up there marked.
 *Site administration > Plugins > Local plugins > Set up AI Helpdesk* (or *Start the setup* at the top of the
 settings page) leads through the setup in steps, and shows afterwards how the helpdesk is set up:
 
+![The setup](doc/setup.png)
+
 1. **How requests reach the support team.** *One support forum for everybody*: every request goes to one
    central forum, where each person has a group of their own; the platform team answers. *Support forums in
    courses*: courses have support forums of their own, answered first by their first level support, with a
@@ -286,16 +288,22 @@ answered first, can no longer be posted. Replies posted in automatic mode carry 
 
 ### Platform team: the issue list
 
-Members of the platform team find *Issues* in the navigation bar. The list groups the forwarded issues into
-*My issues* (I am responsible), *Subscribed* (I am notified), *Other issues* and *Closed issues*. From here
-they subscribe and unsubscribe, take over or assign an issue, set its priority and close it. *Holidaymode*
-stops new issues from being assigned to oneself until a date.
+Members of the platform team find *Issues* in the navigation bar. The list has four tabs, each with the number
+of its issues: *My issues* (open, I am responsible), *Watched* (open, I am notified, somebody else is
+responsible), *All open* and *Closed*. It opens on *My issues* if there are any. The list shows the person who
+asked, the course, the status, the priority, who is responsible and the last activity; it can be sorted by
+every column, filtered by subject, status, priority, people, course and last activity, and downloaded. The
+menu of each row takes the issue over (*Assign to me*), starts or stops watching it, sets its priority and
+closes or reopens it. *Holidaymode* stops new issues from being assigned to oneself until a date.
 
 ![The issue list](doc/issue-manage.png)
 
 The platform team does not need to be enrolled in the support courses. It only gets access to the discussions
-that were forwarded to it. Opening an issue shows the discussion with the actions of the helpdesk: assign
-the issue to somebody else, change its status, reply and close it.
+that were forwarded to it. Opening an issue shows its facts above the discussion: status, priority, the person
+who asked, who is responsible (with the area of a specialist), the course and a link to the discussion in the
+forum, when it was forwarded and the last activity. The actions of the helpdesk sit next to them: take the
+issue over, assign it to somebody else, watch it, close or reopen it and change its status; the replies are
+written below.
 
 ![An issue of the platform team](doc/issue-discussion.png)
 
