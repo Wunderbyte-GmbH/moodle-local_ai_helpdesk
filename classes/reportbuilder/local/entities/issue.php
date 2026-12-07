@@ -112,9 +112,9 @@ class issue extends base {
             return '';
         }
         $classes = [
-            1 => 'bg-light text-dark badge-light border',
-            2 => 'bg-warning text-dark badge-warning',
-            3 => 'bg-danger badge-danger',
+            1 => 'bg-light text-dark border',
+            2 => 'bg-warning text-dark',
+            3 => 'bg-danger text-white',
         ];
         return html_writer::span($options[$value], 'badge ' . $classes[$value]);
     }
@@ -142,7 +142,7 @@ class issue extends base {
                     return '';
                 }
                 $url = new moodle_url('/local/ai_helpdesk/issue.php', ['d' => $row->discussionid]);
-                return html_writer::link($url, request::format_subject($value, $row), ['class' => 'fw-bold font-weight-bold']);
+                return html_writer::link($url, html_writer::tag('strong', request::format_subject($value, $row)));
             });
 
         $columns[] = (new column('forum', new lang_string('report:forum', 'local_ai_helpdesk'), $name))

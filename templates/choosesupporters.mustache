@@ -70,9 +70,9 @@
                 {{#supporters}}
                     <tr>
                         <td><a href="{{profileurl}}">{{fullname}}</a></td>
-                        <td><span class="badge bg-secondary badge-secondary">{{level}}</span></td>
+                        <td><span class="badge bg-secondary text-dark">{{level}}</span></td>
                         <td>
-                            <label class="sr-only visually-hidden" for="local_ai_helpdesk_supportlevel_{{id}}">{{#str}} platformteam:areaof, local_ai_helpdesk, {{fullname}} {{/str}}</label>
+                            <label class="accesshide" for="local_ai_helpdesk_supportlevel_{{id}}">{{#str}} platformteam:areaof, local_ai_helpdesk, {{fullname}} {{/str}}</label>
                             <input type="text" class="form-control{{#lookslikelevel}} is-invalid{{/lookslikelevel}}" name="supportlevel" id="local_ai_helpdesk_supportlevel_{{id}}" value="{{supportlevel}}" placeholder="{{#str}} platformteam:areaplaceholder, local_ai_helpdesk {{/str}}" form="local_ai_helpdesk_supporter_{{id}}"{{#lookslikelevel}} aria-describedby="local_ai_helpdesk_supportlevel_{{id}}_warning"{{/lookslikelevel}}>
                             {{#lookslikelevel}}
                                 <div class="invalid-feedback d-block" id="local_ai_helpdesk_supportlevel_{{id}}_warning">{{#str}} platformteam:arealookslikelevel, local_ai_helpdesk {{/str}}</div>
@@ -80,7 +80,7 @@
                         </td>
                         <td>
                             <input type="checkbox" name="autoassign" value="1" id="local_ai_helpdesk_autoassign_{{id}}" {{#autoassign}}checked{{/autoassign}} form="local_ai_helpdesk_supporter_{{id}}">
-                            <label class="sr-only visually-hidden" for="local_ai_helpdesk_autoassign_{{id}}">{{#str}} platformteam:autoassignof, local_ai_helpdesk, {{fullname}} {{/str}}</label>
+                            <label class="accesshide" for="local_ai_helpdesk_autoassign_{{id}}">{{#str}} platformteam:autoassignof, local_ai_helpdesk, {{fullname}} {{/str}}</label>
                         </td>
                         <td>
                             <button type="submit" class="btn btn-secondary" name="action" value="save" form="local_ai_helpdesk_supporter_{{id}}">{{#str}} save {{/str}}</button>

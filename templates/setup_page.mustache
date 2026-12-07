@@ -42,7 +42,7 @@
         "steps": [
             {
                 "key": "model", "number": 1, "title": "How requests reach the support team", "statustext": "Done",
-                "badgeclass": "success", "done": true, "skipped": false, "ismodel": true,
+                "badgeclass": "bg-success text-white", "done": true, "skipped": false, "ismodel": true,
                 "model": {"models": [
                     {"value": "central", "title": "One support forum for everybody", "description": "Every request goes to one forum.", "button": "Use a central forum", "chosen": true},
                     {"value": "mail", "title": "E-mail only", "description": "Requests are sent by e-mail.", "button": "Use e-mail only", "chosen": false}
@@ -50,13 +50,13 @@
             },
             {
                 "key": "forum", "number": 2, "title": "Support forum", "statustext": "To do",
-                "badgeclass": "warning", "done": false, "skipped": false, "isforum": true,
+                "badgeclass": "bg-warning text-dark", "done": false, "skipped": false, "isforum": true,
                 "forum": {"description": "The central support forum takes all requests.", "findings": "", "forums": [], "hasforums": false,
                     "createforum": true, "separategroups": false, "courseform": ""}
             },
             {
                 "key": "test", "number": 6, "title": "Test request", "statustext": "Optional",
-                "badgeclass": "info", "done": false, "skipped": false, "istest": true,
+                "badgeclass": "bg-info text-white", "done": false, "skipped": false, "istest": true,
                 "test": {"mail": false, "issuesurl": "https://example.com/local/ai_helpdesk/issues.php"}
             }
         ]
@@ -85,13 +85,13 @@
         {{#steps}}
             <li class="card mb-3 local_ai_helpdesk-setup-step local_ai_helpdesk-setup-step-{{status}}" data-step="{{key}}">
                 <div class="card-body d-flex">
-                    <div class="local_ai_helpdesk-setup-number me-3 mr-3 {{#done}}is-done{{/done}}" aria-hidden="true">
+                    <div class="local_ai_helpdesk-setup-number me-3 {{#done}}is-done{{/done}}" aria-hidden="true">
                         {{#done}}<i class="fa fa-check"></i>{{/done}}{{^done}}{{number}}{{/done}}
                     </div>
                     <div class="flex-grow-1 local_ai_helpdesk-setup-body">
                         <h3 class="h5 mb-2">
                             {{title}}
-                            <span class="badge badge-{{badgeclass}} bg-{{badgeclass}} ms-2 ml-2 align-middle" data-region="step-status">{{statustext}}</span>
+                            <span class="badge {{badgeclass}} ms-2 align-middle" data-region="step-status">{{statustext}}</span>
                         </h3>
 
                         {{#ismodel}}{{#model}}
@@ -131,7 +131,7 @@
                                                 <span>
                                                     <a href="{{url}}">{{name}}</a>
                                                     <span class="text-muted">· {{coursename}}</span>
-                                                    {{#central}}<span class="badge badge-primary bg-primary ms-1 ml-1">{{#str}} setup:forum:central, local_ai_helpdesk {{/str}}</span>{{/central}}
+                                                    {{#central}}<span class="badge bg-primary text-white ms-1">{{#str}} setup:forum:central, local_ai_helpdesk {{/str}}</span>{{/central}}
                                                 </span>
                                                 <a href="{{chooseurl}}" class="small">{{#str}} setup:forum:change, local_ai_helpdesk {{/str}}</a>
                                             </li>
@@ -190,7 +190,7 @@
                                             <tr>
                                                 <th scope="col">{{#str}} setup:forum:course, local_ai_helpdesk {{/str}}</th>
                                                 <th scope="col">{{#str}} setup:firstlevel:supporters, local_ai_helpdesk {{/str}}</th>
-                                                <th scope="col"><span class="sr-only visually-hidden">{{#str}} action {{/str}}</span></th>
+                                                <th scope="col"><span class="accesshide">{{#str}} action {{/str}}</span></th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -201,7 +201,7 @@
                                                         {{#hassupporters}}{{supporters}}{{/hassupporters}}
                                                         {{^hassupporters}}<span class="text-muted">{{#str}} setup:firstlevel:nobody, local_ai_helpdesk {{/str}}</span>{{/hassupporters}}
                                                     </td>
-                                                    <td class="text-end text-right"><a href="{{assignurl}}" class="btn btn-sm btn-secondary">{{#str}} setup:firstlevel:assign, local_ai_helpdesk {{/str}}</a></td>
+                                                    <td class="text-end"><a href="{{assignurl}}" class="btn btn-sm btn-secondary">{{#str}} setup:firstlevel:assign, local_ai_helpdesk {{/str}}</a></td>
                                                 </tr>
                                             {{/courses}}
                                         </tbody>
@@ -217,7 +217,7 @@
                             <dl class="row mb-2">
                                 {{#items}}
                                     <dt class="col-sm-4">{{name}}</dt>
-                                    <dd class="col-sm-8">{{value}} <a href="{{url}}" class="small ms-1 ml-1">{{#str}} edit {{/str}}</a></dd>
+                                    <dd class="col-sm-8">{{value}} <a href="{{url}}" class="small ms-1">{{#str}} edit {{/str}}</a></dd>
                                 {{/items}}
                             </dl>
                             <p class="mb-0"><a href="{{settingsurl}}">{{#str}} setup:options:all, local_ai_helpdesk {{/str}}</a></p>

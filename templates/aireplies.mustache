@@ -45,7 +45,7 @@
             <th scope="col">{{#str}} subject, local_ai_helpdesk {{/str}}</th>
             <th scope="col">{{#str}} course {{/str}}</th>
             <th scope="col">{{#str}} aireply:written, local_ai_helpdesk {{/str}}</th>
-            <th scope="col"><span class="sr-only visually-hidden">{{#str}} actions {{/str}}</span></th>
+            <th scope="col"><span class="accesshide">{{#str}} actions {{/str}}</span></th>
         </tr>
     </thead>
     <tbody>
@@ -53,7 +53,7 @@
         <tr>
             <td>
                 {{{subject}}}
-                {{^confident}}<span class="badge bg-warning text-dark badge-warning">{{#str}} aireply:unsure, local_ai_helpdesk {{/str}}</span>{{/confident}}
+                {{^confident}}<span class="badge bg-warning text-dark">{{#str}} aireply:unsure, local_ai_helpdesk {{/str}}</span>{{/confident}}
             </td>
             <td>{{{course}}}</td>
             <td>{{time}}</td>

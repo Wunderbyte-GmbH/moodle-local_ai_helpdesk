@@ -1,4 +1,5 @@
-## Version 1.0.0 (2026120702)
+## Version 1.0.0 (2026120703)
+* Bugfix: Badges, hidden labels, spacing and full-width buttons use classes of both Bootstrap 4 (Moodle 4.5) and Bootstrap 5 (Moodle 5.x) instead of the deprecated Bootstrap 4 classes, which Moodle 5 marks on Behat sites and in theme designer mode: there the badge of a high priority was white on light red.
 * Improvement: The issue list is a report of the report builder now: tabs *My issues*, *Watched*, *All open* and *Closed* with the number of their issues; columns for the person who asked, course, status, priority, responsible person and last activity, sortable, with filters and download; a menu in every row to take the issue over, watch it, set its priority and close or reopen it. The list replaced its own table and the status checkboxes (classes output\issue_list and template issues removed).
 * Improvement: The issue page is headed by the subject of the issue and shows its facts above the discussion: status, priority, the person who asked, who is responsible with the area of a specialist, course and forum, when it was forwarded and the last activity, with the actions next to them. A closed issue offers *Reopen issue* instead of *Close issue*; the issue can be taken over and watched from the page.
 * Improvement: New screenshots in the README, a screenshot of the setup.

@@ -57,7 +57,7 @@ class status {
     public static function to_template(int $status): array {
         switch ($status) {
             case self::NOT_STARTED:
-                return ['status' => get_string('status:notstarted', 'local_ai_helpdesk'), 'class' => 'badge badge-danger bg-danger',
+                return ['status' => get_string('status:notstarted', 'local_ai_helpdesk'), 'class' => 'badge bg-danger text-white',
                     'stateclass' => 'notstarted'];
                 break;
             case self::AWAITING_USER_REPLY:
@@ -66,7 +66,7 @@ class status {
                     'stateclass' => 'awaiting'];
                 break;
             case self::ONGOING:
-                return ['status' => get_string('status:ongoing', 'local_ai_helpdesk'), 'class' => 'badge badge-success bg-success',
+                return ['status' => get_string('status:ongoing', 'local_ai_helpdesk'), 'class' => 'badge bg-success text-white',
                     'stateclass' => 'ongoing'];
                 break;
             case self::AWAITING_SUPPORT_ACTION:
@@ -75,7 +75,7 @@ class status {
                     'stateclass' => 'awaitingsupportaction'];
                 break;
             case self::CLOSED:
-                return ['status' => get_string('status:closed', 'local_ai_helpdesk'), 'class' => 'badge badge-success bg-success',
+                return ['status' => get_string('status:closed', 'local_ai_helpdesk'), 'class' => 'badge bg-success text-white',
                     'stateclass' => 'closed'];
                 break;
         }

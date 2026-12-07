@@ -71,13 +71,13 @@
                     <td>
                         {{^state}}
                             <a href="{{wwwroot}}/local/ai_helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;state=1&amp;sesskey={{sesskey}}"
-                                class="btn btn-block d-block w-100 btn-secondary">
+                                class="btn d-block w-100 btn-secondary">
                                 {{#str}} supportforum:enable, local_ai_helpdesk {{/str}}
                             </a>
                         {{/state}}
                         {{#state}}
                         <a href="{{wwwroot}}/local/ai_helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;state=-1&amp;sesskey={{sesskey}}"
-                            class="btn btn-block d-block w-100 btn-primary">
+                            class="btn d-block w-100 btn-primary">
                             {{#str}} supportforum:disable, local_ai_helpdesk {{/str}}
                         </a>
                         {{/state}}
@@ -89,13 +89,13 @@
                         {{#state}}
                             {{^statecentral}}
                                 <a href="{{wwwroot}}/local/ai_helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;central=1&amp;sesskey={{sesskey}}"
-                                    class="btn btn-block d-block w-100 btn-primary">
+                                    class="btn d-block w-100 btn-primary">
                                     {{#str}} supportforum:central:enable, local_ai_helpdesk {{/str}}
                                 </a>
                             {{/statecentral}}
                             {{#statecentral}}
                                 <a href="{{wwwroot}}/local/ai_helpdesk/chooseforum.php?courseid={{course}}&amp;forumid={{id}}&amp;central=-1&amp;sesskey={{sesskey}}"
-                                    class="btn btn-block d-block w-100 btn-primary">
+                                    class="btn d-block w-100 btn-primary">
                                     {{#str}} supportforum:central:disable, local_ai_helpdesk {{/str}}
                                 </a>
                             {{/statecentral}}
@@ -111,7 +111,7 @@
                             <input type="hidden" name="courseid" value="{{course}}">
                             <input type="hidden" name="forumid" value="{{id}}">
                             <input type="hidden" name="sesskey" value="{{sesskey}}">
-                            <label class="visually-hidden sr-only" for="local_ai_helpdesk_dedicatedsupporter_{{id}}">
+                            <label class="accesshide" for="local_ai_helpdesk_dedicatedsupporter_{{id}}">
                                 {{#str}} dedicatedsupporter, local_ai_helpdesk {{/str}}
                             </label>
                             <select name="dedicatedsupporter" id="local_ai_helpdesk_dedicatedsupporter_{{id}}"

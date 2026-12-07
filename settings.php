@@ -471,7 +471,7 @@ if ($hassiteconfig) {
                 new moodle_url('/local/ai_helpdesk/' . $action->href),
                 html_writer::tag('i', '', ['class' => 'fa fa-users', 'aria-hidden' => 'true']) . ' ' .
                     get_string($action->name, 'local_ai_helpdesk'),
-                ['class' => 'btn btn-secondary mr-2 me-2 mb-3']
+                ['class' => 'btn btn-secondary me-2 mb-3']
             );
         }
         $links = html_writer::div($links, 'grid-eq-3');
