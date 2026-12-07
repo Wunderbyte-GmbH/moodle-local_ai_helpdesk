@@ -132,7 +132,7 @@ class hook_callbacks {
         if (
             during_initial_install() || !empty($CFG->upgraderunning) || AJAX_SCRIPT
             || $PAGE->pagelayout !== 'admin' || !is_siteadmin()
-            || $PAGE->pagetype === 'admin-setting-local_ai_helpdesk_settings'
+            || in_array($PAGE->pagetype, ['admin-setting-local_ai_helpdesk_settings', 'admin-local-ai_helpdesk-setup'])
             || str_starts_with($PAGE->pagetype, 'admin-index')
             || !get_config('local_ai_helpdesk', 'version')
         ) {
@@ -141,10 +141,9 @@ class hook_callbacks {
         if (setup_status::is_set_up()) {
             return;
         }
-        $settings = new \moodle_url('/admin/settings.php', ['section' => 'local_ai_helpdesk_settings']);
         \core\notification::warning(get_string('setup:banner', 'local_ai_helpdesk', (object) [
             'email' => s(mail_fallback::get_address()),
-            'url' => $settings->out(),
+            'url' => (new \moodle_url('/local/ai_helpdesk/setup.php'))->out(),
         ]));
     }
 

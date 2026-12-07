@@ -226,12 +226,15 @@ final class setup_status_test extends \advanced_testcase {
         \local_ai_helpdesk\hook_callbacks::before_http_headers($hook);
         $notifications = \core\notification::fetch();
         $this->assertCount(1, $notifications);
-        $this->assertStringContainsString('section=local_ai_helpdesk_settings', $notifications[0]->get_message());
+        $this->assertStringContainsString('/local/ai_helpdesk/setup.php', $notifications[0]->get_message());
 
-        // Not on other pages, not for others, and no more once there is a support forum.
+        // Not on other pages, not on the setup page, not for others, and no more once there is a support forum.
         $PAGE->set_pagelayout('standard');
         \local_ai_helpdesk\hook_callbacks::before_http_headers($hook);
         $PAGE->set_pagelayout('admin');
+        $PAGE->set_pagetype('admin-local-ai_helpdesk-setup');
+        \local_ai_helpdesk\hook_callbacks::before_http_headers($hook);
+        $PAGE->set_pagetype('admin-search');
         $this->setUser($this->getDataGenerator()->create_user());
         \local_ai_helpdesk\hook_callbacks::before_http_headers($hook);
         $this->setAdminUser();
@@ -239,6 +242,44 @@ final class setup_status_test extends \advanced_testcase {
         $this->getDataGenerator()->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $forum->id]);
         \local_ai_helpdesk\hook_callbacks::before_http_headers($hook);
         $this->assertCount(0, \core\notification::fetch());
+    }
+
+    /**
+     * Requests going by e-mail on purpose are no reason to warn anybody.
+     *
+     * @covers \local_ai_helpdesk\hook_callbacks::before_http_headers
+     * @return void
+     */
+    public function test_email_only_on_purpose_is_set_up(): void {
+        global $PAGE;
+        support_model::set(support_model::MAIL);
+
+        $this->assertTrue(setup_status::is_set_up());
+        $this->assertSame([], setup_status::get_findings());
+        $this->assertSame(result::OK, (new setup())->get_result()->get_status());
+
+        $this->setAdminUser();
+        $PAGE->set_url('/admin/search.php');
+        $PAGE->set_pagelayout('admin');
+        $PAGE->set_pagetype('admin-search');
+        $hook = new \core\hook\output\before_http_headers($PAGE->get_renderer('core'));
+        \local_ai_helpdesk\hook_callbacks::before_http_headers($hook);
+        $this->assertCount(0, \core\notification::fetch());
+    }
+
+    /**
+     * Who chose one central forum is warned when it is missing; who chose forums in courses only told.
+     *
+     * @return void
+     */
+    public function test_the_central_model_needs_the_central_forum(): void {
+        $forum = $this->create_forum();
+        $this->getDataGenerator()->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $forum->id]);
+
+        support_model::set(support_model::COURSES);
+        $this->assertSame(finding::INFO, $this->findings()['centralforum']->level);
+        support_model::set(support_model::CENTRAL);
+        $this->assertSame(finding::WARNING, $this->findings()['centralforum']->level);
     }
 
     /**

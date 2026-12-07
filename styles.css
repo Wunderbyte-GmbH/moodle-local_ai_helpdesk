@@ -107,3 +107,32 @@
 #page-local-ai_helpdesk-issue .next-discussion {
     display: none;
 }
+
+/* The setup page: numbered steps, ticked once done. */
+.local_ai_helpdesk-setup-number {
+    flex: 0 0 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+.local_ai_helpdesk-setup-number.is-done {
+    background-color: #357a32;
+    color: #fff;
+}
+
+.local_ai_helpdesk-setup-step-skipped .local_ai_helpdesk-setup-body {
+    opacity: .7;
+}
+
+.local_ai_helpdesk-setup-models {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+}

@@ -135,7 +135,15 @@ if (!$issupportteam) {
 } else {
     if (is_siteadmin()) {
         // Whatever keeps requests from reaching the platform team, where the platform team looks for them.
-        echo setup_status::render(setup_status::filter(setup_status::get_findings(), [finding::ERROR, finding::WARNING]));
+        $problems = setup_status::filter(setup_status::get_findings(), [finding::ERROR, finding::WARNING]);
+        if ($problems) {
+            echo setup_status::render($problems);
+            echo html_writer::tag('p', html_writer::link(
+                new moodle_url('/local/ai_helpdesk/setup.php'),
+                get_string('setup', 'local_ai_helpdesk'),
+                ['class' => 'btn btn-secondary']
+            ));
+        }
     }
     // Holiday mode was already handled before any output was sent, this only renders it.
     if (!empty($supporter->id) && !empty($holidaymodeform)) {

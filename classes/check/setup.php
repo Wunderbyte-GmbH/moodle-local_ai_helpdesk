@@ -53,8 +53,8 @@ class setup extends check {
      */
     public function get_action_link(): ?\action_link {
         return new \action_link(
-            new \moodle_url('/admin/settings.php', ['section' => 'local_ai_helpdesk_settings']),
-            get_string('pluginname', 'local_ai_helpdesk')
+            new \moodle_url('/local/ai_helpdesk/setup.php'),
+            get_string('setup', 'local_ai_helpdesk')
         );
     }
 

@@ -28,6 +28,14 @@ if ($hassiteconfig) {
     $settings = new admin_settingpage('local_ai_helpdesk_settings', get_string('pluginname', 'local_ai_helpdesk'));
     $ADMIN->add('localplugins', $settings);
 
+    // Leads through the setup, and shows how far it is afterwards.
+    $ADMIN->add('localplugins', new admin_externalpage(
+        'local_ai_helpdesk_setup',
+        get_string('setup', 'local_ai_helpdesk'),
+        new moodle_url('/local/ai_helpdesk/setup.php'),
+        'moodle/site:config'
+    ));
+
     $ADMIN->add('localplugins', new admin_externalpage(
         'local_ai_helpdesk_overview',
         get_string('overview', 'local_ai_helpdesk'),
@@ -54,13 +62,35 @@ if ($hassiteconfig) {
     ));
 
     if ($ADMIN->fulltree) {
-        // What is missing for requests to reach somebody, first thing on the page.
+        // What is missing for requests to reach somebody, and the way to the setup, first thing on the page.
         $findings = \local_ai_helpdesk\local\setup\setup_status::get_findings();
+        $setupurl = new moodle_url('/local/ai_helpdesk/setup.php');
+        $complete = \local_ai_helpdesk\local\setup\setup_steps::is_complete(
+            \local_ai_helpdesk\local\setup\setup_steps::get_statuses($findings)
+        );
+        if ($complete) {
+            $setupbox = html_writer::div(
+                get_string('setup:ok', 'local_ai_helpdesk') . ' ' .
+                    html_writer::link($setupurl, get_string('setup:status', 'local_ai_helpdesk')),
+                'alert alert-success'
+            );
+        } else {
+            $started = \local_ai_helpdesk\local\setup\support_model::get() !== \local_ai_helpdesk\local\setup\support_model::NONE;
+            $setupbox = html_writer::div(
+                html_writer::tag('p', get_string('setup:start:description', 'local_ai_helpdesk')) .
+                    html_writer::link(
+                        $setupurl,
+                        get_string($started ? 'setup:continue' : 'setup:start', 'local_ai_helpdesk'),
+                        ['class' => 'btn btn-primary']
+                    ),
+                'border rounded p-3 mb-3',
+                ['data-region' => 'local_ai_helpdesk-setupstart']
+            );
+        }
         $settings->add(new admin_setting_heading(
             'local_ai_helpdesk_setup',
             get_string('setup:title', 'local_ai_helpdesk'),
-            $findings ? \local_ai_helpdesk\local\setup\setup_status::render($findings)
-                : html_writer::div(get_string('setup:ok', 'local_ai_helpdesk'), 'alert alert-success')
+            $setupbox . \local_ai_helpdesk\local\setup\setup_status::render($findings)
         ));
 
         // Requests of people who reach no support forum are sent by e-mail.

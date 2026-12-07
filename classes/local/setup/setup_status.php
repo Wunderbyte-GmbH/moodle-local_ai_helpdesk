@@ -46,9 +46,15 @@ class setup_status {
     /**
      * Everything the check finds, the worst first.
      *
+     * What is not needed with the support model chosen is left out.
+     *
      * @return finding[]
      */
     public static function get_findings(): array {
+        if (support_model::get() === support_model::MAIL) {
+            // Requests are meant to go by e-mail, so there is no forum, team or first level to look for.
+            return self::check_ai_assistant();
+        }
         $findings = array_merge(
             self::check_supportforums(),
             self::check_platform_team(),
@@ -63,10 +69,10 @@ class setup_status {
     /**
      * Whether requests can be filed in a support forum at all.
      *
-     * @return bool false while every request leaves the site as an e-mail.
+     * @return bool false while every request leaves the site as an e-mail without anybody having chosen that.
      */
     public static function is_set_up(): bool {
-        return !empty(self::get_supportforums());
+        return support_model::get() === support_model::MAIL || !empty(self::get_supportforums());
     }
 
     /**
@@ -128,7 +134,9 @@ class setup_status {
 
         $centralforumid = (int) get_config('local_ai_helpdesk', 'centralforum');
         if (!$centralforumid) {
-            return [new finding('centralforum', finding::INFO, get_string('setup:nocentralforum', 'local_ai_helpdesk', $address))];
+            // Without a central forum the central model sends every request of somebody outside the courses away.
+            $level = support_model::get() === support_model::CENTRAL ? finding::WARNING : finding::INFO;
+            return [new finding('centralforum', $level, get_string('setup:nocentralforum', 'local_ai_helpdesk', $address))];
         }
         if (empty($supportforums[$centralforumid])) {
             return [new finding(

@@ -61,13 +61,33 @@ support forums.
 
 All settings are in *Site administration > Plugins > Local plugins > AI Helpdesk*.
 
+### Setup
+
+*Site administration > Plugins > Local plugins > Set up AI Helpdesk* (or *Start the setup* at the top of the
+settings page) leads through the setup in steps, and shows afterwards how the helpdesk is set up:
+
+1. **How requests reach the support team.** *One support forum for everybody*: every request goes to one
+   central forum, where each person has a group of their own; the platform team answers. *Support forums in
+   courses*: courses have support forums of their own, answered first by their first level support, with a
+   central forum for everybody else. *E-mail only*: requests are sent by e-mail and answered by e-mail.
+2. **Support forum.** *Create a support course* creates a course with a forum in separate groups and makes the
+   forum the central support forum; nobody is enrolled until they file a request. Or choose a course and make
+   one of its forums a support forum. A central forum that everybody could read is switched to separate groups
+   with one click.
+3. **Platform team.** Whoever sets the helpdesk up is suggested as the first member.
+4. **First level support** of each support course, with forums in courses only.
+5. **More options**: the AI assistant, requests of guests, notifications.
+6. **Test request**: file a request and see it arrive in the issue list.
+
 Until there is a support forum, every request is sent by e-mail to the *E-mail address for requests*, or to the
 support contact of the site if that setting is empty, and nothing shows in the issue list. As long as that is
-the case, site administrators see a warning on the pages of the site administration. The section *Setup* at
-the top of the settings page lists what is missing for requests to reach somebody: a support forum, a central
-support forum in *Separate groups* mode, members of the platform team, first level support of the support
-courses, an AI provider for the AI assistant. The same check is part of *Site administration > Reports >
-System status*.
+the case, and *E-mail only* was not chosen on purpose, site administrators see a warning on the pages of the
+site administration that leads to the setup. The setup, the top of the settings page and *Site administration >
+Reports > System status* list what keeps requests from reaching somebody: a support forum, a central support
+forum in *Separate groups* mode, members of the platform team, first level support of the support courses, an AI
+provider for the AI assistant.
+
+The sections below describe each part in detail.
 
 ### 1. Choose the platform support team (2nd and 3rd level)
 

@@ -1,0 +1,205 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ai_helpdesk/setup_page
+
+    The steps of setting up the helpdesk, each with how far it is.
+
+    Context variables required for this template:
+    * complete Whether every step that is needed is done.
+    * progress, percent How many of the needed steps are done, as text and in percent.
+    * actionurl, sesskey Where the buttons of the steps post to.
+    * steps The steps: key, number, title, status, statustext, badgeclass, done, skipped, a flag is<key> and the data of the step under <key>.
+
+    Example context (json):
+    {
+        "complete": false,
+        "progress": "1 of 4 steps done",
+        "percent": 25,
+        "actionurl": "https://example.com/local/ai_helpdesk/setup.php",
+        "sesskey": "abc",
+        "steps": [
+            {
+                "key": "model", "number": 1, "title": "How requests reach the support team", "statustext": "Done",
+                "badgeclass": "success", "done": true, "skipped": false, "ismodel": true,
+                "model": {"models": [
+                    {"value": "central", "title": "One support forum for everybody", "description": "Every request goes to one forum.", "button": "Use a central forum", "chosen": true},
+                    {"value": "mail", "title": "E-mail only", "description": "Requests are sent by e-mail.", "button": "Use e-mail only", "chosen": false}
+                ]}
+            },
+            {
+                "key": "forum", "number": 2, "title": "Support forum", "statustext": "To do",
+                "badgeclass": "warning", "done": false, "skipped": false, "isforum": true,
+                "forum": {"description": "The central support forum takes all requests.", "findings": "", "forums": [], "hasforums": false,
+                    "createforum": true, "separategroups": false, "courseform": ""}
+            },
+            {
+                "key": "test", "number": 6, "title": "Test request", "statustext": "Optional",
+                "badgeclass": "info", "done": false, "skipped": false, "istest": true,
+                "test": {"mail": false, "issuesurl": "https://example.com/local/ai_helpdesk/issues.php"}
+            }
+        ]
+    }
+}}
+<div class="local_ai_helpdesk-setup">
+    {{#complete}}
+        <div class="alert alert-success" role="status" data-region="setup-complete">
+            {{#str}} setup:ok, local_ai_helpdesk {{/str}}
+        </div>
+    {{/complete}}
+    {{^complete}}
+        <div class="mb-4" data-region="setup-progress">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>{{progress}}</span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="{{progress}}" aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-success" style="width: {{percent}}%"></div>
+            </div>
+        </div>
+    {{/complete}}
+
+    <ol class="list-unstyled local_ai_helpdesk-setup-steps">
+        {{#steps}}
+            <li class="card mb-3 local_ai_helpdesk-setup-step local_ai_helpdesk-setup-step-{{status}}" data-step="{{key}}">
+                <div class="card-body d-flex">
+                    <div class="local_ai_helpdesk-setup-number me-3 mr-3 {{#done}}is-done{{/done}}" aria-hidden="true">
+                        {{#done}}<i class="fa fa-check"></i>{{/done}}{{^done}}{{number}}{{/done}}
+                    </div>
+                    <div class="flex-grow-1 local_ai_helpdesk-setup-body">
+                        <h3 class="h5 mb-2">
+                            {{title}}
+                            <span class="badge badge-{{badgeclass}} bg-{{badgeclass}} ms-2 ml-2 align-middle" data-region="step-status">{{statustext}}</span>
+                        </h3>
+
+                        {{#ismodel}}{{#model}}
+                            <p>{{#str}} setup:model:description, local_ai_helpdesk {{/str}}</p>
+                            <div class="local_ai_helpdesk-setup-models">
+                                {{#models}}
+                                    <div class="card h-100 {{#chosen}}border-success{{/chosen}}" data-model="{{value}}">
+                                        <div class="card-body d-flex flex-column">
+                                            <h4 class="h6">{{title}}</h4>
+                                            <p class="small text-muted flex-grow-1">{{description}}</p>
+                                            {{#chosen}}
+                                                <p class="mb-0 text-success"><i class="fa fa-check" aria-hidden="true"></i> {{#str}} setup:model:chosen, local_ai_helpdesk {{/str}}</p>
+                                            {{/chosen}}
+                                            {{^chosen}}
+                                                <form method="post" action="{{actionurl}}" class="mb-0">
+                                                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                                                    <input type="hidden" name="action" value="model">
+                                                    <input type="hidden" name="model" value="{{value}}">
+                                                    <button type="submit" class="btn btn-outline-primary btn-sm">{{button}}</button>
+                                                </form>
+                                            {{/chosen}}
+                                        </div>
+                                    </div>
+                                {{/models}}
+                            </div>
+                        {{/model}}{{/ismodel}}
+
+                        {{#isforum}}{{#forum}}
+                            {{#mail}}<p class="mb-0">{{mailtext}}</p>{{/mail}}
+                            {{^mail}}
+                                <p>{{description}}</p>
+                                {{{findings}}}
+                                {{#hasforums}}
+                                    <ul class="list-group mb-3" data-region="supportforums">
+                                        {{#forums}}
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                <span>
+                                                    <a href="{{url}}">{{name}}</a>
+                                                    <span class="text-muted">· {{coursename}}</span>
+                                                    {{#central}}<span class="badge badge-primary bg-primary ms-1 ml-1">{{#str}} setup:forum:central, local_ai_helpdesk {{/str}}</span>{{/central}}
+                                                </span>
+                                                <a href="{{chooseurl}}" class="small">{{#str}} setup:forum:change, local_ai_helpdesk {{/str}}</a>
+                                            </li>
+                                        {{/forums}}
+                                    </ul>
+                                {{/hasforums}}
+                                {{#separategroups}}
+                                    <form method="post" action="{{actionurl}}" class="mb-3">
+                                        <input type="hidden" name="sesskey" value="{{sesskey}}">
+                                        <input type="hidden" name="action" value="separategroups">
+                                        <button type="submit" class="btn btn-primary">{{#str}} setup:forum:separategroups, local_ai_helpdesk {{/str}}</button>
+                                    </form>
+                                {{/separategroups}}
+                                {{#createforum}}
+                                    <div class="border rounded p-3 mb-3">
+                                        <p>{{#str}} setup:forum:create:description, local_ai_helpdesk {{/str}}</p>
+                                        <form method="post" action="{{actionurl}}" class="mb-0">
+                                            <input type="hidden" name="sesskey" value="{{sesskey}}">
+                                            <input type="hidden" name="action" value="createforum">
+                                            <button type="submit" class="btn btn-primary">{{#str}} setup:forum:create, local_ai_helpdesk {{/str}}</button>
+                                        </form>
+                                    </div>
+                                {{/createforum}}
+                                <details>
+                                    <summary>{{#str}} setup:forum:existing, local_ai_helpdesk {{/str}}</summary>
+                                    <div class="pt-2">{{{courseform}}}</div>
+                                </details>
+                            {{/mail}}
+                        {{/forum}}{{/isforum}}
+
+                        {{#isteam}}{{#team}}
+                            {{#mail}}<p class="mb-0">{{#str}} setup:team:mail, local_ai_helpdesk {{/str}}</p>{{/mail}}
+                            {{^mail}}
+                                <p>{{#str}} setup:team:description, local_ai_helpdesk {{/str}}</p>
+                                {{{findings}}}
+                                {{#hasmembers}}
+                                    <p data-region="platformteam"><strong>{{#str}} setup:team:members, local_ai_helpdesk {{/str}}</strong> {{members}}</p>
+                                    <p><a href="{{manageurl}}">{{#str}} setup:team:manage, local_ai_helpdesk {{/str}}</a></p>
+                                    <details>
+                                        <summary>{{#str}} platformteam:add, local_ai_helpdesk {{/str}}</summary>
+                                        <div class="pt-2">{{{teamform}}}</div>
+                                    </details>
+                                {{/hasmembers}}
+                                {{^hasmembers}}{{{teamform}}}{{/hasmembers}}
+                            {{/mail}}
+                        {{/team}}{{/isteam}}
+
+                        {{#isfirstlevel}}{{#firstlevel}}
+                            {{#notneeded}}<p class="mb-0">{{#str}} setup:firstlevel:notneeded, local_ai_helpdesk {{/str}}</p>{{/notneeded}}
+                            {{^notneeded}}
+                                <p>{{#str}} setup:firstlevel:description, local_ai_helpdesk {{/str}}</p>
+                                {{#nocourseforums}}<p class="text-muted">{{#str}} setup:firstlevel:noforums, local_ai_helpdesk {{/str}}</p>{{/nocourseforums}}
+                                {{{findings}}}
+                                <p class="mb-0"><a href="{{seedurl}}">{{#str}} seedfirstlevel, local_ai_helpdesk {{/str}}</a></p>
+                            {{/notneeded}}
+                        {{/firstlevel}}{{/isfirstlevel}}
+
+                        {{#isoptions}}{{#options}}
+                            <p>{{#str}} setup:options:description, local_ai_helpdesk {{/str}}</p>
+                            {{{findings}}}
+                            <dl class="row mb-2">
+                                {{#items}}
+                                    <dt class="col-sm-4">{{name}}</dt>
+                                    <dd class="col-sm-8">{{value}} <a href="{{url}}" class="small ms-1 ml-1">{{#str}} edit {{/str}}</a></dd>
+                                {{/items}}
+                            </dl>
+                            <p class="mb-0"><a href="{{settingsurl}}">{{#str}} setup:options:all, local_ai_helpdesk {{/str}}</a></p>
+                        {{/options}}{{/isoptions}}
+
+                        {{#istest}}{{#test}}
+                            <p>{{#mail}}{{#str}} setup:test:mail, local_ai_helpdesk {{/str}}{{/mail}}{{^mail}}{{#str}} setup:test:description, local_ai_helpdesk {{/str}}{{/mail}}</p>
+                            <button type="button" class="btn btn-secondary" data-action="local_ai_helpdesk-showbox">{{#str}} setup:test:button, local_ai_helpdesk {{/str}}</button>
+                            {{^mail}}<a href="{{issuesurl}}" class="btn btn-link">{{#str}} issues:show, local_ai_helpdesk {{/str}}</a>{{/mail}}
+                        {{/test}}{{/istest}}
+                    </div>
+                </div>
+            </li>
+        {{/steps}}
+    </ol>
+</div>

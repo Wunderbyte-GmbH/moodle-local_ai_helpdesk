@@ -136,7 +136,7 @@ class issue_create_form extends moodleform {
             $notice = get_string('requestbymail', 'local_ai_helpdesk');
             if (is_siteadmin() && !\local_ai_helpdesk\local\setup\setup_status::is_set_up()) {
                 $notice .= ' ' . \html_writer::link(
-                    new \moodle_url('/admin/settings.php', ['section' => 'local_ai_helpdesk_settings']),
+                    new \moodle_url('/local/ai_helpdesk/setup.php'),
                     get_string('setup:notsetup:admin', 'local_ai_helpdesk')
                 );
             }
