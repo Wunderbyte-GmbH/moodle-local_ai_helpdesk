@@ -47,7 +47,7 @@ class behat_local_ai_helpdesk_generator extends behat_generator_base {
                 'singular' => 'supportforum',
                 'datagenerator' => 'supportforum',
                 'required' => ['forum'],
-                'switchids' => ['forum' => 'forumid'],
+                'switchids' => ['forum' => 'forumid', 'category' => 'servedcategory'],
             ],
             'supporters' => [
                 'singular' => 'supporter',

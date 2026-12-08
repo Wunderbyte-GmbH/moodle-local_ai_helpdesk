@@ -7,10 +7,14 @@
         <FIELD NAME="courseid" TYPE="int" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="forumid" TYPE="int" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Forum-ID for new Issues"/>
         <FIELD NAME="dedicatedsupporter" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="User-ID of the default supporter in 2nd level"/>
+        <FIELD NAME="servedcategory" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The course category whose courses file their requests in this forum, 0 for none"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
       </KEYS>
+      <INDEXES>
+        <INDEX NAME="servedcategory" UNIQUE="false" FIELDS="servedcategory"/>
+      </INDEXES>
     </TABLE>
     <TABLE NAME="local_ai_helpdesk_issues" COMMENT="List of issues">
       <FIELDS>

@@ -42,7 +42,7 @@ class central_forum {
      * @return void
      */
     public static function prepare_for_request(): void {
-        global $CFG, $DB, $USER;
+        global $DB, $USER;
         $guestmode = get_config('local_ai_helpdesk', 'guestmodeenabled');
         if ($guestmode && (isguestuser() || !isloggedin())) {
             $guestuser = new guest_supportuser();
@@ -53,35 +53,7 @@ class central_forum {
         $centralforum = get_config('local_ai_helpdesk', 'centralforum');
         if (!empty($centralforum) && registry::is_supportforum($centralforum)) {
             $forum = $DB->get_record('forum', ['id' => $centralforum]);
-            $coursectx = \context_course::instance($forum->course);
-            if (!empty($coursectx->id)) {
-                if (!is_enrolled($coursectx, $user, '', true)) {
-                    // Enrol with the role of a student.
-                    $studentroles = get_archetype_roles('student');
-                    $studentrole = reset($studentroles);
-                    if ($studentrole) {
-                        self::enrol_manually([$forum->course], [$user->id], $studentrole->id);
-                    }
-                }
-                require_once("$CFG->dirroot/group/lib.php");
-                $groupname = fullname($user) . ' (' . $user->id . ')';
-                $group = $DB->get_record('groups', ['courseid' => $forum->course, 'name' => $groupname]);
-                if (empty($group->id)) {
-                    // Create a group for this user.
-                    $group = (object) [
-                        'courseid' => $forum->course,
-                        'name' => $groupname,
-                        'description' => '',
-                        'descriptionformat' => 1,
-                        'timecreated' => time(),
-                        'timemodified' => time(),
-                    ];
-                    $group->id = groups_create_group($group, false);
-                }
-                if (!empty($group->id)) {
-                    groups_add_member($group->id, $user);
-                }
-            }
+            own_group::join((int) $forum->course, $user);
         }
     }
 

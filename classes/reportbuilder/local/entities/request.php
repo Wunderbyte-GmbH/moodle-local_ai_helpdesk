@@ -64,6 +64,8 @@ class request extends base {
             'local_ai_helpdesk_issues',
             'forum',
             'forum_posts',
+            'local_ai_helpdesk',
+            'course_categories',
         ];
     }
 
@@ -258,6 +260,25 @@ class request extends base {
             ->add_field("{$forums}.course")
             ->set_is_sortable(true)
             ->add_callback([self::class, 'format_subject']);
+
+        // The category whose courses file their requests in the forum, if it serves one.
+        $supportforums = $this->get_table_alias('local_ai_helpdesk');
+        $categories = $this->get_table_alias('course_categories');
+        $columns[] = (new column('servedcategory', new lang_string('report:servedcategory', 'local_ai_helpdesk'), $name))
+            ->add_joins($this->get_joins())
+            ->add_join("LEFT JOIN {local_ai_helpdesk} {$supportforums} ON {$supportforums}.forumid = {$discussions}.forum")
+            ->add_join("LEFT JOIN {course_categories} {$categories} ON {$categories}.id = {$supportforums}.servedcategory")
+            ->set_type(column::TYPE_TEXT)
+            ->add_field("{$categories}.name")
+            ->add_field("{$categories}.id", 'servedcategoryid')
+            ->set_is_sortable(true)
+            ->add_callback(static function (?string $value, stdClass $row): string {
+                if ($value === null) {
+                    return '';
+                }
+                $context = \context_coursecat::instance((int) $row->servedcategoryid, IGNORE_MISSING);
+                return format_string($value, true, ['context' => $context ?: \context_system::instance()]);
+            });
 
         $columns[] = (new column('level', new lang_string('level', 'local_ai_helpdesk'), $name))
             ->add_joins($this->get_joins())

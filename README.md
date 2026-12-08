@@ -19,7 +19,8 @@ Existing sites can migrate all their data, see [Migrating from local_edusupport]
   screenshot can be sent along.
 * Requests are ordinary forum discussions: notifications, replies, attachments and permissions work as in
   every Moodle forum. With separate groups every person gets a private group with the support team.
-* First level support per course, second and third level support for the whole platform.
+* First level support per course, or per category of courses with one support forum for all of them, second
+  and third level support for the whole platform.
 * Issue list for the platform team: own issues, subscribed issues, other and closed issues, status, priority,
   assignment, filter and holiday mode.
 * Optional: requests without logging in (answered by e-mail), predefined subjects, a page shown before the
@@ -65,7 +66,7 @@ All settings are in *Site administration > Plugins > Local plugins > AI Helpdesk
 
 ```mermaid
 flowchart LR
-    R["Request<br/>help button on any page"] --> F["Support forum<br/>of the course"]
+    R["Request<br/>help button on any page"] --> F["Support forum<br/>of the course or category"]
     F --> L1["1st level<br/>support of the course"]
     L1 -- forwards --> L2["2nd level<br/>platform team, no area"]
     L2 -- assigns --> L3["3rd level<br/>platform team with an area"]
@@ -77,8 +78,9 @@ flowchart LR
 2. **1st level: the support of a course.** People assigned by name in each support course, usually its
    teachers, answer in the forum. What they cannot solve they forward to the platform team. A course without
    first level support forwards every request at once, and so does the central support forum, which takes the
-   requests of everybody who has no support forum of their own. With one central forum for everybody there is no
-   first level at all.
+   requests of everybody who has no support forum of their own. The courses of a category can share one support
+   forum, answered by the first level support of the course that holds it. With one central forum for everybody
+   there is no first level at all.
 3. **2nd level: the platform team.** Members of the platform team without an area. A forwarded request is
    assigned to the dedicated supporter of its forum, or else to a member who is *Assignable automatically*, and
    shows in the issue list of the team.
@@ -100,8 +102,8 @@ settings page) leads through the setup in steps, and shows afterwards how the he
 
 1. **How requests reach the support team.** *One support forum for everybody*: every request goes to one
    central forum, where each person has a group of their own; the platform team answers. *Support forums in
-   courses*: courses have support forums of their own, answered first by their first level support, with a
-   central forum for everybody else. *E-mail only*: requests are sent by e-mail and answered by e-mail.
+   courses or categories*: courses, or the courses of a category together, have support forums of their own,
+   answered first by their first level support, with a central forum for everybody else. *E-mail only*: requests are sent by e-mail and answered by e-mail.
 2. **Support forum.** *Create a support course* creates a course with a forum in separate groups and makes the
    forum the central support forum; nobody is enrolled until they file a request. Or choose a course and make
    one of its forums a support forum. A central forum that everybody could read is switched to separate groups
@@ -151,6 +153,31 @@ forums for Helpdesk* in the course navigation.
 
 Helpdesk protects support forums from being deleted by accident. Disable a support forum here before you
 delete it.
+
+#### The support forum of a category
+
+The courses of a category can share one support forum, for example all courses of a faculty. Open the category
+and choose *Support forum of the category* in its administration menu (or follow *Support forum of the category*
+on *Choose forums for Helpdesk* of a course in it), choose a forum and save.
+
+![The support forum of a category](doc/categoryforum.png)
+
+* **Who may choose:** everybody with the capability `local/ai_helpdesk:choosecategoryforum` in the category, by
+  default managers. A manager of a category looks after the support of its courses without being a site
+  administrator.
+* **Which forums:** the forums for general use of the courses in the category and its subcategories, best one in a
+  course for the support of the category. The forum becomes a support forum and is put into *Separate groups*. The
+  central support forum and forums that serve another category are not offered.
+* **Who files requests there:** everybody enrolled in a course of the category or of one of its subcategories.
+  When they file their first request they are enrolled in the course of the forum as students and get a group of
+  their own, so nobody reads the requests of others. A subcategory with a support forum of its own uses that one.
+  A course with a support forum of its own offers both, its own first.
+* **Who answers:** the first level support of the course that holds the forum (see the next section). What they
+  cannot solve they forward to the platform team as usual.
+
+*None of its own* ends the service of the forum to the category; it stays a support forum of its course. When a
+category is deleted, its forum no longer serves it. The setup and *System status* warn when the forum of a
+category is not in *Separate groups* or its course was moved out of the category.
 
 ### 3. Assign the first level support of each course
 
@@ -255,7 +282,8 @@ The help button sits in the navigation bar next to the messages. With extra link
 ![The help button](doc/help-button.png)
 
 *Contact support* opens the request form on the current page. People choose where the request goes (if they
-have access to more than one support forum), enter a subject and a description, and can attach a screenshot.
+have access to more than one support forum: the support forum of the course they are in comes first, then that of
+its category), enter a subject and a description, and can attach a screenshot.
 The address of the page is sent along automatically.
 
 While the subject is typed, the form suggests content from the knowledge base courses and the Moodle
@@ -316,7 +344,7 @@ Helpdesk adds three report sources to the custom reports of Moodle (*Site admini
 builder > Custom reports > New report*):
 
 * **Support requests**: one row per request, from the first level and forwarded to the platform team. Besides
-  the subject, course, forum, the person who asked and the current supporter it has the level, status and
+  the subject, course, forum, the category the forum serves, the person who asked and the current supporter it has the level, status and
   priority, when the request was filed, first answered, forwarded and closed, the *time to first answer* and
   the *time to close*, who answered first, whether that was the AI assistant, and the number of replies.
 * **Posts of support requests**: one row per post, the request and every reply, with who wrote it (the person
@@ -342,6 +370,7 @@ apart from answers.
 | --- | --- | --- |
 | `local/ai_helpdesk:assignsupporters` | Manager, teacher | Assign the first level support of a course. |
 | `local/ai_helpdesk:canforward2ndlevel` | Teacher | Forward a request to the platform team. |
+| `local/ai_helpdesk:choosecategoryforum` | Manager | Choose the support forum of a category. |
 | `local/ai_helpdesk:skill_local_ai_helpdesk_search_knowledge` | Authenticated user | Search the knowledge base courses with the Wizard. |
 | `local/ai_helpdesk:reviewaireplies` | Manager | Post or discard replies of the AI assistant in a support forum. The first level support of the course and the platform team may always. |
 

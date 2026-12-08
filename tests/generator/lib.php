@@ -27,6 +27,7 @@ use local_ai_helpdesk\local\issue\issue_manager;
 use local_ai_helpdesk\local\request\request_times;
 use local_ai_helpdesk\local\issue\status;
 use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\category_forum;
 use local_ai_helpdesk\local\supportforum\registry;
 
 /**
@@ -41,7 +42,7 @@ class local_ai_helpdesk_generator extends component_generator_base {
     /**
      * Turn an existing forum into a support forum.
      *
-     * @param array $record needs a forumid, may carry a central flag.
+     * @param array $record needs a forumid, may carry a central flag and the servedcategory it serves.
      * @return stdClass the local_ai_helpdesk record.
      */
     public function create_supportforum(array $record = []): stdClass {
@@ -58,6 +59,11 @@ class local_ai_helpdesk_generator extends component_generator_base {
         }
         if (!empty($record->central)) {
             set_config('centralforum', $record->forumid, 'local_ai_helpdesk');
+        }
+        if (!empty($record->servedcategory)) {
+            if (!category_forum::set((int) $record->servedcategory, (int) $record->forumid)) {
+                throw new coding_exception('Forum ' . $record->forumid . ' cannot serve category ' . $record->servedcategory . '.');
+            }
         }
 
         return $DB->get_record('local_ai_helpdesk', ['id' => $supportforum->id], '*', MUST_EXIST);

@@ -40,6 +40,7 @@ use moodle_exception;
 use moodle_url;
 use stdClass;
 use local_ai_helpdesk\local\issue\issue_manager;
+use local_ai_helpdesk\local\request\own_group;
 use local_ai_helpdesk\local\supporter\course_support;
 use local_ai_helpdesk\local\supportforum\registry;
 
@@ -237,6 +238,15 @@ class create_issue extends external_api {
                         'inlineattachmentsid' => 0,
                         'attachmentsid' => null,
                 ];
+
+                if (!empty($potentialtargets[$forumid]->categoryforum)) {
+                    // The forum of a category takes the requests of people from many courses. They join its
+                    // course in a group of their own, so that nobody reads the requests of others.
+                    $groupid = own_group::join((int) $course->id, $user);
+                    if (!$groupid) {
+                        throw new moodle_exception('cannotcreatediscussion', 'forum');
+                    }
+                }
 
                 // Create group for user id firstlvlgroupmode is active.
                 if (

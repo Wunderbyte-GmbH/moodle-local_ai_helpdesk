@@ -430,7 +430,13 @@ export const showBox = async(forumid = 0) => {
     }
     triggerSpinner(1);
     try {
-        const body = await call('local_ai_helpdesk_create_form', {url: window.top.location.href, image: '', forumid});
+        // The course of the page, so the form offers its support forum, or that of its category, first.
+        const body = await call('local_ai_helpdesk_create_form', {
+            url: window.top.location.href,
+            image: '',
+            forumid,
+            courseid: M.cfg.courseId || 0,
+        });
         // Remove any previously created forms.
         document.querySelector(FORM)?.remove();
 

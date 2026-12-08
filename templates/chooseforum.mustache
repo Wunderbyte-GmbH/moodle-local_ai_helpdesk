@@ -22,7 +22,8 @@
     Context variables required for this template:
     * wwwroot The address of the site.
     * sesskey The session key.
-    * forums The forums of the course: id, course, name, state (is a support forum), statecentral (is the central one) and supporters to pick the dedicated supporter from (userid, supportlevel, userfullname, email, selected).
+    * forums The forums of the course: id, course, name, state (is a support forum), statecentral (is the central one),
+      servedcategory (the category it serves, in words, empty if none) with servedcategoryurl, and supporters to pick the dedicated supporter from (userid, supportlevel, userfullname, email, selected).
 
     Example context (json):
     {
@@ -101,7 +102,7 @@
                             {{/statecentral}}
                         {{/state}}
                     </td>
-                    <td>{{name}}</td>
+                    <td>{{name}}{{#servedcategory}}<br><a href="{{servedcategoryurl}}" class="small">{{servedcategory}}</a>{{/servedcategory}}</td>
                     <td>
                         {{^state}}
                             -

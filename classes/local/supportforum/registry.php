@@ -26,6 +26,7 @@
 namespace local_ai_helpdesk\local\supportforum;
 
 use local_ai_helpdesk\guest_supportuser;
+use local_ai_helpdesk\local\request\own_group;
 use local_ai_helpdesk\local\request\request_times;
 use local_ai_helpdesk\local\supporter\course_support;
 use local_ai_helpdesk\local\supporter\platform_team;
@@ -84,7 +85,7 @@ class registry {
             $ismember = $DB->get_record('groups_members', ['groupid' => $group->id, 'userid' => $user->id]);
             if (!empty($ismember->id)) {
                 // Only allow the group generated for the user.
-                if ($group->name == fullname($user) . ' (' . $user->id . ')') {
+                if ($group->name == own_group::get_name($user)) {
                     $groups[$k] = $group;
                 }
             }
@@ -95,8 +96,13 @@ class registry {
     /**
      * Get potential targets of a user.
      *
+     * These are the support forums of the courses the person is enrolled in, and the support forums of the
+     * categories of these courses. A category forum is offered whether or not the person is enrolled in its
+     * course: they are enrolled when they file a request there, see create_issue.
+     *
      * @param int $userid if empty will use current user.
-     * @return array containing forums and their possible groups.
+     * @return array containing forums and their possible groups, keyed by forum id. A forum of a category is
+     *               flagged categoryforum, requests there go into a group of the person's own.
      */
     public static function get_potential_targets(int $userid = 0): array {
         global $DB, $USER;
@@ -113,37 +119,114 @@ class registry {
 
         $forums = [];
         $courseids = array_keys(enrol_get_all_users_courses($userid));
-        if (!empty($courseids)) {
-            [$insql, $inparams] = $DB->get_in_or_equal($courseids);
-            $sql = " SELECT f.id,f.name,f.course
-                        FROM {local_ai_helpdesk} be, {forum} f, {course} c
-                        WHERE f.course=c.id
-                            AND be.forumid=f.id
-                            AND c.id $insql
-                        ORDER BY c.fullname ASC, f.name ASC";
-            $forumsfromdb = $DB->get_records_sql($sql, $inparams);
-            $delimiter = ' > ';
-            foreach ($forumsfromdb as &$forum) {
-                $course = $DB->get_record('course', ['id' => $forum->course], 'id,fullname');
-                $coursecontext = \context_course::instance($forum->course);
-                if (empty($coursecontext->id)) {
+        if (empty($courseids)) {
+            return $forums;
+        }
+        $delimiter = ' > ';
+
+        [$insql, $inparams] = $DB->get_in_or_equal($courseids);
+        $sql = " SELECT f.id,f.name,f.course,be.servedcategory
+                    FROM {local_ai_helpdesk} be, {forum} f, {course} c
+                    WHERE f.course=c.id
+                        AND be.forumid=f.id
+                        AND c.id $insql
+                    ORDER BY c.fullname ASC, f.name ASC";
+        $forumsfromdb = $DB->get_records_sql($sql, $inparams);
+        foreach ($forumsfromdb as $forum) {
+            $course = $DB->get_record('course', ['id' => $forum->course], 'id,fullname');
+            $coursecontext = \context_course::instance($forum->course);
+            if (empty($coursecontext->id)) {
+                continue;
+            }
+
+            $fcm = get_coursemodule_from_instance('forum', $forum->id, 0, false, MUST_EXIST);
+            $fctx = \context_module::instance($fcm->id);
+            $modinfo = get_fast_modinfo($course);
+            $cm = $modinfo->get_cm($fcm->id);
+
+            if ($cm->uservisible && has_capability('mod/forum:startdiscussion', $fctx, $userid)) {
+                if (!empty($forum->servedcategory)) {
+                    $forums[$forum->id] = self::make_category_target($forum, $userid);
                     continue;
                 }
-
-                $fcm = get_coursemodule_from_instance('forum', $forum->id, 0, false, MUST_EXIST);
-                $fctx = \context_module::instance($fcm->id);
-                $modinfo = get_fast_modinfo($course);
-                $cm = $modinfo->get_cm($fcm->id);
-
-                if ($cm->uservisible && has_capability('mod/forum:startdiscussion', $fctx, $userid)) {
-                    $forum->name = $course->fullname . $delimiter . $forum->name;
-                    $forum->postto2ndlevel = has_capability('local/ai_helpdesk:canforward2ndlevel', $coursecontext, $userid);
-                    $forum->potentialgroups = self::get_groups_for_user($forum->id);
-                    $forums[$forum->id] = $forum;
-                }
+                $forum->name = $course->fullname . $delimiter . $forum->name;
+                $forum->postto2ndlevel = has_capability('local/ai_helpdesk:canforward2ndlevel', $coursecontext, $userid);
+                $forum->potentialgroups = self::get_groups_for_user($forum->id);
+                $forum->categoryforum = false;
+                $forums[$forum->id] = $forum;
             }
         }
+
+        // The support forums of the categories of these courses, which take requests from people outside their course.
+        foreach (category_forum::find_for_courses($courseids) as $supportforum) {
+            if (isset($forums[$supportforum->forumid])) {
+                continue;
+            }
+            $course = $DB->get_record('course', ['id' => $supportforum->course], 'id, visible');
+            if (empty($course->visible)) {
+                // A hidden course stays closed to the students it would enrol.
+                continue;
+            }
+            $cm = get_fast_modinfo($course->id, $userid)->instances['forum'][$supportforum->forumid] ?? null;
+            if (!$cm || !$cm->uservisible) {
+                continue;
+            }
+            $forum = (object) [
+                'id' => $supportforum->forumid,
+                'name' => $supportforum->name,
+                'course' => $supportforum->course,
+                'servedcategory' => $supportforum->servedcategory,
+            ];
+            $forums[$forum->id] = self::make_category_target($forum, $userid);
+        }
         return $forums;
+    }
+
+    /**
+     * A target for the support forum of a category, named after the category.
+     *
+     * @param stdClass $forum id, name, course and servedcategory of the forum.
+     * @param int $userid the person filing the request.
+     * @return stdClass the target, see get_potential_targets().
+     */
+    private static function make_category_target(stdClass $forum, int $userid): stdClass {
+        $category = \core_course_category::get((int) $forum->servedcategory, IGNORE_MISSING, true);
+        $categoryname = $category ? $category->get_formatted_name() : '';
+        $coursecontext = \context_course::instance($forum->course);
+        return (object) [
+            'id' => $forum->id,
+            'name' => ($categoryname !== '' ? $categoryname . ' > ' : '') . $forum->name,
+            'course' => $forum->course,
+            'servedcategory' => (int) $forum->servedcategory,
+            // Requests go into a group of the person's own, which is made when the request is filed.
+            'potentialgroups' => [],
+            'postto2ndlevel' => has_capability('local/ai_helpdesk:canforward2ndlevel', $coursecontext, $userid),
+            'categoryforum' => true,
+        ];
+    }
+
+    /**
+     * The target to choose first in the request form: the support forum of the course the person is in, or else
+     * the forum of its category.
+     *
+     * @param array $targets as get_potential_targets() returns them.
+     * @param int $courseid the course of the page the request is filed from, 0 or the site if none.
+     * @return int the forum, 0 if none of the targets belongs to the course.
+     */
+    public static function get_preferred_target(array $targets, int $courseid): int {
+        if ($courseid <= SITEID) {
+            return 0;
+        }
+        foreach ($targets as $target) {
+            if ((int) $target->course === $courseid && empty($target->categoryforum)) {
+                return (int) $target->id;
+            }
+        }
+        $categoryforum = category_forum::find_for_courses([$courseid])[$courseid] ?? null;
+        if ($categoryforum && isset($targets[$categoryforum->forumid])) {
+            return (int) $categoryforum->forumid;
+        }
+        return 0;
     }
 
     /**
@@ -287,6 +370,8 @@ class registry {
         $supportforum = $DB->get_record('local_ai_helpdesk', ['forumid' => $forumid]);
         if (!empty($supportforum->id)) {
             set_config('centralforum', $forum->id, 'local_ai_helpdesk');
+            // The central forum serves everybody, not one category.
+            $DB->set_field('local_ai_helpdesk', 'servedcategory', 0, ['id' => $supportforum->id]);
             return true;
         }
         return false;

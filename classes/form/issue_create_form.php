@@ -131,6 +131,15 @@ class issue_create_form extends moodleform {
         );
         $mform->setType('forum_group', PARAM_INT);
 
+        // The support forum of the course the person is in, or that of its category, comes first.
+        $preferred = registry::get_preferred_target($potentialtargets, (int) ($this->_customdata['courseid'] ?? 0));
+        foreach (array_keys($options) as $key) {
+            if ($preferred && strpos((string) $key, $preferred . '_') === 0) {
+                $mform->setDefault('forum_group', $key);
+                break;
+            }
+        }
+
         if ($bymail) {
             // Said before it is sent, so nobody looks for the request in a forum afterwards.
             $notice = get_string('requestbymail', 'local_ai_helpdesk');

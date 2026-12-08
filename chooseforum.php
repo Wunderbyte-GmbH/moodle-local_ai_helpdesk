@@ -103,10 +103,19 @@ if (!$isadmin) {
 } else {
     echo html_writer::tag('p', get_string('supportforum:choose:description', 'local_ai_helpdesk'));
     echo $OUTPUT->render(new support_levels([support_levels::REQUEST]));
-    echo html_writer::tag('p', html_writer::link(
+    $links = [html_writer::link(
         new moodle_url('/local/ai_helpdesk/coursesupporters.php', ['courseid' => $courseid]),
         get_string('supportforum:choose:firstlevel', 'local_ai_helpdesk')
-    ));
+    )];
+    // A forum of the course can serve its whole category as well.
+    $course = get_course($courseid);
+    if ($course->category) {
+        $links[] = html_writer::link(
+            new moodle_url('/local/ai_helpdesk/categoryforum.php', ['categoryid' => $course->category]),
+            get_string('supportforum:choose:category', 'local_ai_helpdesk')
+        );
+    }
+    echo html_writer::tag('p', implode(' · ', $links));
 
     // A dedicated supporter takes escalated tickets, so only the platform team qualifies.
     $sql = "SELECT userid, supportlevel
@@ -139,6 +148,18 @@ if (!$isadmin) {
         $forum->state = (!empty($state->id));
         $forum->statecentral = (!empty($centralforum) && $centralforum == $forum->id);
         $forum->dedicatedsupporter = !empty($state->dedicatedsupporter) ? $state->dedicatedsupporter : 0;
+        $forum->servedcategory = '';
+        $forum->servedcategoryurl = '';
+        $servedcategory = !empty($state->servedcategory)
+            ? core_course_category::get((int) $state->servedcategory, IGNORE_MISSING, true)
+            : null;
+        if ($servedcategory) {
+            $forum->servedcategory = get_string('categoryforum:serves', 'local_ai_helpdesk', $servedcategory->get_formatted_name());
+            $forum->servedcategoryurl = (new moodle_url(
+                '/local/ai_helpdesk/categoryforum.php',
+                ['categoryid' => $servedcategory->id]
+            ))->out(false);
+        }
         $forum->supporters = json_decode(json_encode($supporters));
         if (!empty($forum->dedicatedsupporter)) {
             foreach ($forum->supporters as &$supporter) {

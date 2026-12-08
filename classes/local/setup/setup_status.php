@@ -29,6 +29,7 @@ use local_ai_helpdesk\local\ai\engine_factory;
 use local_ai_helpdesk\local\request\mail_fallback;
 use local_ai_helpdesk\local\supporter\course_support;
 use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\category_forum;
 use moodle_url;
 
 /**
@@ -57,6 +58,7 @@ class setup_status {
         }
         $findings = array_merge(
             self::check_supportforums(),
+            self::check_category_forums(),
             self::check_platform_team(),
             self::check_first_level(),
             self::check_ai_assistant()
@@ -155,6 +157,55 @@ class setup_status {
             ]])];
         }
         return [];
+    }
+
+    /**
+     * Are the support forums of categories in separate groups, and still in their category?
+     *
+     * @return finding[]
+     */
+    private static function check_category_forums(): array {
+        global $DB;
+        $findings = [];
+        $sql = "SELECT s.forumid, s.courseid, s.servedcategory, f.name, cm.id AS cmid, cc.name AS categoryname
+                  FROM {local_ai_helpdesk} s
+                  JOIN {forum} f ON f.id = s.forumid
+                  JOIN {modules} m ON m.name = 'forum'
+                  JOIN {course_modules} cm ON cm.instance = f.id AND cm.module = m.id AND cm.course = f.course
+                  JOIN {course_categories} cc ON cc.id = s.servedcategory
+                 WHERE s.servedcategory > 0";
+        foreach ($DB->get_records_sql($sql) as $supportforum) {
+            $categorycontext = \context_coursecat::instance((int) $supportforum->servedcategory);
+            $a = (object) [
+                'category' => format_string($supportforum->categoryname, true, ['context' => $categorycontext]),
+                'forum' => format_string($supportforum->name, true, ['context' => $categorycontext]),
+            ];
+            $chooseaction = [
+                'url' => new moodle_url('/local/ai_helpdesk/categoryforum.php', ['categoryid' => $supportforum->servedcategory]),
+                'text' => get_string('setup:categoryforum:choose', 'local_ai_helpdesk', $a->category),
+            ];
+            if (!category_forum::is_course_in((int) $supportforum->courseid, (int) $supportforum->servedcategory)) {
+                $findings[] = new finding(
+                    'categoryforum',
+                    finding::WARNING,
+                    get_string('setup:categoryforum:outside', 'local_ai_helpdesk', $a),
+                    [$chooseaction]
+                );
+            }
+            $cm = get_coursemodule_from_id('forum', $supportforum->cmid, 0, false, MUST_EXIST);
+            if (groups_get_activity_groupmode($cm) != SEPARATEGROUPS) {
+                $findings[] = new finding(
+                    'categoryforum',
+                    finding::WARNING,
+                    get_string('setup:categoryforum:groups', 'local_ai_helpdesk', $a),
+                    [[
+                        'url' => new moodle_url('/course/modedit.php', ['update' => $supportforum->cmid]),
+                        'text' => get_string('setup:editforum', 'local_ai_helpdesk', $a->forum),
+                    ]]
+                );
+            }
+        }
+        return $findings;
     }
 
     /**

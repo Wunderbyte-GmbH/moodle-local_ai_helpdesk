@@ -38,6 +38,16 @@ $capabilities = [
             'editingteacher' => CAP_ALLOW,
         ],
     ],
+    // Who may decide which forum takes the requests of the courses of a category. Managers of the
+    // category have it, so the categories of a faculty can be looked after by its own managers.
+    'local/ai_helpdesk:choosecategoryforum' => [
+        'riskbitmask' => RISK_CONFIG,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_COURSECAT,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+    ],
     'local/ai_helpdesk:canforward2ndlevel' => [
         'riskbitmask' => RISK_SPAM,
         'captype' => 'write',

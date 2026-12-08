@@ -56,5 +56,19 @@ function xmldb_local_ai_helpdesk_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2026120600, 'local', 'ai_helpdesk');
     }
 
+    if ($oldversion < 2026120800) {
+        // A support forum can serve a course category: the courses in it file their requests there.
+        $table = new xmldb_table('local_ai_helpdesk');
+        $field = new xmldb_field('servedcategory', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'dedicatedsupporter');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $index = new xmldb_index('servedcategory', XMLDB_INDEX_NOTUNIQUE, ['servedcategory']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+        upgrade_plugin_savepoint(true, 2026120800, 'local', 'ai_helpdesk');
+    }
+
     return true;
 }

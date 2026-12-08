@@ -95,4 +95,25 @@ class navigation {
             $parentnode->add_node($node);
         }
     }
+
+    /**
+     * Add the support forum of the category to the administration of a category.
+     *
+     * @param navigation_node $parentnode the node of the category.
+     * @param \context_coursecat $context
+     * @return void
+     */
+    public static function extend_category(navigation_node $parentnode, \context_coursecat $context): void {
+        if (!has_capability('local/ai_helpdesk:choosecategoryforum', $context)) {
+            return;
+        }
+        $parentnode->add(
+            get_string('categoryforum', 'local_ai_helpdesk'),
+            new moodle_url('/local/ai_helpdesk/categoryforum.php', ['categoryid' => $context->instanceid]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'local_ai_helpdesk_categoryforum',
+            new pix_icon('i/marker', '')
+        );
+    }
 }

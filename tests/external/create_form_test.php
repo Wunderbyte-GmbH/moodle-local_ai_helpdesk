@@ -61,4 +61,37 @@ final class create_form_test extends advanced_testcase {
         $this->assertStringContainsString('name="faqread"', $html);
         $this->assertStringContainsString('name="subject"', $html);
     }
+
+    /**
+     * The form offers the support forum of the course first, and that of its category if the course has none.
+     *
+     * @return void
+     */
+    public function test_the_forum_of_the_course_or_its_category_comes_first(): void {
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+
+        $datagenerator = $this->getDataGenerator();
+        $category = $datagenerator->create_category();
+        $supportcourse = $datagenerator->create_course(['category' => $category->id]);
+        $categoryforum = $datagenerator->create_module('forum', ['course' => $supportcourse->id]);
+        \local_ai_helpdesk\local\supportforum\category_forum::set($category->id, $categoryforum->id);
+
+        $course = $datagenerator->create_course(['category' => $category->id]);
+        $other = $datagenerator->create_course();
+        $otherforum = $datagenerator->create_module('forum', ['course' => $other->id]);
+        $datagenerator->get_plugin_generator('local_ai_helpdesk')->create_supportforum(['forumid' => $otherforum->id]);
+
+        $user = $datagenerator->create_user();
+        $datagenerator->enrol_user($user->id, $course->id, 'student');
+        $datagenerator->enrol_user($user->id, $other->id, 'student');
+        $this->setUser($user);
+
+        $html = create_form::execute('https://example.com/course/view.php', '', 0, (int) $course->id);
+        $this->assertMatchesRegularExpression('/<option value="' . $categoryforum->id . '_0"[^>]*selected/', $html);
+
+        $html = create_form::execute('https://example.com/course/view.php', '', 0, (int) $other->id);
+        $this->assertMatchesRegularExpression('/<option value="' . $otherforum->id . '_0"[^>]*selected/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<option value="' . $categoryforum->id . '_0"[^>]*selected/', $html);
+    }
 }

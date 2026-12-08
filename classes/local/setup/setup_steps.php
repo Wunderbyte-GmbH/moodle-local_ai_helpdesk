@@ -66,7 +66,8 @@ final class setup_steps {
         $courses = $model === support_model::COURSES;
         $hascourseforums = (bool) self::get_course_supportforums();
 
-        $forumdone = !self::has_problem($findings, ['supportforum', 'centralforum']) && (!$courses || $hascourseforums);
+        $forumdone = !self::has_problem($findings, ['supportforum', 'centralforum', 'categoryforum'])
+            && (!$courses || $hascourseforums);
         $statuses = [
             'model' => $model === support_model::NONE ? self::TODO : self::DONE,
             'forum' => $mail ? self::SKIPPED : ($forumdone ? self::DONE : self::TODO),

@@ -132,6 +132,7 @@
                                                     <a href="{{url}}">{{name}}</a>
                                                     <span class="text-muted">· {{coursename}}</span>
                                                     {{#central}}<span class="badge bg-primary text-white ms-1">{{#str}} setup:forum:central, local_ai_helpdesk {{/str}}</span>{{/central}}
+                                                    {{#servedcategory}}<span class="badge bg-info text-white ms-1">{{servedcategory}}</span>{{/servedcategory}}
                                                 </span>
                                                 <a href="{{chooseurl}}" class="small">{{#str}} setup:forum:change, local_ai_helpdesk {{/str}}</a>
                                             </li>
@@ -196,7 +197,7 @@
                                         <tbody>
                                             {{#courses}}
                                                 <tr>
-                                                    <td><a href="{{courseurl}}">{{name}}</a></td>
+                                                    <td><a href="{{courseurl}}">{{name}}</a>{{#servedcategory}}<br><span class="small text-muted">{{servedcategory}}</span>{{/servedcategory}}</td>
                                                     <td>
                                                         {{#hassupporters}}{{supporters}}{{/hassupporters}}
                                                         {{^hassupporters}}<span class="text-muted">{{#str}} setup:firstlevel:nobody, local_ai_helpdesk {{/str}}</span>{{/hassupporters}}

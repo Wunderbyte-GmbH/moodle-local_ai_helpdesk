@@ -50,6 +50,7 @@ class create_form extends external_api {
             'url' => new external_value(PARAM_TEXT, 'subject of this issue'),
             'image' => new external_value(PARAM_RAW, 'base64 encoded image or empty'),
             'forumid' => new external_value(PARAM_INT, 'forumid the form is for'),
+            'courseid' => new external_value(PARAM_INT, 'the course of the page the request is filed from', VALUE_DEFAULT, 0),
         ]);
     }
 
@@ -59,14 +60,15 @@ class create_form extends external_api {
      * @param string $url The URL where the error happened
      * @param string $image Base64 encoded image or empty string
      * @param int $forumid The forum ID the form is for
+     * @param int $courseid The course of the page the request is filed from, to choose its support forum first
      * @return string The rendered form HTML
      */
-    public static function execute(string $url, string $image, int $forumid): string {
+    public static function execute(string $url, string $image, int $forumid, int $courseid = 0): string {
         global $PAGE, $USER, $OUTPUT;
 
         $params = self::validate_parameters(
             self::execute_parameters(),
-            ['url' => $url, 'image' => $image, 'forumid' => $forumid]
+            ['url' => $url, 'image' => $image, 'forumid' => $forumid, 'courseid' => $courseid]
         );
 
         if (isloggedin() && !isguestuser()) {
@@ -79,7 +81,15 @@ class create_form extends external_api {
         central_forum::prepare_for_request();
 
         $params['contactphone'] = $USER->phone1;
-        $form = new issue_create_form(null, null, 'post', '_self', ['id' => 'local_ai_helpdesk_create_form'], true);
+        $form = new issue_create_form(
+            null,
+            ['courseid' => $params['courseid']],
+            'post',
+            '_self',
+            ['id' => 'local_ai_helpdesk_create_form'],
+            true
+        );
+        unset($params['courseid']);
         $form->set_data((object) $params);
         $prepageenabled = get_config('local_ai_helpdesk', 'enableprepage');
         $prepage = get_config('local_ai_helpdesk', 'prepage');

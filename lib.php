@@ -25,6 +25,7 @@
 use local_ai_helpdesk\local\forum_attachments;
 use local_ai_helpdesk\local\help_menu;
 use local_ai_helpdesk\local\navigation;
+use local_ai_helpdesk\local\supportforum\category_forum;
 use local_ai_helpdesk\local\supportforum\registry;
 
 /**
@@ -35,6 +36,17 @@ use local_ai_helpdesk\local\supportforum\registry;
  */
 function local_ai_helpdesk_extend_navigation(navigation_node $navigation): void {
     navigation::extend_global($navigation);
+}
+
+/**
+ * Add the support forum of the category to the category administration.
+ *
+ * @param navigation_node $parentnode The navigation node of the category
+ * @param context_coursecat $context The context of the category
+ * @return void
+ */
+function local_ai_helpdesk_extend_navigation_category_settings(navigation_node $parentnode, context_coursecat $context): void {
+    navigation::extend_category($parentnode, $context);
 }
 
 /**
@@ -84,6 +96,20 @@ function local_ai_helpdesk_pluginfile(
  */
 function local_ai_helpdesk_pre_course_category_delete(stdClass $category): void {
     registry::disable_in_category($category->id);
+    category_forum::clear((int) $category->id);
+}
+
+/**
+ * Forget the support forum of a course category that is deleted while its content moves to another category.
+ *
+ * The courses then file their requests in the support forum of their new category, if it or a parent has one.
+ *
+ * @param core_course_category $category the course category about to be deleted.
+ * @param core_course_category $newparent the category its content moves to.
+ * @return void
+ */
+function local_ai_helpdesk_pre_course_category_delete_move(core_course_category $category, core_course_category $newparent): void {
+    category_forum::clear((int) $category->id);
 }
 
 /**

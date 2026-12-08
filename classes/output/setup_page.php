@@ -32,6 +32,7 @@ use local_ai_helpdesk\local\setup\setup_steps;
 use local_ai_helpdesk\local\setup\support_model;
 use local_ai_helpdesk\local\supporter\course_support;
 use local_ai_helpdesk\local\supporter\platform_team;
+use local_ai_helpdesk\local\supportforum\category_forum;
 use moodle_url;
 use moodleform;
 use renderable;
@@ -170,6 +171,7 @@ class setup_page implements renderable, templatable {
                 'coursename' => format_string($course->fullname, true, ['context' => $coursecontext]),
                 'chooseurl' => (new moodle_url('/local/ai_helpdesk/chooseforum.php', ['courseid' => $course->id]))->out(false),
                 'central' => (int) $supportforum->forumid === $centralforumid,
+                'servedcategory' => self::get_served_category_text((int) $supportforum->forumid),
             ];
         }
         usort($forums, fn(array $a, array $b): int => [!$a['central'], $a['coursename']] <=> [!$b['central'], $b['coursename']]);
@@ -182,7 +184,7 @@ class setup_page implements renderable, templatable {
                 'local_ai_helpdesk',
                 get_string('supportforum:choose', 'local_ai_helpdesk')
             ),
-            'findings' => setup_status::render($this->get_findings(['supportforum', 'centralforum'])),
+            'findings' => setup_status::render($this->get_findings(['supportforum', 'centralforum', 'categoryforum'])),
             'forums' => $forums,
             'hasforums' => (bool) $forums,
             'createforum' => $centralmissing,
@@ -259,6 +261,7 @@ class setup_page implements renderable, templatable {
                 'supporters' => implode(', ', $names),
                 'hassupporters' => (bool) $names,
                 'assignurl' => (new moodle_url('/local/ai_helpdesk/coursesupporters.php', ['courseid' => $courseid]))->out(false),
+                'servedcategory' => self::get_served_category_text((int) $supportforum->forumid),
             ];
         }
         return [
@@ -266,6 +269,21 @@ class setup_page implements renderable, templatable {
             'courses' => array_values($courses),
             'seedurl' => (new moodle_url('/local/ai_helpdesk/seedfirstlevel.php'))->out(false),
         ];
+    }
+
+    /**
+     * Which category a support forum serves, said in a few words.
+     *
+     * @param int $forumid
+     * @return string empty if it serves none.
+     */
+    private static function get_served_category_text(int $forumid): string {
+        $categoryid = category_forum::get_served_category($forumid);
+        $category = $categoryid ? \core_course_category::get($categoryid, IGNORE_MISSING, true) : null;
+        if (!$category) {
+            return '';
+        }
+        return get_string('categoryforum:serves', 'local_ai_helpdesk', $category->get_formatted_name());
     }
 
     /**

@@ -99,14 +99,27 @@ final class support_course {
      * @return bool false if there is no central support forum.
      */
     public static function separate_central_forum(): bool {
-        global $CFG, $DB;
-        require_once($CFG->dirroot . '/course/lib.php');
-
         $centralforumid = (int) get_config('local_ai_helpdesk', 'centralforum');
         if (!$centralforumid || !registry::is_supportforum($centralforumid)) {
             return false;
         }
-        $cm = get_coursemodule_from_instance('forum', $centralforumid, 0, false, MUST_EXIST);
+        return self::separate_forum($centralforumid);
+    }
+
+    /**
+     * Put a forum into separate groups, so that nobody reads the requests of others.
+     *
+     * @param int $forumid
+     * @return bool false if the forum does not exist.
+     */
+    public static function separate_forum(int $forumid): bool {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/course/lib.php');
+
+        $cm = get_coursemodule_from_instance('forum', $forumid, 0, false, IGNORE_MISSING);
+        if (!$cm) {
+            return false;
+        }
         $course = get_course($cm->course);
         if (!empty($course->groupmodeforce) && $course->groupmode != SEPARATEGROUPS) {
             // A group mode the course forces wins over that of the forum.
