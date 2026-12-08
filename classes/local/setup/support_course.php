@@ -125,9 +125,28 @@ final class support_course {
             // A group mode the course forces wins over that of the forum.
             $DB->set_field('course', 'groupmode', SEPARATEGROUPS, ['id' => $course->id]);
         }
-        set_coursemodule_groupmode($cm->id, SEPARATEGROUPS);
+        self::set_groupmode((int) $cm->id, (int) $course->id, SEPARATEGROUPS);
         rebuild_course_cache($course->id, true);
         return true;
+    }
+
+    /**
+     * Set the group mode of a course module.
+     *
+     * Moodle 5.2 replaced set_coursemodule_groupmode() by the course format actions; Moodle 4.5 to 5.1 have only the
+     * function.
+     *
+     * @param int $cmid
+     * @param int $courseid the course of the module.
+     * @param int $groupmode NOGROUPS, SEPARATEGROUPS or VISIBLEGROUPS.
+     * @return void
+     */
+    public static function set_groupmode(int $cmid, int $courseid, int $groupmode): void {
+        if (method_exists(\core_courseformat\local\cmactions::class, 'set_groupmode')) {
+            \core_courseformat\formatactions::cm($courseid)->set_groupmode($cmid, $groupmode);
+            return;
+        }
+        set_coursemodule_groupmode($cmid, $groupmode);
     }
 
     /**

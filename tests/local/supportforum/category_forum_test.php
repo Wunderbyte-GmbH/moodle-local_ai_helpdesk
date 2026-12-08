@@ -298,7 +298,7 @@ final class category_forum_test extends advanced_testcase {
         $this->assertSame([], $this->get_category_findings());
 
         $cm = get_coursemodule_from_instance('forum', $this->forum->id);
-        set_coursemodule_groupmode($cm->id, NOGROUPS);
+        \local_ai_helpdesk\local\setup\support_course::set_groupmode((int) $cm->id, (int) $cm->course, NOGROUPS);
         $this->assertCount(1, $this->get_category_findings());
 
         move_courses([$this->supportcourse->id], $this->other->id);
